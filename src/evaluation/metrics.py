@@ -36,13 +36,16 @@ def compute_classification_metrics(
     """Return F1, confusion matrix, and classification report dict."""
     if class_names is None:
         class_names = CFG.segmentation.classes
+    # Fixed label set: without it a fold where one class never appears returns a smaller
+    # confusion matrix and per-class list than class_names, or raises in the report.
+    labels = list(range(len(class_names)))
     return {
-        "f1_weighted": float(f1_score(y_true, y_pred, average="weighted", zero_division=0)),
-        "f1_macro": float(f1_score(y_true, y_pred, average="macro", zero_division=0)),
-        "f1_per_class": f1_score(y_true, y_pred, average=None, zero_division=0).tolist(),
-        "confusion_matrix": confusion_matrix(y_true, y_pred).tolist(),
+        "f1_weighted": float(f1_score(y_true, y_pred, average="weighted", labels=labels, zero_division=0)),
+        "f1_macro": float(f1_score(y_true, y_pred, average="macro", labels=labels, zero_division=0)),
+        "f1_per_class": f1_score(y_true, y_pred, average=None, labels=labels, zero_division=0).tolist(),
+        "confusion_matrix": confusion_matrix(y_true, y_pred, labels=labels).tolist(),
         "classification_report": classification_report(
-            y_true, y_pred, target_names=class_names, zero_division=0
+            y_true, y_pred, labels=labels, target_names=class_names, zero_division=0
         ),
     }
 

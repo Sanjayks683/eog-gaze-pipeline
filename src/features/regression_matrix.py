@@ -14,7 +14,12 @@ baseline/lag block and the rolling-range block.
 from __future__ import annotations
 
 import copy
-from typing import Dict, List
+import dataclasses
+import hashlib
+import json
+import os
+import warnings
+from typing import Dict, List, Optional
 
 import numpy as np
 
@@ -71,3 +76,49 @@ def build_feature_matrix(trials: List[Trial], engineered: bool = True) -> Dict[s
 def stack_features(matrix: Dict[str, np.ndarray], blocks: List[str]) -> np.ndarray:
     """Concatenate the named feature blocks column-wise."""
     return np.hstack([matrix[b] for b in blocks]).astype(np.float32)
+
+
+def matrix_fingerprint(trials: List[Trial]) -> str:
+    """
+    Hash of everything a feature matrix is built from: the preprocessing, segmentation and
+    channel settings, and the identity, length and a sample of each trial's H and V. Stored
+    in the cache file so a matrix built under different settings or from different data is
+    rebuilt instead of silently reused.
+    """
+    payload = {
+        "preprocessing": dataclasses.asdict(CFG.preprocessing),
+        "segmentation": {k: getattr(CFG.segmentation, k) for k in ("window_ms", "stride_ms", "fixation_settle_ms")},
+        "data": dataclasses.asdict(CFG.data),
+        "trials": sorted(
+            [t.dataset_source, t.subject_id, t.trial_id, int(len(t.channels["H"])),
+             round(float(np.sum(np.asarray(t.channels["H"])[::997])), 3),
+             round(float(np.sum(np.asarray(t.channels["V"])[::997])), 3)]
+            for t in trials),
+    }
+    blob = json.dumps(payload, sort_keys=True, default=str)
+    return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:16]
+
+
+def save_matrix(path: str, matrix: Dict[str, np.ndarray], fingerprint: str) -> None:
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    np.savez(path, fingerprint=np.array(fingerprint), **matrix)
+
+
+def load_matrix(path: str, fingerprint: str) -> Optional[Dict[str, np.ndarray]]:
+    """
+    The cached matrix at `path`, or None when it is missing or was built from other settings
+    or data (the caller rebuilds). A cache written before fingerprinting is used, with a warning.
+    """
+    if not os.path.isfile(path):
+        return None
+    with np.load(path) as f:
+        found = str(f["fingerprint"]) if "fingerprint" in f.files else None
+        matrix = {k: f[k] for k in f.files if k != "fingerprint"}
+    if found is None:
+        warnings.warn(f"{path} predates cache fingerprinting; delete it to rebuild and be sure it matches "
+                      "the current settings and data.")
+        return matrix
+    if found != fingerprint:
+        print(f"cache {path} was built from other settings or data ({found} != {fingerprint}); rebuilding")
+        return None
+    return matrix

@@ -37,12 +37,41 @@ def checkpoint_path(checkpoint_dir: str, model_type: str, fold_i: int) -> str:
     return os.path.join(checkpoint_dir, f"best_{model_type}_fold{fold_i}.pt")
 
 
-def config_fingerprint(input_shape: Tuple[int, ...]) -> str:
+def data_digest(X: np.ndarray, y_angle: np.ndarray, metadata: Optional[List[dict]] = None) -> str:
+    """
+    Short hash of the training data itself: the shapes, a strided sample of the windows and
+    targets, and the subject of every window. Config alone cannot tell two different
+    preprocessing runs apart, so checkpoints carry this too.
+    """
+    sample = lambda a: np.ascontiguousarray(np.asarray(a, dtype=np.float32)[::max(1, len(a) // 512)]).tobytes()
+    h = hashlib.sha256()
+    h.update(json.dumps([list(X.shape), list(np.shape(y_angle))]).encode("utf-8"))
+    h.update(sample(X))
+    h.update(sample(y_angle))
+    if metadata is not None:
+        h.update(json.dumps([m.get("subject_id") for m in metadata], default=str).encode("utf-8"))
+    return h.hexdigest()[:16]
+
+
+def seed_everything(seed: int) -> None:
+    """Seed Python, NumPy and torch (CPU and CUDA) so a training run can be repeated."""
+    import random
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
+
+
+def config_fingerprint(input_shape: Tuple[int, ...], data: Optional[str] = None,
+                       fold: Optional[Tuple[int, List[str]]] = None) -> str:
     """
     Hash of everything that determines a trained model's weights: model,
     preprocessing, segmentation, augmentation and data config, CV split
-    settings, and the input data shape. Stored in every checkpoint so one
-    trained under a different config is retrained instead of silently reused.
+    settings, the input data shape, and (when given) a digest of the data itself
+    and the fold's index with its test subjects. Stored in every checkpoint so one
+    trained under a different config, on different data or on another fold is
+    retrained instead of silently reused.
     """
     model_cfg = dataclasses.asdict(CFG.model)
     model_cfg.pop("calibration_prompt_sec", None)
@@ -65,6 +94,8 @@ def config_fingerprint(input_shape: Tuple[int, ...]) -> str:
         "data": dataclasses.asdict(CFG.data),
         "cv": {k: getattr(CFG.cv, k) for k in ("strategy", "k", "random_seed")},
         "input_shape": [int(s) for s in input_shape],
+        "data_digest": data,
+        "fold": None if fold is None else {"index": int(fold[0]), "test_subjects": sorted(fold[1])},
     }
     blob = json.dumps(payload, sort_keys=True, default=str)
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:16]
@@ -387,7 +418,7 @@ def train_cv(
             "from the same data."
         )
 
-    fingerprint = config_fingerprint(X.shape)
+    digest = data_digest(X, y_angle, metadata)
 
     all_fold_results = []
     all_preds, all_true, all_angle_pred, all_angle_true = [], [], [], []
@@ -397,6 +428,10 @@ def train_cv(
         print(f"\n{'='*60}")
         print(f"  Fold {fold_i + 1} / {len(folds)}")
         print(f"{'='*60}")
+        seed_everything(CFG.cv.random_seed + fold_i)
+        test_subjects = (sorted({metadata[i]["subject_id"] for i in test_idx}) if metadata is not None
+                         else [str(fold_i)])
+        fingerprint = config_fingerprint(X.shape, digest, (fold_i, test_subjects))
 
         X_tr, X_te = X[train_idx], X[test_idx]
         y_cls_tr, y_cls_te = y_class[train_idx], y_class[test_idx]

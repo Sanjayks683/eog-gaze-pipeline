@@ -43,7 +43,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from src.config import CFG, load_config_from_yaml  # noqa: E402
 from src.evaluation.metrics import compute_fixation_metrics  # noqa: E402
-from src.features.regression_matrix import build_feature_matrix, load_unified_trials, stack_features  # noqa: E402
+from src.features.regression_matrix import (build_feature_matrix, load_matrix, load_unified_trials,  # noqa: E402
+                                            matrix_fingerprint, save_matrix, stack_features)
 from src.models.classical_ml import fit_predict_regression_fold  # noqa: E402
 from src.training.cv_splits import get_folds  # noqa: E402
 
@@ -81,17 +82,19 @@ def load_matrices(track: str, trials, cache_dir: str) -> dict:
     matrices = {}
     for window in WINDOWS_SEC:
         path = os.path.join(cache_dir, f"{track}_{window:g}s.npz")
-        if os.path.isfile(path):
-            with np.load(path) as f:
-                matrices[window] = {k: f[k] for k in f.files}
-            print(f"loaded features {path}")
-            continue
+        # The fingerprint covers the preprocessing settings, so set them before computing it.
         CFG.preprocessing.drift_removal_method = method
         CFG.preprocessing.baseline_window_sec = window
         CFG.preprocessing.baseline_causal = causal
+        fingerprint = matrix_fingerprint(trials)
+        cached = load_matrix(path, fingerprint)
+        if cached is not None:
+            matrices[window] = cached
+            print(f"loaded features {path}")
+            continue
         t0 = time.time()
         matrices[window] = build_feature_matrix(trials)
-        np.savez(path, **matrices[window])
+        save_matrix(path, matrices[window], fingerprint)
         print(f"built features {path} ({time.time() - t0:.0f}s)")
     ref = matrices[WINDOWS_SEC[0]]
     for window, m in matrices.items():

@@ -46,7 +46,9 @@ linear map without intercept, as in Barbara et al., BSPC 47, 2019):
   * fused (given per-sample absolute gaze estimates from a cross-subject model, see
     scripts/known_start_fusion.py): the detected-saccade estimate (with the head term
     when available) plus a causal first-order low-pass, time constant tau, of the
-    absolute estimate minus it, starting from 0 at the known start. The saccade sum
+    absolute estimate minus it, starting from 0 at the known start. For the unseen-subject
+    fit the other subjects' absolute estimates must come from models that never saw the
+    held-out subject either (absolute_unseen). The saccade sum
     supplies fast changes and the absolute model the slow level, so errors that build
     up over a segment are pulled back. tau is chosen per axis from FUSION_TAUS_SEC on
     the fit data (inf = no fusion).
@@ -287,6 +289,12 @@ def _estimator_disagrees(w: Dict, events: Dict) -> bool:
     return False
 
 
+def _trim_absolute(absolute: np.ndarray, n: int) -> np.ndarray:
+    """(n, 2) absolute estimates: truncated to n samples, padded with NaN when shorter."""
+    absolute = np.asarray(absolute, dtype=np.float64)
+    return np.vstack([absolute[:n], np.full((max(0, n - len(absolute)), 2), np.nan)])
+
+
 def prepare_recording(trial: Trial, absolute: Optional[np.ndarray] = None) -> Dict:
     """
     Signals, estimator events, ground-truth labels, windows, short and long subsets.
@@ -325,14 +333,14 @@ def prepare_recording(trial: Trial, absolute: Optional[np.ndarray] = None) -> Di
     keep = ~events["is_blink"]
     level_win = _ms(cfg.level_window_ms, fs)
     return {
-        "subject_id": trial.subject_id, "fs": fs, "hv": hv, "target": target, "labels": labels,
+        "subject_id": trial.subject_id, "trial_id": trial.trial_id, "fs": fs, "hv": hv, "target": target,
+        "labels": labels,
         "windows": windows, "short": short, "long": long_segments, "events": events,
         "mv_onset": events["onset"][keep], "mv_before": events["before"][keep], "mv_delta": events["delta"][keep],
         "mv_known": events["offset"][keep] + _ms(cfg.after_gap_ms, fs) + level_win,
         "level_win": level_win,
         "vor": _head_rotation_between_movements(trial, events, n, fs),
-        "absolute": None if absolute is None else np.vstack(
-            [np.asarray(absolute, dtype=np.float64)[:n], np.full((max(0, n - len(absolute)), 2), np.nan)]),
+        "absolute": None if absolute is None else _trim_absolute(absolute, n),
     }
 
 
@@ -573,11 +581,18 @@ def _protocol_stats(data: List[Dict]) -> Dict[str, float]:
     return {k: float(np.mean([r[k] for r in rows])) for k in rows[0]}
 
 
-def run_known_start_protocol(trials: List[Trial], absolute: Optional[Dict[tuple, np.ndarray]] = None) -> Dict:
+def run_known_start_protocol(trials: List[Trial], absolute: Optional[Dict[tuple, np.ndarray]] = None,
+                             absolute_unseen: Optional[Dict[str, Dict[tuple, np.ndarray]]] = None) -> Dict:
     """
     Evaluate the paper's known-start protocol on continuous recordings with targets and
     ControlSignal. `absolute` maps (subject_id, trial_id) to per-sample cross-subject gaze
     estimates and adds the fused estimator.
+
+    `absolute_unseen` maps a held-out subject to the absolute estimates to use for the OTHER
+    subjects while fitting that subject's unseen-subject estimators. Without it the same
+    cross-validated estimates are reused for every held-out subject, and the models behind the
+    other subjects' estimates were trained on folds that include the held-out subject, so the
+    fitted fusion time constant sees it indirectly (see scripts/known_start_fusion.py).
     """
     cfg = CFG.known_start
     absolute = absolute or {}
@@ -619,8 +634,18 @@ def run_known_start_protocol(trials: List[Trial], absolute: Optional[Dict[tuple,
 
     gain = {id(d): _label_free_gain(d) for d in data}
     unseen = {k: [] for k in keys}
+    leak_free_unseen = bool(absolute_unseen) and has_absolute
     for s in subjects:
         others = [d for o in subjects if o != s for d in by_subject[o]]
+        # Refit the other subjects' absolute estimates to ones whose models never saw subject s.
+        restore = {}
+        if leak_free_unseen:
+            series = absolute_unseen.get(s)
+            if series is None:
+                raise ValueError(f"absolute_unseen has no estimates for held-out subject {s}")
+            for o in others:
+                restore[id(o)] = o["absolute"]
+                o["absolute"] = _trim_absolute(series[(o["subject_id"], o["trial_id"])], len(o["target"]))
         pairs = [training_pairs(d, [w for part in d["short"] for w in part], gain[id(d)]) for d in others]
         pooled = {est: (np.vstack([p[est][0] for p in pairs]), np.vstack([p[est][1] for p in pairs]))
                   for est in ("saccades", "level")}
@@ -628,6 +653,9 @@ def run_known_start_protocol(trials: List[Trial], absolute: Optional[Dict[tuple,
         fit_long = [(o, seg, gain[id(o)]) for o in others for part in o["long"] for seg in part] if has_absolute else None
         A_short = _fit_estimators(pooled, others[0], fit_short, tau_log["unseen_subject"]["short"])
         A_long = _fit_estimators(pooled, others[0], fit_long, tau_log["unseen_subject"]["long"])
+        for o in others:  # the estimates above are only for fitting; evaluation uses the originals
+            if id(o) in restore:
+                o["absolute"] = restore[id(o)]
         acc = {k: [] for k in keys}
         for d in by_subject[s]:
             _evaluate(d, A_short, gain[id(d)], [w for part in d["short"] for w in part], [], acc)
@@ -645,6 +673,11 @@ def run_known_start_protocol(trials: List[Trial], absolute: Optional[Dict[tuple,
         "protocol_stats": _protocol_stats(data),
         "same_subject": {k: _summary(v) for k, v in same.items()},
         "unseen_subject": {k: _summary(v) for k, v in unseen.items()},
+        **({"unseen_fusion_absolute": "per-held-out-subject (the models behind every estimate used to fit a "
+                                      "subject's fusion excluded that subject)" if leak_free_unseen else
+                                      "shared cross-validated estimates (optimistic: the other subjects' models "
+                                      "were trained on folds containing the held-out subject)"}
+           if has_absolute else {}),
         **({"fusion_taus_sec": {fit: {length: _tau_counts(log) for length, log in logs.items()}
                                 for fit, logs in tau_log.items()}} if has_absolute else {}),
     }
@@ -710,12 +743,13 @@ def known_start_rows(results: Dict) -> List[Dict]:
 
 
 def run_known_start(trials: List[Trial], results_dir: str = None,
-                    absolute: Optional[Dict[tuple, np.ndarray]] = None) -> Dict:
+                    absolute: Optional[Dict[tuple, np.ndarray]] = None,
+                    absolute_unseen: Optional[Dict[str, Dict[tuple, np.ndarray]]] = None) -> Dict:
     """Run the protocol, print the table, and save known_start_protocol.json + known_start_table.csv."""
     if results_dir is None:
         results_dir = CFG.paths.results
     os.makedirs(results_dir, exist_ok=True)
-    results = run_known_start_protocol(trials, absolute)
+    results = run_known_start_protocol(trials, absolute, absolute_unseen)
     with open(os.path.join(results_dir, "known_start_protocol.json"), "w") as f:
         json.dump(results, f, indent=2)
     rows = known_start_rows(results)

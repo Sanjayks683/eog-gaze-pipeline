@@ -49,7 +49,7 @@ def describe(candidate) -> str:
 
 def _load(path: str) -> dict:
     with np.load(path) as f:
-        return {k: f[k] for k in f.files}
+        return {k: f[k] for k in f.files if k != "fingerprint"}
 
 
 def range_block(trials, windows, quantiles) -> dict:

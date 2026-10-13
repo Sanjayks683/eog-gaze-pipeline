@@ -149,6 +149,42 @@ def test_known_start_protocol_tracks_gaze_from_the_starting_position(tmp_path, r
     assert "Known start, detected saccades" in table and "Published: dual Kalman filter" in table
 
 
+def test_unseen_fusion_fits_on_estimates_that_exclude_the_held_out_subject(restore_cfg):
+    """
+    The unseen-subject fit must use absolute estimates whose models never saw the held-out
+    subject. Fitting on deliberately useless ones must therefore change the fitted time
+    constant, while evaluation keeps using the shared estimates.
+    """
+    trials = [_recording(seed, gain) for seed, gain in enumerate([(15.0, 10.0), (8.0, 6.0), (22.0, 14.0)])]
+    exact = {(t.subject_id, t.trial_id): np.asarray(t.target_angle, dtype=np.float64) for t in trials}
+    useless = {t.subject_id: {k: v + 25.0 for k, v in exact.items()} for t in trials}
+
+    shared = run_known_start_protocol(trials, absolute=exact)
+    same = run_known_start_protocol(trials, absolute=exact,
+                                    absolute_unseen={t.subject_id: exact for t in trials})
+    clean = run_known_start_protocol(trials, absolute=exact, absolute_unseen=useless)
+
+    assert "shared cross-validated estimates" in shared["unseen_fusion_absolute"]
+    assert clean["unseen_fusion_absolute"].startswith("per-held-out-subject")
+    # Handing back the very same estimates reproduces the shared-estimate run exactly.
+    assert same["unseen_subject"] == shared["unseen_subject"]
+    # Fitted on useless estimates, the unseen fit picks no fusion at all.
+    assert set(clean["fusion_taus_sec"]["unseen_subject"]["long"]["h"]) == {"inf"}
+    assert clean["unseen_subject"]["long_fused"]["mae_h_deg"] == pytest.approx(
+        clean["unseen_subject"]["long_saccades"]["mae_h_deg"])
+    assert clean["unseen_subject"]["long_fused"] != shared["unseen_subject"]["long_fused"]
+    # Evaluation is unaffected: the same-subject side still uses the shared estimates.
+    assert clean["same_subject"]["long_fused"] == shared["same_subject"]["long_fused"]
+
+
+def test_unseen_fusion_needs_estimates_for_every_held_out_subject(restore_cfg):
+    trials = [_recording(seed) for seed in range(3)]
+    exact = {(t.subject_id, t.trial_id): np.asarray(t.target_angle, dtype=np.float64) for t in trials}
+
+    with pytest.raises(ValueError, match="absolute_unseen"):
+        run_known_start_protocol(trials, absolute=exact, absolute_unseen={trials[0].subject_id: exact})
+
+
 def test_known_start_protocol_rejects_trials_without_targets():
     trial = _recording(0, n_trials=4)
     trial.target_angle = None

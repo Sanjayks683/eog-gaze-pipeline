@@ -40,7 +40,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from src.config import CFG, load_config_from_yaml  # noqa: E402
 from src.evaluation.metrics import compute_fixation_metrics  # noqa: E402
-from src.features.regression_matrix import build_feature_matrix, load_unified_trials, stack_features  # noqa: E402
+from src.features.regression_matrix import (build_feature_matrix, load_matrix, load_unified_trials,  # noqa: E402
+                                            matrix_fingerprint, save_matrix, stack_features)
 from src.models.classical_ml import fit_predict_regression_fold  # noqa: E402
 
 N_PARTS = 3
@@ -52,14 +53,16 @@ def load_features(dataset: str) -> dict:
     track = "realtime" if pp.baseline_causal else "offline"
     path = os.path.join(CFG.paths.project_root, "data", "processed_nested", dataset,
                         f"{track}_{pp.baseline_window_sec:g}s.npz")
-    if pp.drift_removal_method == ("robust_line" if pp.baseline_causal else "robust_mean") and os.path.isfile(path):
-        with np.load(path) as f:
+    trials = load_unified_trials()
+    fingerprint = matrix_fingerprint(trials)
+    if pp.drift_removal_method == ("robust_line" if pp.baseline_causal else "robust_mean"):
+        cached = load_matrix(path, fingerprint)
+        if cached is not None:
             print(f"loaded features {path}")
-            return {k: f[k] for k in f.files}
+            return cached
     t0 = time.time()
-    matrix = build_feature_matrix(load_unified_trials())
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    np.savez(path, **matrix)
+    matrix = build_feature_matrix(trials)
+    save_matrix(path, matrix, fingerprint)
     print(f"built features {path} ({time.time() - t0:.0f}s)")
     return matrix
 

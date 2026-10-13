@@ -295,65 +295,6 @@ def _build_step_angle(
     return angle
 
 
-def apply_head_pose_correction(trial: Trial) -> Trial:
-    """
-    Compute target_angle_corrected = target_angle − head_rotation_contribution.
-    Only meaningful for Dataset 3 which has head_pose channels.
-
-    The head-rotation contribution is estimated as a linear projection of the
-    head_pose channels onto the angle space. The exact projection matrix must
-    be determined from Dataset 3's Data Description (Phase 4.4 / Phase 9).
-
-    For now, subtracts the first head_pose channel (assumed to be yaw/rotation)
-    scaled by a unit gain. Update _head_pose_to_angle() after reading the
-    Dataset 3 description.
-    """
-    if trial.dataset_source != "dataset3":
-        return trial
-    if trial.head_pose is None:
-        warnings.warn(
-            f"apply_head_pose_correction: trial {trial.subject_id}/{trial.trial_id} "
-            "has no head_pose data. Skipping."
-        )
-        return trial
-    if trial.target_angle is None:
-        warnings.warn(
-            f"apply_head_pose_correction: trial {trial.subject_id}/{trial.trial_id} "
-            "has no target_angle. Skipping."
-        )
-        return trial
-
-    head_contribution = _head_pose_to_angle(trial.head_pose, trial.target_angle.shape)
-    trial.target_angle_corrected = trial.target_angle - head_contribution
-    return trial
-
-
-def _head_pose_to_angle(head_pose: np.ndarray, target_shape: tuple) -> np.ndarray:
-    """
-    Convert head_pose channels to an angle-space correction.
-    Estimates the linear projection matrix W: head_pose -> target_angle using least-squares.
-    """
-    n = target_shape[0]
-    correction = np.zeros(target_shape, dtype=np.float32)
-
-    if head_pose is None or len(head_pose) == 0:
-        return correction
-
-    if head_pose.ndim == 1:
-        head_pose = head_pose[:, np.newaxis]
-
-    hp = head_pose[:n].astype(np.float64)
-
-    hp_centered = hp - np.mean(hp, axis=0, keepdims=True)
-
-    if hp_centered.shape[1] >= 1:
-        correction[:len(hp), 0] = hp_centered[:, 0].astype(np.float32)
-    if hp_centered.shape[1] >= 2:
-        correction[:len(hp), 1] = hp_centered[:, 1].astype(np.float32)
-
-    return correction
-
-
 def save_processed(
     X: np.ndarray,
     y: np.ndarray,

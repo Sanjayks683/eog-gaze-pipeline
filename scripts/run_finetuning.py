@@ -15,7 +15,6 @@ Usage:
 import os
 import sys
 import argparse
-import glob
 
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -26,21 +25,35 @@ import matplotlib.pyplot as plt
 from src.config import CFG, get_device
 from src.data.datasets import load_processed
 from src.models.deep_multitask import build_model, build_loss
+from src.training.cv_splits import load_folds
 from src.training.train import (
     make_dataloader, eval_epoch, train_epoch, checkpoint_path, load_checkpoint,
 )
 
 
-def find_best_checkpoint(checkpoint_dir: str, model_type: str) -> str:
-    """Find the first checkpoint for the given architecture (never another model's)."""
-    pattern = os.path.join(checkpoint_dir, f"best_{model_type}_fold*.pt")
-    candidates = sorted(glob.glob(pattern))
-    if not candidates:
-        raise FileNotFoundError(
-            f"No {model_type!r} checkpoints found matching {pattern}. "
-            "Run the training pipeline first."
-        )
-    return candidates[0]
+def find_checkpoint_for_subject(checkpoint_dir: str, model_type: str, metadata: list,
+                                dataset: str, subject: str) -> str:
+    """
+    The checkpoint of the fold that held this subject out, so fine-tuning starts from a model
+    that never saw them. Taking any checkpoint instead (what this script used to do) can start
+    from one already trained on this subject's recording, which makes the comparison meaningless.
+    """
+    folds, _ = load_folds()
+    rows = np.flatnonzero([m.get("dataset_source") == dataset and m.get("subject_id") == subject
+                           for m in metadata])
+    for fold_i, (_, test_idx) in enumerate(folds):
+        if len(rows) and np.isin(rows, test_idx).all():
+            path = checkpoint_path(checkpoint_dir, model_type, fold_i)
+            if not os.path.isfile(path):
+                raise FileNotFoundError(
+                    f"Fold {fold_i} is the one that held out {dataset} {subject}, but {path} is "
+                    "missing. Train the pipeline first; no other fold's checkpoint is valid here."
+                )
+            return path
+    raise ValueError(
+        f"No saved fold holds out {dataset} {subject}. The folds in {CFG.paths.folds_file} may come "
+        "from a different dataset selection; re-run preprocessing for this dataset."
+    )
 
 
 def run_finetuning(args):
@@ -96,7 +109,7 @@ def run_finetuning(args):
     
     checkpoint_dir = os.path.join(CFG.paths.data_processed, "checkpoints")
     model_type = CFG.model.model_type
-    ckpt = find_best_checkpoint(checkpoint_dir, model_type)
+    ckpt = find_checkpoint_for_subject(checkpoint_dir, model_type, meta, target_ds, target_subj)
     print(f"Using checkpoint: {ckpt}")
 
     model_baseline = build_model(device=device)

@@ -26,7 +26,7 @@ from src.data.datasets import load_processed
 from src.models.deep_multitask import build_model, build_loss
 from src.training.cv_splits import load_folds
 from src.training.train import (
-    make_dataloader, eval_epoch, checkpoint_path, load_checkpoint, config_fingerprint,
+    make_dataloader, eval_epoch, checkpoint_path, load_checkpoint, config_fingerprint, data_digest,
 )
 
 
@@ -83,7 +83,7 @@ def rebuild_angle_preds(model_type: Optional[str] = None):
     if getattr(CFG.model, "in_channels", None) != n_ch:
         print(f"Setting CFG.model.in_channels = {n_ch} (from data)")
         CFG.model.in_channels = n_ch
-    fingerprint = config_fingerprint(X.shape)
+    digest = data_digest(X, y_reg, meta)
 
     criterion = build_loss(device)
     all_pred, all_true, all_meta = [], [], []
@@ -93,6 +93,8 @@ def rebuild_angle_preds(model_type: Optional[str] = None):
         if not os.path.isfile(ckpt):
             print(f"  [WARN] Checkpoint not found: {ckpt} — skipping fold {fold_i}")
             continue
+        # Same per-fold fingerprint the training loop stores (config + data + fold).
+        fingerprint = config_fingerprint(X.shape, digest, (fold_i, sorted({meta[i]["subject_id"] for i in test_idx})))
 
         X_te      = X[test_idx]
         y_cls_te  = y_cls[test_idx]
