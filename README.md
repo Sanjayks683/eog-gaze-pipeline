@@ -30,7 +30,13 @@ The best results so far; the sections below give every number's source. All figu
 MAE, horizontal / vertical, in degrees, averaged over subjects.
 
 **Absolute gaze in real time, for subjects never seen in training.** This is 5-fold cross-subject
-XGBoost with a past-only drift baseline and context + range features:
+XGBoost with a past-only drift baseline and context + range features.
+
+> **What "real-time" means here.** The drift baseline and every feature use only past samples. Three
+> preprocessing steps still do not: the 30 Hz low-pass is zero-phase, the per-subject scale comes
+> from each recording's first 10%, and the 50 Hz notch is chosen from the whole recording's
+> spectrum. These are retrospective evaluations of a causal drift baseline, not a running system;
+> no latency is claimed or measured.
 
 | Dataset | Subjects | Always predict the mean angle | Best | How |
 | :--- | :---: | :---: | :---: | :--- |
@@ -42,20 +48,34 @@ XGBoost with a past-only drift baseline and context + range features:
 Offline, with a centred baseline, Dataset 2 reaches 3.13 / 3.39 (nested cross-validation). None of
 the papers reports cross-subject absolute gaze, so this table has no published rows.
 
-**Known start, the task the papers report.** Same subject, outlier segments dropped:
+**Known start, the task the papers report.** Same subject. All segments first, then with outlier
+segments dropped (the paper reports only its own trimmed numbers):
 
-| Dataset, segments | This pipeline | Published (Barbara et al.) |
-| :--- | :--- | :---: |
-| 2, short 1–2 s | 0.92 / 1.33 (detected saccades) | 1.64 / 1.97 (dual Kalman filter) |
-| 2, long 32 s | 4.21 / 8.36 (detected saccades); **3.36 / 3.38** fused with cross-subject XGBoost | 5.23 / 6.59 |
-| 3, short 1–2 s | **1.50 / 1.50** (detected saccades + head rotation) | 1.85 / 2.19 (Kalman filter + VOR model) |
-| 3, long 32 s | 5.33 / 12.42 (+ head rotation); **4.01 / 4.01** fused with cross-subject XGBoost | 4.64 / 6.10 |
+| Dataset, segments, estimator | All segments | Outliers dropped | Published (Barbara et al.) |
+| :--- | :---: | :---: | :---: |
+| 2, short 1–2 s, detected saccades | 1.17 / 1.39 | 0.92 / 1.33 | 1.64 / 1.97 (dual Kalman filter) |
+| 2, short 1–2 s, saccade windows only | 1.75 / 2.09 | – | – |
+| 2, long 32 s, detected saccades | 4.71 / 8.39 | 4.21 / 8.36 | 5.23 / 6.59 |
+| 2, long 32 s, fused with cross-subject XGBoost | 3.62 / 3.40 | 3.36 / 3.38 | 5.23 / 6.59 |
+| 3, short 1–2 s, saccades + head rotation | 1.60 / 1.83 | 1.50 / 1.50 | 1.85 / 2.19 (Kalman filter + VOR model) |
+| 3, short 1–2 s, saccade windows only | 2.23 / 2.02 | – | – |
+| 3, long 32 s, saccades + head rotation | 5.58 / 12.82 | 5.33 / 12.42 | 4.64 / 6.10 |
+| 3, long 32 s, fused with cross-subject XGBoost | 4.05 / 4.04 | 4.01 / 4.01 | 4.64 / 6.10 |
 
-- **Dataset 2 short segments:** blink windows help the score, since a rejected blink scores 0. On
-  saccade windows alone it is 1.75 / 2.09.
-- **Fused estimator:** it uses an XGBoost model trained on the other subjects' labelled recordings,
-  which the published filters do not use. Without fusion, long-segment vertical error is worse than
+**This is an approximate replication, not a matched benchmark.** Four differences all favour the
+numbers here, so the comparison supports "competitive", not "better":
+- **Short segments mix two window kinds.** Each third of a recording contributes 66 saccade windows
+  and 33 blink windows, and a blink window scores ~0 when the detector rejects the blink. The
+  saccade-window rows above are the like-for-like ones; by that measure the published filters are
+  ahead on Dataset 2 (1.75 / 2.09 vs 1.64 / 1.97).
+- **Outlier rule.** The paper says only "substantially high" error and drops 5.83–6.85%. The Tukey
+  fence used here drops 1.6–4.8%, is computed per subject and per estimator, and is based on the
+  observed errors, so different estimators lose different segments.
+- **Fused estimator.** It adds an XGBoost model trained on the other subjects' labelled recordings,
+  which the published filters never use. Without fusion, long-segment vertical error is worse than
   the paper's.
+- **Thresholds.** The label and detector thresholds here come from each whole recording, whereas
+  the paper separates fitting, tuning and testing.
 - **Significance:** with Holm correction over the 8 primary tests, the context + range features
   help significantly on Datasets 2 and 4 (Dataset 1's raw p = 0.031 becomes 0.125), but not
   on Dataset 3 (8 subjects).
@@ -285,8 +305,10 @@ Three further steps on the moving-median experiment, all on the same 5 cross-sub
 3. **Rolling-range features** (`preprocessing.context_range_windows_sec` /
    `context_range_quantiles`). Cue positions are spread roughly uniformly over a bounded screen
    (±27° H, ±16° V). For such data the mid-range, halfway between a low and a high quantile,
-   locates the centre far more precisely than a mean (error shrinking like 1/N instead of
-   1/√N), and the range itself is a label-free estimate of the subject's EOG gain. Over the past
+   locates the centre without labels and is insensitive to drift, since both quantiles move
+   together. Its sampling error falls like 1/√N, as for any fixed quantile: the faster 1/N rate
+   applies to the midpoint of the sample minimum and maximum, which outliers ruin and which is not
+   what is used here. The range itself is a label-free estimate of the subject's EOG gain. Over the past
    60 / 120 / 240 s and the 10–90% and 5–95% quantiles of each channel, the regressors get the
    window level minus the mid-range, the range, and their ratio.
    Config: `configs/dataset2_range_causal.yaml`.
@@ -389,8 +411,9 @@ range features.
   cross-validation re-selects the baseline window, feature set and training windows without the
   test subjects and scores 0.0–0.16° worse than the best numbers here; the context and range
   settings themselves were not re-selected. The per-subject z-score scale comes from the first 10% of each recording
-  (~80 s, usable in real time after that) and the 30 Hz low-pass is zero-phase (a few ms of
-  look-ahead).
+  (~80 s, usable in real time after that), the 30 Hz low-pass is zero-phase (a few ms of
+  look-ahead), and the 50 Hz notch is applied when the whole recording's spectrum shows mains noise.
+  A streaming system would need causal versions of all three; none was built or timed.
 - Exploratory scripts outside the pipeline also tried, without beating XGBoost with context and
   range features: the paper's within-subject protocol; a causal GRU over long context (the paper's
   suggested future work); larger XGBoost models and absolute-error / pseudo-Huber losses (±0.1°);
