@@ -40,13 +40,15 @@ XGBoost with a past-only drift baseline and context + range features.
 
 | Dataset | Subjects | Always predict the mean angle | Best | How |
 | :--- | :---: | :---: | :---: | :--- |
-| 1 (bipolar, chin rest) | 6 | 5.91 / 3.28 | **1.70 / 2.18** | 60 s baseline, weighted training |
+| 1 (bipolar, chin rest) | 6 | 5.91 / 3.28 | **1.43 / 1.89** | settings chosen by nested cross-validation |
 | 2 (monopolar, chin rest) | 10 | 12.56 / 7.05 | **4.49 / 3.81** | settings chosen by nested cross-validation |
-| 3 (monopolar, free head) | 8 | 8.90 / 6.28 | **4.17 / 3.93** | + head-pose features, fixation windows |
+| 3 (monopolar, free head) | 8 | 8.90 / 6.28 | **3.96 / 3.77** | nested cross-validation, head-pose features included |
 | 4 (isotropic, chin rest) | 14 | 3.82 / 3.83 | **0.92 / 1.34** | settings chosen by nested cross-validation |
 
-Offline, with a centred baseline, Dataset 2 reaches 3.13 / 3.39 (nested cross-validation). None of
-the papers reports cross-subject absolute gaze, so this table has no published rows.
+Every row is selected without its test subjects. Offline, with a centred baseline: 1.23 / 1.50
+(Dataset 1), 3.13 / 3.39 (2), 3.73 / 3.31 (3) and 0.66 / 1.02 (4), all under nested
+cross-validation. None of the papers reports cross-subject absolute gaze, so this table has no
+published rows.
 
 **Known start, the task the papers report.** Same subject. All segments first, then with outlier
 segments dropped (the paper reports only its own trimmed numbers):
@@ -794,29 +796,52 @@ quantiles) keep their configured values and were not part of the selection.
   slightly worse. Nested selection gives 4.37 / 3.88°.
   Results: `reports/experiments/nested_cv/dataset2/realtime_range_settings/`.
 
-#### Nested cross-validation (Dataset 3)
+#### Nested cross-validation (Dataset 1)
 
-The same search on Dataset 3, whose dataset and context settings come from
-`dataset3_range_causal_weighted.yaml`. With 8 subjects, each outer training set has 6–7 of them.
+The same 27-combination search on Dataset 1 (6 subjects, settings from
+`dataset1_range_causal_weighted.yaml`), so each outer training set has 4–5 subjects.
+
+| Dataset 1, XGBoost | Real-time fixation MAE H / V | Real-time RMSE H / V | Offline fixation MAE H / V | Offline RMSE H / V |
+| :--- | :---: | :---: | :---: | :---: |
+| Nested, selected by fixation MAE | 1.43 ± 0.27 / 1.89 ± 0.33 | 3.90 / 3.06 | 1.23 ± 0.22 / 1.50 ± 0.30 | 3.46 / 2.77 |
+| Nested, selected by RMSE | 1.78 ± 0.46 / 1.81 ± 0.28 | 2.53 / 2.18 | 1.48 ± 0.31 / 1.58 ± 0.29 | 2.37 / 2.04 |
+| Best combination picked on the test folds (fixation MAE) | 1.43 / 1.78 | 3.91 / 2.95 | 1.23 / 1.50 | 3.46 / 2.77 |
+| 60 s baseline, engineered features, all windows | 3.22 / 3.44 | 3.83 / 3.50 | 2.45 / 2.35 | 3.14 / 2.63 |
+
+- **Nested selection beats the configured setting.** It picks a 30 s baseline with context + range
+  features and fixation-only training in 9 of the 10 folds, reaching 1.43 / 1.89° real-time against
+  the 1.70 / 2.18° of the 60 s weighted configuration in the tables above.
+- **Choosing on the test folds was optimistic by at most 0.11°** (vertical, real-time); offline the
+  nested and test-fold choices agree exactly.
+- **Caution:** with 6 subjects each outer fold trains on 4–5 people, so these numbers carry wide
+  uncertainty.
+- Results: `reports/experiments/nested_cv/dataset1/{realtime,offline}/`.
+
+#### Nested cross-validation (Dataset 3, head-pose features included)
+
+The same search on Dataset 3, from `dataset3_range_head_causal_weighted.yaml`, with 8 subjects, so
+each outer training set has 6–7. A fourth feature set, **+ head pose**, joins the three used
+elsewhere, making 36 combinations; the head-pose headline is therefore selected without the test
+subjects, not chosen on the test folds.
 
 | Dataset 3, XGBoost | Real-time fixation MAE H / V | Real-time RMSE H / V | Offline fixation MAE H / V | Offline RMSE H / V |
 | :--- | :---: | :---: | :---: | :---: |
-| Nested, selected by fixation MAE | 4.25 ± 0.63 / 4.20 ± 1.26 | 6.89 / 6.31 | 3.67 ± 0.82 / 3.75 ± 1.05 | 6.26 / 5.66 |
-| Nested, selected by RMSE | 4.28 ± 0.67 / 4.41 ± 1.33 | 6.00 / 5.86 | 3.63 ± 0.76 / 3.76 ± 1.19 | 5.38 / 5.29 |
-| Best combination picked on the test folds (fixation MAE) | 4.32 / 3.92 | 6.88 / 5.99 | 3.55 / 3.68 | 5.28 / 5.17 |
+| Nested, selected by fixation MAE | 3.96 ± 0.58 / 3.77 ± 1.14 | 6.38 / 5.52 | 3.73 ± 0.71 / 3.31 ± 1.00 | 6.69 / 5.39 |
+| Nested, selected by RMSE | 3.95 ± 0.58 / 3.88 ± 1.08 | 5.65 / 5.16 | 3.59 ± 0.59 / 3.43 ± 0.92 | 5.24 / 4.74 |
+| Best combination picked on the test folds (fixation MAE) | 3.97 / 3.70 | 6.77 / 5.66 | 3.60 / 3.28 | 6.63 / 5.29 |
 | 60 s baseline, engineered features, all windows | 4.65 / 4.67 | 6.35 / 6.11 | 3.77 / 4.16 | 5.49 / 5.56 |
+| Without head-pose candidates (previous run) | 4.25 ± 0.63 / 4.20 ± 1.26 | 6.89 / 6.31 | 3.67 ± 0.82 / 3.75 ± 1.05 | 6.26 / 5.66 |
 
-- **A shorter drift baseline wins with the head free.** Every real-time fold and 4 of 5 offline folds
-  pick 30 s rather than Dataset 2's 60 s.
-- **The range features carry over less well.** Real-time folds pick them in 3 of 5 folds (context
-  features alone in the other 2), and offline folds never pick them. They locate the screen centre
-  from recent gaze, and with the head free that centre moves in the face frame. The head-pose
-  features [above](#datasets-3-and-4) target exactly this.
-- **Choosing on the test folds was more optimistic with 8 subjects.** On the real-time track, the
-  best combination chosen on the test folds has 0.28° lower vertical error than nested selection
-  (3.92° vs 4.20°); offline the gaps are 0.12 / 0.07°.
-- **Against the Dataset 2 setup run on Dataset 3** (60 s, context + range, fixation windows:
-  4.28 / 4.36°), real-time nested selection is about equal horizontally and 0.16° better vertically.
+- **Head-pose features are selected on their own merits.** Every real-time fold picks them, and 4
+  of 5 offline folds. Adding them to the search lowers nested real-time error from
+  4.25 / 4.20° to 3.96 / 3.77°, and offline vertical error from 3.75° to 3.31°.
+- **A shorter drift baseline wins with the head free.** Every real-time fold picks 30 s rather than
+  Dataset 2's 60 s; offline splits 30 s and 60 s.
+- **The range features now carry over,** once the head-pose block is available alongside them: the
+  earlier run picked range features in only 3 of 5 real-time folds and never offline, because the
+  screen centre they locate moves in the face frame when the head is free.
+- **Choosing on the test folds was barely optimistic** with the larger search: 0.07° vertically on
+  the real-time track, 0.13 / 0.03° offline.
 - Results: `reports/experiments/nested_cv/dataset3/{realtime,offline}/`.
 
 #### Nested cross-validation (Dataset 4)
@@ -951,7 +976,7 @@ model, a `master_results_table.csv` (or `known_start_table.csv`), and loss curve
 | `dataset4_known_start.yaml` | `reports/experiments/dataset4/known_start/` | Dataset 4 known-start protocol |
 | `scripts/nested_cv.py` with `dataset2_range_{causal,centred}_weighted.yaml` | `reports/experiments/nested_cv/dataset2/{realtime,offline}/` | Nested cross-subject selection of baseline window, features and training windows |
 | `scripts/nested_range_settings.py` with `dataset2_range_causal_weighted.yaml` | `reports/experiments/nested_cv/dataset2/realtime_range_settings/` | Nested selection of the rolling-range windows and quantiles |
-| `scripts/nested_cv.py` with `dataset{3,4}_range_causal_weighted.yaml` | `reports/experiments/nested_cv/dataset{3,4}/{realtime,offline}/` | Nested selection on Datasets 3 and 4 |
+| `scripts/nested_cv.py` with `dataset{1,4}_range_causal_weighted.yaml` and `dataset3_range_head_causal_weighted.yaml` | `reports/experiments/nested_cv/dataset{1,3,4}/{realtime,offline}/` | Nested selection on Datasets 1, 3 and 4; the Dataset 3 search includes the head-pose features |
 | `scripts/range_stress_test.py` with `dataset2_range_causal_weighted.yaml` | `reports/experiments/range_stress_test/dataset2/` | Range features when test gaze covers only part of the screen |
 | `scripts/subject_statistics.py` | `reports/experiments/statistics/` | Per-subject Wilcoxon tests and bootstrap confidence intervals |
 | `scripts/known_start_fusion.py --dataset datasetN` | `reports/experiments/known_start_fusion/datasetN/` | Known start fused with cross-subject XGBoost |

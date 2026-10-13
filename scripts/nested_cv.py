@@ -13,8 +13,9 @@ test folds ("fixed" results, the way the earlier experiments were reported), so 
 gap between the two shows how optimistic the earlier selection was.
 
 Candidates: baseline window (30 / 60 / 120 s) x features (engineered / + context /
-+ context + range) x training windows (all / weighted / fixation). Criteria: mean of
-horizontal and vertical fixation MAE, and mean of horizontal and vertical RMSE.
++ context + range, and + head pose where the dataset has it) x training windows
+(all / weighted / fixation). Criteria: mean of horizontal and vertical fixation MAE,
+and mean of horizontal and vertical RMSE.
 
     python scripts/nested_cv.py --config configs/dataset2_range_causal_weighted.yaml --track realtime
     python scripts/nested_cv.py --config configs/dataset2_range_centred_weighted.yaml --track offline
@@ -51,7 +52,9 @@ from src.training.cv_splits import get_folds  # noqa: E402
 TRACKS = {"realtime": ("robust_line", True), "offline": ("robust_mean", False)}
 WINDOWS_SEC = (30.0, 60.0, 120.0)
 FEATURE_SETS = {"engineered": ["engineered"], "context": ["engineered", "context"],
-                "range": ["engineered", "context", "range"]}
+                "range": ["engineered", "context", "range"],
+                # Dataset 3 only: the head-pose block is empty elsewhere and the candidate is dropped.
+                "range+head": ["engineered", "context", "range", "head"]}
 TRAIN_WINDOWS = ("all", "weighted", "fixation")
 INNER_FOLDS = 4
 CRITERIA = ("fixation", "rmse")
@@ -189,8 +192,12 @@ def main() -> None:
     matrices = load_matrices(args.track, load_unified_trials(), cache_dir)
     ref = matrices[WINDOWS_SEC[0]]
     y, subjects, fixation = ref["y"].astype(np.float64), ref["subject"], ref["fixation"]
-    X = {(w, name): stack_features(matrices[w], blocks) for w in WINDOWS_SEC for name, blocks in FEATURE_SETS.items()}
-    candidates = list(itertools.product(WINDOWS_SEC, FEATURE_SETS, TRAIN_WINDOWS))
+    feature_sets = dict(FEATURE_SETS)
+    if ref["head"].shape[1] == 0:  # no head pose in this dataset (or context_head_pose is off)
+        feature_sets = {name: blocks for name, blocks in feature_sets.items() if "head" not in blocks}
+    print(f"feature sets: {', '.join(feature_sets)}")
+    X = {(w, name): stack_features(matrices[w], blocks) for w in WINDOWS_SEC for name, blocks in feature_sets.items()}
+    candidates = list(itertools.product(WINDOWS_SEC, feature_sets, TRAIN_WINDOWS))
 
     def fit_predict(candidate, train_idx, test_idx, out):
         window, features, train_windows = candidate

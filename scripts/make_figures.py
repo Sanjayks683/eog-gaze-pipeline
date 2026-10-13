@@ -223,8 +223,11 @@ def _nested_cv_figure(dataset: str) -> bool:
     if not tracks:
         return False
     windows = ("30", "60", "120")
-    rows = [(f, tw) for f in ("engineered", "context", "range") for tw in ("all", "weighted", "fixation")]
-    fig, axes = plt.subplots(1, len(tracks), figsize=(6.5 * len(tracks), 5), squeeze=False)
+    # Dataset 3's search adds the head-pose feature set; the others have three.
+    features = [f for f in ("engineered", "context", "range", "range+head")
+                if any(f"features={f} " in c for c in tracks[0][1]["candidates"])]
+    rows = [(f, tw) for f in features for tw in ("all", "weighted", "fixation")]
+    fig, axes = plt.subplots(1, len(tracks), figsize=(6.5 * len(tracks), 1.7 + 0.55 * len(rows)), squeeze=False)
     for ax, (track, results) in zip(axes[0], tracks):
         name = lambda w, f, tw: f"window={w}s features={f} train={tw}"
         grid = np.array([[results["fixed_candidates"][name(w, f, tw)]["score_fixation"] for w in windows]
@@ -238,8 +241,9 @@ def _nested_cv_figure(dataset: str) -> bool:
                         ha="center", va="center", fontsize=7, color="white" if grid[i, j] > grid.mean() else "black")
         ax.set_xticks(range(len(windows)), [f"{w} s" for w in windows])
         ax.set_xlabel("drift-baseline window")
-        ax.set_yticks(range(len(rows)), [f"{'+ context + range' if f == 'range' else '+ context' if f == 'context' else f}, "
-                                         f"{tw} windows" for f, tw in rows])
+        label = {"engineered": "engineered", "context": "+ context", "range": "+ context + range",
+                 "range+head": "+ context + range + head pose"}
+        ax.set_yticks(range(len(rows)), [f"{label[f]}, {tw} windows" for f, tw in rows])
         ax.set_title(f"{_label(dataset)} {'real-time' if track == 'realtime' else 'offline'}: "
                      "mean H/V fixation MAE (deg)", fontsize=10)
         fig.colorbar(image, ax=ax, shrink=0.8)
