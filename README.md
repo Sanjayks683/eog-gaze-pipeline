@@ -56,7 +56,8 @@ the papers reports cross-subject absolute gaze, so this table has no published r
 - **Fused estimator:** it uses an XGBoost model trained on the other subjects' labelled recordings,
   which the published filters do not use. Without fusion, long-segment vertical error is worse than
   the paper's.
-- **Significance:** the context + range features help significantly on Datasets 1, 2 and 4, but not
+- **Significance:** with Holm correction over the 8 primary tests, the context + range features
+  help significantly on Datasets 2 and 4 (Dataset 1's raw p = 0.031 becomes 0.125), but not
   on Dataset 3 (8 subjects).
 - **Limitation:** a real-time drift baseline absorbs any gaze offset that lasts as long as its
   window, so gaze that stays on one side of the screen defeats it
@@ -818,31 +819,37 @@ The same search on Dataset 4 (14 subjects, 18 channels, settings from
 
 `scripts/subject_statistics.py` compares two models on each subject's fixation MAE. It runs a
 two-sided Wilcoxon signed-rank test and computes a bootstrap 95% confidence interval of the mean
-improvement (10,000 resamples of subjects). With 8–14 subjects these tests have little power, and
-the p-values are not corrected for multiple comparisons. The reference is always a 60 s real-time
-(Dataset 2 offline: centred) baseline with engineered features, trained on all windows.
+improvement (10,000 resamples of subjects). With 8–14 subjects these tests have little power. The
+reference is always a 60 s real-time (Dataset 2 offline: centred) baseline with engineered
+features, trained on all windows.
 
-| Fixation MAE improvement over the reference | Subjects | Mean H / V (deg) | 95% CI H | 95% CI V | Subjects improved H / V | Wilcoxon p H / V |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| Dataset 2 real-time, nested selection | 10 | 1.17 / 0.76 | 0.51 – 2.00 | 0.52 – 1.01 | 9 / 10 | 0.010 / 0.002 |
-| Dataset 2 offline, nested selection | 10 | 0.64 / 0.11 | 0.37 – 0.89 | −0.13 – 0.31 | 9 / 7 | 0.004 / 0.19 |
-| Dataset 1, + context + range, weighted | 6 | 1.52 / 1.26 | 1.24 – 1.75 | 0.78 – 1.83 | 6 / 6 | 0.031 / 0.031 |
-| Dataset 1, + context + range, fixation windows | 6 | 1.69 / 1.19 | 1.32 – 2.01 | 0.73 – 1.71 | 6 / 6 | 0.031 / 0.031 |
-| Dataset 3, + context + range, weighted | 8 | 0.23 / 0.22 | −0.04 – 0.50 | −0.48 – 0.81 | 6 / 5 | 0.20 / 0.38 |
-| Dataset 3, + context + range, fixation windows | 8 | 0.37 / 0.32 | 0.07 – 0.67 | −0.31 – 0.85 | 6 / 5 | 0.078 / 0.38 |
-| Dataset 4, + context + range, weighted | 14 | 0.58 / 0.70 | 0.49 – 0.66 | 0.59 – 0.81 | 14 / 14 | < 0.001 / < 0.001 |
-| Dataset 4, + context + range, fixation windows | 14 | 0.79 / 0.76 | 0.70 – 0.89 | 0.64 – 0.87 | 14 / 14 | < 0.001 / < 0.001 |
+**Multiple comparisons.** The primary family is one comparison per dataset — the real-time
+context + range model against engineered features only — on each axis, so 8 tests, Holm-adjusted.
+Every other row below is secondary and reported raw; read those as exploratory.
 
-- **Consistent across subjects:** on Datasets 1 and 4 and on Dataset 2 real-time, the improvement
-  holds on both axes.
-  - **Dataset 1:** all 6 subjects improve. p = 0.031 is the smallest p-value a Wilcoxon test can give
-    with 6 subjects.
-  - **Dataset 4:** all 14 subjects improve.
-  - **Dataset 2:** 9–10 of the 10 subjects improve.
+| Fixation MAE improvement over the reference | Subjects | Mean H / V (deg) | 95% CI H | 95% CI V | Subjects improved H / V | Wilcoxon p H / V | Holm p H / V |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Dataset 2 real-time, nested selection | 10 | 1.17 / 0.76 | 0.51 – 2.00 | 0.52 – 1.01 | 9 / 10 | 0.010 / 0.002 | **0.049 / 0.012** |
+| Dataset 2 offline, nested selection | 10 | 0.64 / 0.11 | 0.37 – 0.89 | −0.13 – 0.31 | 9 / 7 | 0.004 / 0.19 | secondary |
+| Dataset 1, + context + range, weighted | 6 | 1.52 / 1.26 | 1.24 – 1.75 | 0.78 – 1.83 | 6 / 6 | 0.031 / 0.031 | 0.125 / 0.125 |
+| Dataset 1, + context + range, fixation windows | 6 | 1.69 / 1.19 | 1.32 – 2.01 | 0.73 – 1.71 | 6 / 6 | 0.031 / 0.031 | secondary |
+| Dataset 3, + context + range, weighted | 8 | 0.23 / 0.22 | −0.04 – 0.50 | −0.48 – 0.81 | 6 / 5 | 0.20 / 0.38 | 0.39 / 0.39 |
+| Dataset 3, + context + range, fixation windows | 8 | 0.37 / 0.32 | 0.07 – 0.67 | −0.31 – 0.85 | 6 / 5 | 0.078 / 0.38 | secondary |
+| Dataset 4, + context + range, weighted | 14 | 0.58 / 0.70 | 0.49 – 0.66 | 0.59 – 0.81 | 14 / 14 | < 0.001 / < 0.001 | **0.001 / 0.001** |
+| Dataset 4, + context + range, fixation windows | 14 | 0.79 / 0.76 | 0.70 – 0.89 | 0.64 – 0.87 | 14 / 14 | < 0.001 / < 0.001 | secondary |
+
+- **Significant after correction: Datasets 2 and 4.** On Dataset 2 real-time 9–10 of the 10
+  subjects improve; on Dataset 4 all 14 subjects improve on both axes.
+- **Dataset 1 does not survive the correction.** All 6 subjects improve on both axes, but p = 0.031
+  is the smallest p-value a Wilcoxon test can give with 6 subjects, and Holm raises it to 0.125.
+  The effect is large (1.52 / 1.26°) and consistent; the sample is simply too small to establish it.
 - **Offline on Dataset 2, the gain is horizontal only.** Vertical error barely changes (7 of 10
   subjects improve; the confidence interval includes 0).
-- **Dataset 3 is not significant.** 5–6 of 8 subjects improve, and only the fixation-window model's
-  horizontal confidence interval excludes 0.
+- **Dataset 3 is not significant,** before or after correction. 5–6 of 8 subjects improve, and only
+  the fixation-window model's horizontal confidence interval excludes 0.
+- **What is being compared:** each comparison changes the feature set and the training weighting
+  together, so it measures the combined pipeline change, not the isolated contribution of the
+  range features.
 - Results: `reports/experiments/statistics/statistics.json`.
 
 #### Within-subject protocol (Dataset 2)

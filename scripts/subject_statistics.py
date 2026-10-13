@@ -15,6 +15,13 @@ results, on fixation MAE: two-sided Wilcoxon signed-rank tests paired by subject
 
 Each comparison also stores both models' per-subject values, for the figures.
 
+Multiple comparisons: the primary family is PRIMARY_FAMILY — one comparison per
+dataset (the real-time context + range model against engineered features only) on
+each axis, 8 tests. Those p-values are reported Holm-adjusted as well as raw, in
+"multiple_comparisons" and as "wilcoxon_p_holm" inside each primary comparison. The
+other comparisons here (the offline track, fixation-only training, the within-subject
+variants) are secondary: raw p-values only, and they should be read as exploratory.
+
     python scripts/subject_statistics.py
 
 Results: reports/experiments/statistics/statistics.json.
@@ -22,6 +29,7 @@ Results: reports/experiments/statistics/statistics.json.
 
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import sys
@@ -40,6 +48,20 @@ from src.training.cv_splits import load_folds  # noqa: E402
 
 REFERENCE = "window=60s features=engineered train=all"
 N_BOOT = 10_000
+# Primary comparisons (dataset, comparison key): the headline real-time model of each
+# dataset against engineered features only. Both axes of each count as one test.
+PRIMARY_FAMILY = (("dataset1", "range_weighted"), ("dataset2", "realtime"),
+                  ("dataset3", "range_weighted"), ("dataset4", "range_weighted"))
+
+
+def holm(pvalues: dict) -> dict:
+    """Holm-Bonferroni step-down adjusted p-values (monotone, capped at 1)."""
+    ordered = sorted(pvalues.items(), key=lambda kv: kv[1])
+    n, adjusted, running = len(ordered), {}, 0.0
+    for i, (key, p) in enumerate(ordered):
+        running = max(running, min(1.0, (n - i) * p))
+        adjusted[key] = running
+    return adjusted
 
 
 def compare(model: dict, reference: dict, model_name: str, reference_name: str, seed: int = 0) -> dict:
@@ -138,21 +160,69 @@ def refit_dataset(root: str, dataset: str) -> dict:
     }
 
 
+def correct_primary_family(results: dict) -> dict:
+    """Holm-adjust the PRIMARY_FAMILY p-values (both axes) and store them in each comparison."""
+    raw = {}
+    for dataset, key in PRIMARY_FAMILY:
+        comparison = results.get(dataset, {}).get(key)
+        if comparison is None:
+            print(f"missing primary comparison {dataset}/{key}; it is left out of the family")
+            continue
+        for axis in ("h", "v"):
+            raw[f"{dataset}/{key}/{axis}"] = comparison["wilcoxon_p"][axis]
+    if not raw:
+        return {}
+    adjusted = holm(raw)
+    for dataset, key in PRIMARY_FAMILY:
+        comparison = results.get(dataset, {}).get(key)
+        if comparison is not None:
+            comparison["wilcoxon_p_holm"] = {axis: adjusted[f"{dataset}/{key}/{axis}"] for axis in ("h", "v")}
+    return {
+        "method": "Holm-Bonferroni",
+        "family": "one comparison per dataset (real-time context + range vs engineered features only), "
+                  "both axes: 8 tests. Every other comparison in this file is secondary and reported raw.",
+        "n_tests": len(raw),
+        "raw": raw,
+        "adjusted": adjusted,
+        "significant_at_0.05": sorted(k for k, p in adjusted.items() if p < 0.05),
+    }
+
+
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("--from-existing", action="store_true",
+                        help="re-apply the multiple-comparison correction to the saved statistics.json "
+                             "instead of refitting (keeps the committed numbers exactly)")
+    args = parser.parse_args()
+
     root = CFG.paths.project_root
-    results = {"dataset2": dataset2(root), "dataset2_within_subject": dataset2_within_subject(root)}
-    for dataset in ("dataset1", "dataset3", "dataset4"):
-        results[dataset] = refit_dataset(root, dataset)
     out_dir = os.path.join(root, "reports", "experiments", "statistics")
+    if args.from_existing:
+        with open(os.path.join(out_dir, "statistics.json"), encoding="utf-8") as f:
+            results = json.load(f)
+        results.pop("multiple_comparisons", None)
+        for comparisons in results.values():
+            for c in comparisons.values():
+                c.pop("wilcoxon_p_holm", None)
+    else:
+        results = {"dataset2": dataset2(root), "dataset2_within_subject": dataset2_within_subject(root)}
+        for dataset in ("dataset1", "dataset3", "dataset4"):
+            results[dataset] = refit_dataset(root, dataset)
+    results["multiple_comparisons"] = correct_primary_family(results)
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, "statistics.json"), "w") as f:
         json.dump(results, f, indent=2)
     for dataset, comparisons in results.items():
+        if dataset == "multiple_comparisons":
+            continue
         for key, c in comparisons.items():
             print(f"{dataset} {key}: {c['model']} {c['model_mean_deg']} (95% CI H {c['model_ci95_deg']['h']}, "
                   f"V {c['model_ci95_deg']['v']}) vs {c['reference']} {c['reference_mean_deg']} | "
                   f"Wilcoxon p H {c['wilcoxon_p']['h']:.4f}, V {c['wilcoxon_p']['v']:.4f}, "
                   f"mean {c['wilcoxon_p']['mean_hv']:.4f} | improved {c['subjects_improved']}/{c['n_subjects']}")
+    family = results.get("multiple_comparisons") or {}
+    for key, p in sorted((family.get("adjusted") or {}).items()):
+        print(f"primary {key}: raw p {family['raw'][key]:.4f} -> Holm p {p:.4f}{'' if p < 0.05 else '  (not significant)'}")
     print(f"Saved {os.path.join(out_dir, 'statistics.json')}")
 
 

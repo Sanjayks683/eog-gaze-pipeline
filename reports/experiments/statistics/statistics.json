@@ -146,6 +146,10 @@
         "h": 0.009765625,
         "v": 0.001953125,
         "mean_hv": 0.001953125
+      },
+      "wilcoxon_p_holm": {
+        "h": 0.048828125,
+        "v": 0.01171875
       }
     },
     "offline": {
@@ -702,6 +706,10 @@
         "h": 0.03125,
         "v": 0.03125,
         "mean_hv": 0.03125
+      },
+      "wilcoxon_p_holm": {
+        "h": 0.125,
+        "v": 0.125
       }
     },
     "range_fixation": {
@@ -940,6 +948,10 @@
         "h": 0.1953125,
         "v": 0.3828125,
         "mean_hv": 0.3828125
+      },
+      "wilcoxon_p_holm": {
+        "h": 0.390625,
+        "v": 0.390625
       }
     },
     "range_fixation": {
@@ -1258,6 +1270,10 @@
         "h": 0.0001220703125,
         "v": 0.0001220703125,
         "mean_hv": 0.0001220703125
+      },
+      "wilcoxon_p_holm": {
+        "h": 0.0009765625,
+        "v": 0.0009765625
       }
     },
     "range_fixation": {
@@ -1448,5 +1464,36 @@
         "mean_hv": 0.0001220703125
       }
     }
+  },
+  "multiple_comparisons": {
+    "method": "Holm-Bonferroni",
+    "family": "one comparison per dataset (real-time context + range vs engineered features only), both axes: 8 tests. Every other comparison in this file is secondary and reported raw.",
+    "n_tests": 8,
+    "raw": {
+      "dataset1/range_weighted/h": 0.03125,
+      "dataset1/range_weighted/v": 0.03125,
+      "dataset2/realtime/h": 0.009765625,
+      "dataset2/realtime/v": 0.001953125,
+      "dataset3/range_weighted/h": 0.1953125,
+      "dataset3/range_weighted/v": 0.3828125,
+      "dataset4/range_weighted/h": 0.0001220703125,
+      "dataset4/range_weighted/v": 0.0001220703125
+    },
+    "adjusted": {
+      "dataset4/range_weighted/h": 0.0009765625,
+      "dataset4/range_weighted/v": 0.0009765625,
+      "dataset2/realtime/v": 0.01171875,
+      "dataset2/realtime/h": 0.048828125,
+      "dataset1/range_weighted/h": 0.125,
+      "dataset1/range_weighted/v": 0.125,
+      "dataset3/range_weighted/h": 0.390625,
+      "dataset3/range_weighted/v": 0.390625
+    },
+    "significant_at_0.05": [
+      "dataset2/realtime/h",
+      "dataset2/realtime/v",
+      "dataset4/range_weighted/h",
+      "dataset4/range_weighted/v"
+    ]
   }
 }

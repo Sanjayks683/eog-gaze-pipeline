@@ -12,7 +12,7 @@ import pytest
 
 from scripts.nested_cv import evaluate, run_nested
 from scripts.range_stress_test import anchor_predictions, keep_mask, splice, trial_cues
-from scripts.subject_statistics import compare
+from scripts.subject_statistics import compare, correct_primary_family, holm
 from src.data.schema import Trial
 
 FS = 256.0
@@ -73,6 +73,32 @@ def test_statistics_compare_pairs_subjects():
     assert 0.5 <= lo < 0.95 < hi <= 1.4
     assert out["subjects_improved"] == {"h": 10, "v": 0}
     assert out["wilcoxon_p"]["h"] < 0.01
+
+
+def test_holm_scales_each_p_value_by_its_rank_and_stays_monotone():
+    out = holm({"a": 0.01, "b": 0.02, "c": 0.5})
+
+    assert out["a"] == pytest.approx(0.03)   # 3 x 0.01
+    assert out["b"] == pytest.approx(0.04)   # 2 x 0.02
+    assert out["c"] == pytest.approx(0.5)
+    assert holm({"a": 0.4, "b": 0.5})["b"] == pytest.approx(0.8)  # never drops below an earlier one
+    assert holm({"a": 0.9, "b": 0.95})["b"] == 1.0                # capped at 1
+
+
+def test_primary_family_correction_only_touches_the_primary_comparisons():
+    results = {
+        "dataset1": {"range_weighted": {"wilcoxon_p": {"h": 0.03, "v": 0.03}},
+                     "range_fixation": {"wilcoxon_p": {"h": 0.03, "v": 0.03}}},
+        "dataset2": {"realtime": {"wilcoxon_p": {"h": 0.01, "v": 0.002}},
+                     "offline": {"wilcoxon_p": {"h": 0.004, "v": 0.19}}},
+    }
+    family = correct_primary_family(results)
+
+    assert family["n_tests"] == 4  # two datasets x two axes; datasets 3 and 4 are absent here
+    assert results["dataset1"]["range_weighted"]["wilcoxon_p_holm"]["h"] == pytest.approx(0.06)  # 2 x 0.03
+    assert results["dataset2"]["realtime"]["wilcoxon_p_holm"]["v"] == pytest.approx(0.008)
+    assert "wilcoxon_p_holm" not in results["dataset1"]["range_fixation"]
+    assert "wilcoxon_p_holm" not in results["dataset2"]["offline"]
 
 
 def test_anchored_estimates_remove_a_constant_offset_after_each_anchor():
