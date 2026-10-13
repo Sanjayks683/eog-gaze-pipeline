@@ -236,33 +236,34 @@
     },
     "short_fused": {
       "mae_h_deg": 1.6830932473670557,
-      "mae_v_deg": 2.1143878554244546,
+      "mae_v_deg": 2.1199698589600526,
       "mae_h_sd_deg": 0.48316273092502093,
-      "mae_v_sd_deg": 1.1004202888329795,
-      "excluded_fraction": 0.02988215488215488,
-      "excluded_mae_h_deg": 1.6212630953590201,
-      "excluded_mae_v_deg": 1.914343079325358,
-      "excluded_mae_h_sd_deg": 0.4867161700385849,
-      "excluded_mae_v_sd_deg": 0.8210374681017668,
+      "mae_v_sd_deg": 1.095848518033087,
+      "excluded_fraction": 0.0281986531986532,
+      "excluded_mae_h_deg": 1.6190512935538857,
+      "excluded_mae_v_deg": 1.9187694916479634,
+      "excluded_mae_h_sd_deg": 0.48689341438488587,
+      "excluded_mae_v_sd_deg": 0.8165418939797136,
       "n_segments": 2376,
       "saccade_windows_mae_h_deg": 2.331125978837723,
-      "saccade_windows_mae_v_deg": 2.726682460718816,
+      "saccade_windows_mae_v_deg": 2.7186793580375377,
       "blink_windows_mae_h_deg": 0.38702778442572,
-      "blink_windows_mae_v_deg": 0.8897986448357336
+      "blink_windows_mae_v_deg": 0.9225508608050834
     },
     "long_fused": {
-      "mae_h_deg": 4.421714798297589,
+      "mae_h_deg": 4.456144388622652,
       "mae_v_deg": 4.925775372613506,
-      "mae_h_sd_deg": 1.1677254291060395,
+      "mae_h_sd_deg": 1.146506060938957,
       "mae_v_sd_deg": 1.7996857813645433,
       "excluded_fraction": 0.005208333333333333,
-      "excluded_mae_h_deg": 4.421225598850125,
+      "excluded_mae_h_deg": 4.453359198655003,
       "excluded_mae_v_deg": 4.889919823362437,
-      "excluded_mae_h_sd_deg": 1.1679663814448986,
+      "excluded_mae_h_sd_deg": 1.1476205089508964,
       "excluded_mae_v_sd_deg": 1.8302023894059976,
       "n_segments": 192
     }
   },
+  "unseen_fusion_absolute": "per-held-out-subject (the models behind every estimate used to fit a subject's fusion excluded that subject)",
   "fusion_taus_sec": {
     "same_subject": {
       "short": {
@@ -311,14 +312,15 @@
           "50": 8
         },
         "v": {
-          "50": 7,
+          "20": 2,
+          "50": 5,
           "100": 1
         }
       },
       "long": {
         "h": {
-          "2": 3,
-          "5": 4,
+          "2": 5,
+          "5": 2,
           "10": 1
         },
         "v": {

@@ -486,7 +486,7 @@ the paper's comparison method [BSPC 47, 2019]):
 | Long 32 s, detected saccades | same subject | 4.71 ± 1.59 / 8.39 ± 3.13 | 4.21 ± 1.81 / 8.36 ± 3.29 |
 | Long 32 s, detected saccades | unseen subject | 4.91 ± 1.41 / 8.73 ± 3.63 | 4.45 ± 1.52 / 8.77 ± 3.70 |
 | **Long 32 s, fused with cross-subject XGBoost** | same subject | 3.62 ± 0.87 / 3.40 ± 0.67 | **3.36 ± 0.85 / 3.38 ± 0.65** |
-| Long 32 s, fused with cross-subject XGBoost | unseen subject | 3.89 ± 0.96 / 3.59 ± 0.74 | 3.80 ± 1.01 / 3.56 ± 0.72 |
+| Long 32 s, fused with cross-subject XGBoost | unseen subject | 3.92 ± 0.97 / 3.59 ± 0.74 | 3.84 ± 1.03 / 3.56 ± 0.72 |
 | *Published: dual Kalman filter, long* | same subject | — | 5.23 ± 2.00 / 6.59 ± 3.10 |
 | *Published: signal differencing, long* | same subject | — | 5.82 ± 2.70 / 8.04 ± 2.96 |
 
@@ -506,7 +506,9 @@ the paper's comparison method [BSPC 47, 2019]):
   segments reach 3.36 / 3.38° (outliers dropped).
   - **Against the paper:** that is below the Kalman filter (5.23 / 6.59°) and signal differencing
     (5.82 / 8.04°) on both axes.
-  - **Unseen subjects:** 3.80 / 3.56°.
+  - **Unseen subjects:** 3.84 / 3.56°. Each subject's fusion is fitted on absolute estimates whose
+    models excluded that subject as well, so no part of the fit has seen them (regenerated per
+    held-out subject by `scripts/known_start_fusion.py`).
   - **Time constants chosen:** mostly 2–5 s for vertical and a wide range for horizontal. On short
     segments the fit chooses no fusion, so those numbers are unchanged.
   - **Not like-for-like:** the XGBoost model learns from the other subjects' labelled recordings,
@@ -661,7 +663,7 @@ deep-model JSON (59 MB, mostly per-window metadata) is kept out of git; its numb
   - **Unseen subjects:** with the term, 1.63 / 1.92° on short and 5.67 / 9.37° on long segments.
   - **Fused with cross-subject XGBoost** (detected saccades + head rotation,
     `scripts/known_start_fusion.py`): long segments reach 4.01 ± 0.63 / 4.01 ± 1.20°, below the
-    Kalman filter with VOR model (4.64 / 6.10°) on both axes, and 4.42 / 4.89° for unseen subjects.
+    Kalman filter with VOR model (4.64 / 6.10°) on both axes, and 4.45 / 4.89° for unseen subjects.
     Short segments stay at 1.51 / 1.52°.
   - **How the term is fitted:** it uses the same fitted H/V map as detected saccades. That map is
     fitted on the cue steps, which are measured before the head moves, so refitting it with the

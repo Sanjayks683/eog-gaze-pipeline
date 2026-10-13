@@ -75,6 +75,27 @@ def test_statistics_compare_pairs_subjects():
     assert out["wilcoxon_p"]["h"] < 0.01
 
 
+def test_feature_cache_is_reused_only_for_the_fingerprint_it_was_written_with(tmp_path):
+    from src.features.regression_matrix import load_matrix, save_matrix
+
+    path = str(tmp_path / "matrix.npz")
+    save_matrix(path, {"engineered": np.ones((2, 3))}, "abc")
+
+    assert sorted(load_matrix(path, "abc")) == ["engineered"]  # the fingerprint is not a feature block
+    assert load_matrix(path, "other") is None                   # caller rebuilds
+    assert load_matrix(str(tmp_path / "missing.npz"), "abc") is None
+
+
+def test_a_cache_without_a_fingerprint_is_used_but_warns(tmp_path):
+    from src.features.regression_matrix import load_matrix
+
+    path = str(tmp_path / "legacy.npz")
+    np.savez(path, engineered=np.zeros((2, 2)))
+
+    with pytest.warns(UserWarning, match="predates cache fingerprinting"):
+        assert load_matrix(path, "abc") is not None
+
+
 def test_holm_scales_each_p_value_by_its_rank_and_stays_monotone():
     out = holm({"a": 0.01, "b": 0.02, "c": 0.5})
 

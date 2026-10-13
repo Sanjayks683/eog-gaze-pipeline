@@ -197,18 +197,19 @@
       "blink_windows_mae_v_deg": 0.0
     },
     "long_fused": {
-      "mae_h_deg": 3.88509067299094,
+      "mae_h_deg": 3.924330934347038,
       "mae_v_deg": 3.5860196020750883,
-      "mae_h_sd_deg": 0.9607769926430173,
+      "mae_h_sd_deg": 0.9730175920436966,
       "mae_v_sd_deg": 0.7431170615472577,
       "excluded_fraction": 0.016666666666666666,
-      "excluded_mae_h_deg": 3.8039477920930183,
+      "excluded_mae_h_deg": 3.8431880534491163,
       "excluded_mae_v_deg": 3.5594256563561517,
-      "excluded_mae_h_sd_deg": 1.010757581013127,
+      "excluded_mae_h_sd_deg": 1.025509545600188,
       "excluded_mae_v_sd_deg": 0.7169891099817921,
       "n_segments": 240
     }
   },
+  "unseen_fusion_absolute": "per-held-out-subject (the models behind every estimate used to fit a subject's fusion excluded that subject)",
   "fusion_taus_sec": {
     "same_subject": {
       "short": {
@@ -250,8 +251,8 @@
       },
       "long": {
         "h": {
-          "10": 9,
-          "20": 1
+          "10": 8,
+          "20": 2
         },
         "v": {
           "2": 10

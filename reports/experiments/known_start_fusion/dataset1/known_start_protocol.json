@@ -178,19 +178,19 @@
     },
     "short_fused": {
       "mae_h_deg": 0.9438572981773418,
-      "mae_v_deg": 1.4436723998589784,
+      "mae_v_deg": 1.4431243204091881,
       "mae_h_sd_deg": 0.25102502718041664,
-      "mae_v_sd_deg": 0.19691638663948716,
-      "excluded_fraction": 0.018518518518518517,
-      "excluded_mae_h_deg": 0.7972904958607319,
-      "excluded_mae_v_deg": 1.381213096486973,
-      "excluded_mae_h_sd_deg": 0.2780791587796381,
-      "excluded_mae_v_sd_deg": 0.1949074883183712,
+      "mae_v_sd_deg": 0.19571322006362404,
+      "excluded_fraction": 0.020202020202020204,
+      "excluded_mae_h_deg": 0.7972980932613584,
+      "excluded_mae_v_deg": 1.3781590969912887,
+      "excluded_mae_h_sd_deg": 0.27663517160285334,
+      "excluded_mae_v_sd_deg": 0.1904623973249687,
       "n_segments": 1782,
       "saccade_windows_mae_h_deg": 1.4157859472660121,
-      "saccade_windows_mae_v_deg": 2.1405308220844312,
+      "saccade_windows_mae_v_deg": 2.1378038204915177,
       "blink_windows_mae_h_deg": 0.0,
-      "blink_windows_mae_v_deg": 0.04995555540807283
+      "blink_windows_mae_v_deg": 0.053765320244529964
     },
     "long_fused": {
       "mae_h_deg": 1.1619920781520203,
@@ -205,6 +205,7 @@
       "n_segments": 144
     }
   },
+  "unseen_fusion_absolute": "per-held-out-subject (the models behind every estimate used to fit a subject's fusion excluded that subject)",
   "fusion_taus_sec": {
     "same_subject": {
       "short": {
@@ -241,8 +242,9 @@
         },
         "v": {
           "5": 1,
-          "10": 1,
-          "20": 3,
+          "10": 2,
+          "20": 1,
+          "200": 1,
           "inf": 1
         }
       },
