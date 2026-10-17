@@ -13,8 +13,9 @@ and every candidate is also scored on the outer folds directly.
     python scripts/nested_range_settings.py --config configs/dataset2_range_causal_weighted.yaml
 
 Results: reports/experiments/nested_cv/<dataset>/<track>_range_settings/. Only the
-range block is rebuilt per setting (no engineered features), cached in
-data/processed_nested/<dataset>/.
+range block is rebuilt per setting (no engineered features). Matrices are cached in
+data/processed_nested/<dataset>/, one file per fingerprint (cached_feature_matrix), so the
+base matrix is shared with scripts/nested_cv.py only when the settings match.
 """
 
 from __future__ import annotations
@@ -23,7 +24,6 @@ import argparse
 import itertools
 import os
 import sys
-import time
 
 import numpy as np
 
@@ -31,7 +31,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from scripts.nested_cv import TRACKS, run_nested, save_results  # noqa: E402
 from src.config import CFG, load_config_from_yaml  # noqa: E402
-from src.features.regression_matrix import build_feature_matrix, load_unified_trials, stack_features  # noqa: E402
+from src.features.regression_matrix import (build_feature_matrix, cached_feature_matrix,  # noqa: E402
+                                            load_unified_trials, stack_features)
 from src.models.classical_ml import fit_predict_regression_fold  # noqa: E402
 
 RANGE_WINDOWS = {"30-60-120s": [30.0, 60.0, 120.0], "60-120-240s": [60.0, 120.0, 240.0],
@@ -47,19 +48,15 @@ def describe(candidate) -> str:
     return f"range={windows} quantiles={quantiles} train={train_windows}"
 
 
-def _load(path: str) -> dict:
-    with np.load(path) as f:
-        return {k: f[k] for k in f.files if k != "fingerprint"}
-
-
-def range_block(trials, windows, quantiles) -> dict:
+def range_block(trials, windows, quantiles, cache_dir: str, prefix: str) -> dict:
     """Only the range features for these settings (context baselines, lags and engineered features off)."""
     pp = CFG.preprocessing
     saved = (pp.context_baselines, pp.context_lags_sec, pp.context_range_windows_sec, pp.context_range_quantiles)
     pp.context_baselines, pp.context_lags_sec = [], []
     pp.context_range_windows_sec, pp.context_range_quantiles = windows, quantiles
     try:
-        m = build_feature_matrix(trials, engineered=False)
+        # The fingerprint is taken under these temporary settings, so each setting has its own file.
+        m = cached_feature_matrix(cache_dir, prefix, trials, build=lambda t: build_feature_matrix(t, engineered=False))
     finally:
         pp.context_baselines, pp.context_lags_sec, pp.context_range_windows_sec, pp.context_range_quantiles = saved
     return {"range": m["range"], "subject": m["subject"], "window_start": m["window_start"]}
@@ -85,27 +82,13 @@ def main() -> None:
     prefix = f"{track}_{pp.baseline_window_sec:g}s"
 
     trials = load_unified_trials()
-    base_path = os.path.join(cache_dir, f"{prefix}.npz")
-    if os.path.isfile(base_path):
-        base = _load(base_path)
-        print(f"loaded features {base_path}")
-    else:
-        base = build_feature_matrix(trials)
-        np.savez(base_path, **base)
-        print(f"built features {base_path}")
+    base = cached_feature_matrix(cache_dir, prefix, trials)
     y, subjects, fixation = base["y"].astype(np.float64), base["subject"], base["fixation"]
     X_base = stack_features(base, ["engineered", "context"])
 
     X = {}
     for (w_name, windows), (q_name, quantiles) in itertools.product(RANGE_WINDOWS.items(), QUANTILES.items()):
-        path = os.path.join(cache_dir, f"{prefix}_range_{w_name}_{q_name}.npz")
-        if os.path.isfile(path):
-            block = _load(path)
-        else:
-            t0 = time.time()
-            block = range_block(trials, windows, quantiles)
-            np.savez(path, **block)
-            print(f"built range features {w_name} {q_name} ({time.time() - t0:.0f}s)", flush=True)
+        block = range_block(trials, windows, quantiles, cache_dir, f"{prefix}_range_{w_name}_{q_name}")
         for key in ("subject", "window_start"):
             if not np.array_equal(block[key], base[key]):
                 raise ValueError(f"window order differs for {w_name} {q_name} ({key})")

@@ -18,6 +18,7 @@ import dataclasses
 import hashlib
 import json
 import os
+import time
 import warnings
 from typing import Dict, List, Optional
 
@@ -136,4 +137,42 @@ def load_matrix(path: str, fingerprint: Optional[str]) -> Optional[Dict[str, np.
     if found != fingerprint:
         print(f"cache {path} was built from other settings or data ({found} != {fingerprint}); rebuilding")
         return None
+    return matrix
+
+
+def keyed_cache_path(cache_dir: str, prefix: str, fingerprint: str) -> str:
+    """Where a matrix is cached: one file per fingerprint, so different settings never share a file."""
+    return os.path.join(cache_dir, f"{prefix}_{fingerprint}.npz")
+
+
+def load_cached_matrix(cache_dir: str, prefix: str, fingerprint: str) -> Optional[Dict[str, np.ndarray]]:
+    """
+    The matrix cached for this fingerprint, or None. Looks for <prefix>_<fingerprint>.npz, then
+    for a <prefix>.npz written before cache files were keyed by fingerprint, which load_matrix
+    accepts only when its stored fingerprint matches (or, older still, when it has none).
+    """
+    keyed = keyed_cache_path(cache_dir, prefix, fingerprint)
+    if os.path.isfile(keyed):
+        return load_matrix(keyed, fingerprint)
+    return load_matrix(os.path.join(cache_dir, f"{prefix}.npz"), fingerprint)
+
+
+def cached_feature_matrix(cache_dir: str, prefix: str, trials: List[Trial], build=None) -> Dict[str, np.ndarray]:
+    """
+    build_feature_matrix(trials) under the current CFG, from cache_dir when a matrix with the same
+    fingerprint is there, otherwise built and saved as <prefix>_<fingerprint>.npz. Scripts that
+    share a prefix with different settings (e.g. realtime_60s under the nested and the known-start
+    configs) therefore keep separate files instead of overwriting each other's. `build` replaces
+    build_feature_matrix (tests).
+    """
+    fingerprint = matrix_fingerprint(trials)
+    matrix = load_cached_matrix(cache_dir, prefix, fingerprint)
+    if matrix is not None:
+        print(f"loaded features {prefix} ({fingerprint}) from {cache_dir}")
+        return matrix
+    t0 = time.time()
+    matrix = (build or build_feature_matrix)(trials)
+    path = keyed_cache_path(cache_dir, prefix, fingerprint)
+    save_matrix(path, matrix, fingerprint)
+    print(f"built features {path} ({time.time() - t0:.0f}s)")
     return matrix

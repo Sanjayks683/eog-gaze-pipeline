@@ -22,7 +22,8 @@ context features of their first windows look back into the neighbouring part
     python scripts/within_subject.py --config configs/dataset2_range_causal_weighted.yaml
 
 Results: reports/experiments/within_subject/<dataset>/within_subject.json. Features are
-cached in data/processed_nested/<dataset>/ (shared with scripts/nested_cv.py).
+cached in data/processed_nested/<dataset>/, one file per fingerprint, beside scripts/nested_cv.py's
+caches (reused when the settings match).
 """
 
 from __future__ import annotations
@@ -40,8 +41,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from src.config import CFG, load_config_from_yaml, overlapping_windows  # noqa: E402
 from src.evaluation.metrics import compute_fixation_metrics  # noqa: E402
-from src.features.regression_matrix import (build_feature_matrix, load_matrix, load_unified_trials,  # noqa: E402
-                                            matrix_fingerprint, save_matrix, stack_features)
+from src.features.regression_matrix import cached_feature_matrix, load_unified_trials, stack_features  # noqa: E402
 from src.models.classical_ml import fit_predict_regression_fold  # noqa: E402
 
 N_PARTS = 3
@@ -51,20 +51,12 @@ VARIANTS = ("within_subject", "adapted", "cross_subject")
 def load_features(dataset: str) -> dict:
     pp = CFG.preprocessing
     track = "realtime" if pp.baseline_causal else "offline"
-    path = os.path.join(CFG.paths.project_root, "data", "processed_nested", dataset,
-                        f"{track}_{pp.baseline_window_sec:g}s.npz")
-    trials = load_unified_trials()
-    fingerprint = matrix_fingerprint(trials)
-    if pp.drift_removal_method == ("robust_line" if pp.baseline_causal else "robust_mean"):
-        cached = load_matrix(path, fingerprint)
-        if cached is not None:
-            print(f"loaded features {path}")
-            return cached
-    t0 = time.time()
-    matrix = build_feature_matrix(trials)
-    save_matrix(path, matrix, fingerprint)
-    print(f"built features {path} ({time.time() - t0:.0f}s)")
-    return matrix
+    # Only a track's own drift baseline shares nested_cv.py's file names; any other baseline gets
+    # its own, so an old cache written before fingerprinting is never mistaken for it.
+    if pp.drift_removal_method != ("robust_line" if pp.baseline_causal else "robust_mean"):
+        track = f"{pp.drift_removal_method}{'_causal' if pp.baseline_causal else ''}"
+    return cached_feature_matrix(os.path.join(CFG.paths.project_root, "data", "processed_nested", dataset),
+                                 f"{track}_{pp.baseline_window_sec:g}s", load_unified_trials())
 
 
 def parts_by_subject(subjects: np.ndarray, window_start: np.ndarray, fs: float = None) -> dict:

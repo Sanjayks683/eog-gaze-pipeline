@@ -27,7 +27,8 @@ cross-validation over the remaining subjects only (--unseen-refit, on by default
 
 Results: reports/experiments/known_start_fusion/<dataset>/ (known_start_protocol.json,
 known_start_table.csv, absolute_model.json). Features are cached in
-data/processed_nested/<dataset>/realtime_60s.npz (shared with scripts/nested_cv.py).
+data/processed_nested/<dataset>/realtime_60s_<fingerprint>.npz, beside scripts/nested_cv.py's
+caches; a file per fingerprint, so neither overwrites the other's.
 """
 
 from __future__ import annotations
@@ -46,8 +47,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from scripts.nested_cv import evaluate  # noqa: E402
 from src.config import CFG, load_config_from_yaml, window_samples  # noqa: E402
 from src.evaluation.known_start import run_known_start  # noqa: E402
-from src.features.regression_matrix import (build_feature_matrix, load_matrix, load_unified_trials,  # noqa: E402
-                                            matrix_fingerprint, save_matrix, stack_features)
+from src.features.regression_matrix import cached_feature_matrix, load_unified_trials, stack_features  # noqa: E402
 from src.models.classical_ml import fit_predict_regression_fold  # noqa: E402
 from src.training.cv_splits import get_folds  # noqa: E402
 
@@ -55,17 +55,8 @@ from src.training.cv_splits import get_folds  # noqa: E402
 def feature_matrix(dataset: str, trials) -> dict:
     pp = CFG.preprocessing
     assert (pp.drift_removal_method, pp.baseline_window_sec, pp.baseline_causal) == ("robust_line", 60.0, True)
-    path = os.path.join(CFG.paths.project_root, "data", "processed_nested", dataset, "realtime_60s.npz")
-    fingerprint = matrix_fingerprint(trials)
-    cached = load_matrix(path, fingerprint)
-    if cached is not None:
-        print(f"loaded features {path}")
-        return cached
-    t0 = time.time()
-    matrix = build_feature_matrix(trials)
-    save_matrix(path, matrix, fingerprint)
-    print(f"built features {path} ({time.time() - t0:.0f}s)")
-    return matrix
+    return cached_feature_matrix(os.path.join(CFG.paths.project_root, "data", "processed_nested", dataset),
+                                 "realtime_60s", trials)
 
 
 def absolute_series(trials, matrix: dict, pred: np.ndarray) -> dict:

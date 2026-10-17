@@ -32,10 +32,10 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from scripts.nested_cv import evaluate  # noqa: E402
+from scripts.nested_cv import TRACKS, evaluate  # noqa: E402
 from scripts.peripheral_error import BANDS  # noqa: E402
 from src.config import CFG, load_config_from_yaml  # noqa: E402
-from src.features.regression_matrix import load_matrix, stack_features  # noqa: E402
+from src.features.regression_matrix import cached_feature_matrix, load_unified_trials, stack_features  # noqa: E402
 from src.models.classical_ml import build_xgb_regressor  # noqa: E402
 from src.training.cv_splits import get_folds  # noqa: E402
 
@@ -105,14 +105,22 @@ def main() -> None:
     args = parser.parse_args()
 
     root = CFG.paths.project_root
-    config = os.path.join(root, "configs", f"{args.dataset}_range_causal_weighted.yaml")
+    # The nested run's own config (Dataset 3's includes head pose) and its track's drift baseline, so
+    # the matrix is the one nested_cv.py built, found by fingerprint, never just whichever file
+    # currently holds the name.
+    nested = os.path.join(root, "reports", "experiments", "nested_cv", args.dataset, args.track,
+                          "nested_cv_results.json")
+    if not os.path.isfile(nested):
+        raise SystemExit(f"{nested} not found; run scripts/nested_cv.py for {args.dataset} first.")
+    with open(nested, encoding="utf-8") as f:
+        config = os.path.join(root, json.load(f)["config"])
     load_config_from_yaml(config)
     CFG.cv.xgb_device = args.xgb_device
-
-    path = os.path.join(root, "data", "processed_nested", args.dataset, f"{args.track}_{args.window:g}s.npz")
-    matrix = load_matrix(path, fingerprint=None) if os.path.isfile(path) else None
-    if matrix is None:
-        raise SystemExit(f"{path} not found; run scripts/nested_cv.py for {args.dataset} first.")
+    pp = CFG.preprocessing
+    pp.drift_removal_method, pp.baseline_causal = TRACKS[args.track]
+    pp.baseline_window_sec = args.window
+    matrix = cached_feature_matrix(os.path.join(root, "data", "processed_nested", args.dataset),
+                                   f"{args.track}_{args.window:g}s", load_unified_trials())
     blocks = ["engineered", "context", "range"] + (["head"] if matrix.get("head", np.zeros((1, 0))).shape[1] else [])
     X = stack_features(matrix, blocks)
     y, subjects, fixation = matrix["y"].astype(np.float64), matrix["subject"], matrix["fixation"]

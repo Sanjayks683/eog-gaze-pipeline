@@ -25,8 +25,9 @@ the baseline method (realtime: past-only robust line, offline: centred robust me
 --no-recentre z-scores by scale only, keeping the drift baseline's zero
 (preprocessing.zscore_recentre, docs/recentring_plan.md); its results and caches carry
 the suffix _no_recentre after the track name.
-Results: reports/experiments/nested_cv/<dataset>/<track>/; feature caches and
-predictions: data/processed_nested/<dataset>/ (git-ignored). run_nested() and
+Results: reports/experiments/nested_cv/<dataset>/<track>/; feature caches (one file per
+fingerprint, src.features.regression_matrix.cached_feature_matrix) and predictions:
+data/processed_nested/<dataset>/ (git-ignored). run_nested() and
 save_results() are shared with scripts/nested_range_settings.py.
 """
 
@@ -47,8 +48,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from src.config import CFG, load_config_from_yaml  # noqa: E402
 from src.evaluation.metrics import compute_fixation_metrics  # noqa: E402
-from src.features.regression_matrix import (build_feature_matrix, load_matrix, load_unified_trials,  # noqa: E402
-                                            matrix_fingerprint, save_matrix, stack_features)
+from src.features.regression_matrix import cached_feature_matrix, load_unified_trials, stack_features  # noqa: E402
 from src.models.classical_ml import fit_predict_regression_fold  # noqa: E402
 from src.training.cv_splits import get_folds  # noqa: E402
 
@@ -108,21 +108,11 @@ def load_matrices(track: str, trials, cache_dir: str) -> dict:
     method, causal = TRACKS[track]
     matrices = {}
     for window in WINDOWS_SEC:
-        path = os.path.join(cache_dir, f"{run_label(track)}_{window:g}s.npz")
         # The fingerprint covers the preprocessing settings, so set them before computing it.
         CFG.preprocessing.drift_removal_method = method
         CFG.preprocessing.baseline_window_sec = window
         CFG.preprocessing.baseline_causal = causal
-        fingerprint = matrix_fingerprint(trials)
-        cached = load_matrix(path, fingerprint)
-        if cached is not None:
-            matrices[window] = cached
-            print(f"loaded features {path}")
-            continue
-        t0 = time.time()
-        matrices[window] = build_feature_matrix(trials)
-        save_matrix(path, matrices[window], fingerprint)
-        print(f"built features {path} ({time.time() - t0:.0f}s)")
+        matrices[window] = cached_feature_matrix(cache_dir, f"{run_label(track)}_{window:g}s", trials)
     ref = matrices[WINDOWS_SEC[0]]
     for window, m in matrices.items():
         for key in ("subject", "window_start", "fixation"):

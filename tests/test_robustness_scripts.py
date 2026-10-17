@@ -248,3 +248,47 @@ def test_the_recentring_rule_needs_no_harm_everywhere_and_a_stress_gain_beyond_t
     assert not result["adopt"] and not result["criteria"]["stress_dataset3_right"]["met"]
     with pytest.raises(ValueError, match="dataset3"):
         decide({k: v for k, v in normal.items() if k != "dataset3"}, good)
+
+
+def test_two_settings_caching_the_same_dataset_and_window_keep_separate_files(tmp_path, monkeypatch):
+    """
+    realtime_60s under the nested config and under the known-start config used to share one file,
+    each run overwriting the other's. Now each fingerprint has its own file, and a cache written
+    under the old un-keyed name is still used when its fingerprint matches.
+    """
+    from src.config import CFG
+    from src.features.regression_matrix import (cached_feature_matrix, keyed_cache_path, load_matrix,
+                                                matrix_fingerprint, save_matrix)
+
+    trial = _cued_trial(n_trials=4)
+    cache_dir = str(tmp_path)
+
+    def builder(value):
+        def build(trials):
+            return {"engineered": np.full((3, 2), value, dtype=np.float32)}
+        return build
+
+    def never(trials):
+        raise AssertionError("rebuilt a matrix that was cached")
+
+    monkeypatch.setattr(CFG.preprocessing, "context_head_pose", False)
+    fp_a = matrix_fingerprint([trial])
+    a = cached_feature_matrix(cache_dir, "realtime_60s", [trial], build=builder(1.0))
+    monkeypatch.setattr(CFG.preprocessing, "context_head_pose", True)  # another config, same name
+    fp_b = matrix_fingerprint([trial])
+    b = cached_feature_matrix(cache_dir, "realtime_60s", [trial], build=builder(2.0))
+    assert fp_a != fp_b and a["engineered"][0, 0] == 1.0 and b["engineered"][0, 0] == 2.0
+
+    monkeypatch.setattr(CFG.preprocessing, "context_head_pose", False)  # back to the first config
+    again = cached_feature_matrix(cache_dir, "realtime_60s", [trial], build=never)
+    assert again["engineered"][0, 0] == 1.0
+    assert load_matrix(keyed_cache_path(cache_dir, "realtime_60s", fp_a), fp_a)["engineered"][0, 0] == 1.0
+    assert load_matrix(keyed_cache_path(cache_dir, "realtime_60s", fp_b), fp_b)["engineered"][0, 0] == 2.0
+
+    # A cache under the old, un-keyed name is reused when its fingerprint matches ...
+    save_matrix(str(tmp_path / "offline_30s.npz"), builder(5.0)([trial]), fp_a)
+    assert cached_feature_matrix(cache_dir, "offline_30s", [trial], build=never)["engineered"][0, 0] == 5.0
+    # ... and left untouched when another config needs the name: that one gets its own file.
+    monkeypatch.setattr(CFG.preprocessing, "context_head_pose", True)
+    assert cached_feature_matrix(cache_dir, "offline_30s", [trial], build=builder(6.0))["engineered"][0, 0] == 6.0
+    assert load_matrix(str(tmp_path / "offline_30s.npz"), fp_a)["engineered"][0, 0] == 5.0
