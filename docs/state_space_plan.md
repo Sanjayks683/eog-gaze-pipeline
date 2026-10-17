@@ -81,4 +81,33 @@ Datasets 1, 3 and 4 as confirmation, and reported whatever it shows there.
 
 ## Deviations
 
-None yet.
+None. The model, fitting, metrics and rule were run as written.
+
+## Result (Dataset 2, step c)
+
+`reports/experiments/state_space/dataset2/decision_kalman.json`, from
+`scripts/state_space_decision.py`:
+
+| Same subject, untrimmed (trimmed) H / V | Short 1–2 s | Long 32 s |
+| :--- | :---: | :---: |
+| a. XGBoost alone | 4.91 / 4.31 (4.88 / 4.29) | 4.74 / 4.24 (4.68 / 4.21) |
+| b. Current fusion | **1.11 / 1.36** (0.86 / 1.29) | 3.49 / 3.36 (3.09 / 3.32) |
+| c. State-space, constant noise | 1.20 / 1.48 (0.96 / 1.43) | **3.25 / 3.27** (2.92 / 3.24) |
+
+- **Primary metric: met.** Long segments 3.26° against 3.42° (mean of H and V), better for 8 of 10
+  subjects, Wilcoxon p = 0.027.
+- **Guards: one fails.** Short segments get worse by 0.104°, against a limit of 0.10°.
+  Unseen-subject long segments improve slightly (−0.025°).
+- **Decision: do not adopt.** The current fusion stays, and the filter is not tuned further
+  against Dataset 2's test scores.
+
+**Why the short segments lose.** On 1–2 s segments the current fusion chooses "no fusion"
+(τ = ∞) in all 60 same-subject fits, because XGBoost alone is far worse than the saccade sum over
+so short a time. The state-space filter's noise-scale grid (0.25–4) has no setting that switches
+the absolute estimate off, so it always pulls slightly toward it. This was an omission in the
+design, identified only after the result; per this plan it cannot be corrected and re-judged on
+Dataset 2. A corrected filter would need its own pre-registration, judged on data that did not
+motivate the correction.
+
+Step d (adaptive noise) shares the same scale grid and therefore the same omission; it was not
+run.

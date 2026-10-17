@@ -66,6 +66,7 @@ import numpy as np
 from scipy import signal as sp_signal
 
 from src.config import CFG
+from src.evaluation.state_space import NOISE_SCALES, AxisParams, filter_axis, fit_axis_params
 from src.data.schema import Trial
 
 FIXATION, SACCADE, BLINK = 0, 1, 2
@@ -440,9 +441,13 @@ def _vor_displacement(d: Dict, start: int, idx: np.ndarray) -> np.ndarray:
     return -CFG.known_start.vor_gain * (d["vor"][:, idx] - d["vor"][:, [start]]).T
 
 
+# Built on the absolute estimates; compared in docs/state_space_plan.md.
+ABSOLUTE_ESTIMATORS = ("fused", "absolute", "kalman")
+
+
 def _estimators(d: Dict) -> Tuple[str, ...]:
     return (("saccades", "level") + (("saccades_vor",) if d.get("vor") is not None else ())
-            + (("fused",) if d.get("absolute") is not None else ()))
+            + (ABSOLUTE_ESTIMATORS if d.get("absolute") is not None else ()))
 
 
 def _fused_predictions(d: Dict, windows: List[Dict], A: np.ndarray, gain: np.ndarray, taus) -> tuple:
@@ -469,6 +474,89 @@ def _fused_predictions(d: Dict, windows: List[Dict], A: np.ndarray, gain: np.nda
         alpha = 1.0 - np.exp(-1.0 / (tau * d["fs"]))
         out[i] = base[at] + sp_signal.lfilter([alpha], [1.0, alpha - 1.0], diff, axis=0)[at]
     return out, d["target"][idx]
+
+
+def _segment_sum(d: Dict, windows: List[Dict], A: np.ndarray, gain: np.ndarray) -> Optional[tuple]:
+    """
+    (span, saccade sum over the span, scored sample indices, start) for one known-start segment,
+    with the head-rotation term when the recording has one; None when nothing is scored.
+    """
+    start, gaze0 = windows[0]["start"], windows[0]["gaze0"]
+    idx = np.concatenate([w["scored"] for w in windows])
+    if len(idx) == 0:
+        return None
+    span = np.arange(start, idx.max() + 1)
+    base = gaze0 + (_saccade_displacement(d, start, span) / gain) @ A.T
+    if d.get("vor") is not None:
+        base = base + _vor_displacement(d, start, span)
+    return span, base, idx, start
+
+
+def _kalman_predictions(d: Dict, windows: List[Dict], A: np.ndarray, gain: np.ndarray,
+                        params: Tuple[AxisParams, AxisParams]) -> Optional[tuple]:
+    """(n_scored, 2) state-space estimates at the segment's scored samples, and the targets."""
+    seg = _segment_sum(d, windows, A, gain)
+    if seg is None:
+        return None
+    span, base, idx, start = seg
+    onsets = d["mv_onset"][(d["mv_onset"] >= start) & (d["mv_onset"] <= span[-1])] - start
+    absolute = d["absolute"][span]
+    pred = np.column_stack([filter_axis(base[:, a], absolute[:, a], onsets, d["fs"], params[a]) for a in (0, 1)])
+    return pred[idx - start], d["target"][idx]
+
+
+def _fit_kalman(fit_segments: List[tuple], A: np.ndarray) -> Tuple[AxisParams, AxisParams]:
+    """
+    Per-axis noise parameters from the fit segments only (docs/state_space_plan.md): the absolute
+    estimate's error level and persistence, the saccade sum's per-movement and per-second error
+    growth, and then one scale on the absolute error's variance chosen by fit-segment error.
+    """
+    collected = {a: {"abs": [], "pairs": [], "err": [], "moves": [], "secs": []} for a in (0, 1)}
+    for d, windows, gain in fit_segments:
+        seg = _segment_sum(d, windows, A, gain)
+        if seg is None:
+            continue
+        span, base, idx, start = seg
+        at = idx - start
+        onsets = np.sort(d["mv_onset"][(d["mv_onset"] >= start) & (d["mv_onset"] <= span[-1])] - start)
+        absolute = d["absolute"][span]
+        target = d["target"][idx]
+        lag = int(round(1.0 * d["fs"]))
+        scored = set(at.tolist())
+        partner = np.array([i for i in at if i + lag in scored], dtype=int)
+        for a in (0, 1):
+            residual = absolute[at, a] - target[:, a]
+            ok = np.isfinite(residual)
+            collected[a]["abs"].append(residual[ok])
+            if len(partner):
+                first, second = absolute[partner, a], absolute[partner + lag, a]
+                truth_first = d["target"][partner + start, a]
+                truth_second = d["target"][partner + lag + start, a]
+                pair = np.column_stack([first - truth_first, second - truth_second])
+                collected[a]["pairs"].append(pair[np.isfinite(pair).all(axis=1)])
+            collected[a]["err"].append(base[at, a] - target[:, a])
+            collected[a]["moves"].append(np.searchsorted(onsets, at, side="right"))
+            collected[a]["secs"].append(at / d["fs"])
+    params = []
+    for a in (0, 1):
+        c = {k: (np.concatenate(v) if v else np.zeros(0)) for k, v in collected[a].items() if k != "pairs"}
+        pairs = np.vstack(collected[a]["pairs"]) if collected[a]["pairs"] else np.zeros((0, 2))
+        params.append(fit_axis_params(c["abs"], pairs, c["err"], c["moves"], c["secs"]))
+    # The variance scale, per axis, by mean error over the fit segments.
+    best = []
+    for a in (0, 1):
+        errors = []
+        for scale in NOISE_SCALES:
+            candidate = list(params)
+            candidate[a] = AxisParams(**{**vars(params[a]), "scale": scale})
+            total = []
+            for d, windows, gain in fit_segments:
+                out = _kalman_predictions(d, windows, A, gain, tuple(candidate))
+                if out is not None:
+                    total.append(np.abs(out[0][:, a] - out[1][:, a]).mean())
+            errors.append(np.mean(total) if total else np.inf)
+        best.append(AxisParams(**{**vars(params[a]), "scale": NOISE_SCALES[int(np.argmin(errors))]}))
+    return best[0], best[1]
 
 
 def _choose_taus(fit_segments: List[tuple], A: np.ndarray) -> np.ndarray:
@@ -500,7 +588,7 @@ def training_pairs(d: Dict, windows: List[Dict], gain: np.ndarray) -> Dict[str, 
 
 
 def _fit_estimators(pairs: Dict[str, tuple], d: Dict, fit_segments: Optional[List[tuple]] = None,
-                    tau_log: Optional[list] = None) -> Dict[str, np.ndarray]:
+                    tau_log: Optional[list] = None, fusion: bool = True) -> Dict[str, np.ndarray]:
     """
     A per estimator; the head-rotation estimator shares the detected-saccade A. With
     absolute estimates, "fused" gets that A and per-axis time constants chosen on
@@ -509,11 +597,13 @@ def _fit_estimators(pairs: Dict[str, tuple], d: Dict, fit_segments: Optional[Lis
     A = {est: _fit_no_intercept(*pairs[est]) for est in ("saccades", "level")}
     if d.get("vor") is not None:
         A["saccades_vor"] = A["saccades"]
-    if d.get("absolute") is not None:
+    if d.get("absolute") is not None and fusion:
         taus = _choose_taus(fit_segments or [], A["saccades"])
         A["fused"] = (A["saccades"], taus)
         if tau_log is not None:
             tau_log.append(taus.tolist())
+        A["absolute"] = None
+        A["kalman"] = (A["saccades"], _fit_kalman(fit_segments or [], A["saccades"]))
     return A
 
 
@@ -523,6 +613,15 @@ def segment_error(d: Dict, windows: List[Dict], A: np.ndarray, gain: np.ndarray,
         A_saccades, taus = A
         pred, target = _fused_predictions(d, windows, A_saccades, gain, tuple(taus))
         return np.array([np.abs(pred[0, :, 0] - target[:, 0]).mean(), np.abs(pred[1, :, 1] - target[:, 1]).mean()])
+    if estimator == "kalman":
+        A_saccades, params = A
+        pred, target = _kalman_predictions(d, windows, A_saccades, gain, params)
+        return np.abs(pred - target).mean(axis=0)
+    if estimator == "absolute":  # XGBoost alone: ignores the known start
+        idx = np.concatenate([w["scored"] for w in windows])
+        pred = d["absolute"][idx]
+        ok = np.isfinite(pred).all(axis=1)
+        return np.abs(pred[ok] - d["target"][idx][ok]).mean(axis=0)
     start, gaze0 = windows[0]["start"], windows[0]["gaze0"]
     idx = np.concatenate([w["scored"] for w in windows])
     disp = (_level_displacement if estimator == "level" else _saccade_displacement)(d, start, idx)
@@ -559,8 +658,8 @@ def _estimator_families(d: Dict) -> Tuple[Tuple[str, Tuple[str, ...]], ...]:
     names = _estimators(d)
     vor = tuple(e for e in names if e.endswith("_vor"))
     if vor:
-        plain = tuple(e for e in names if not e.endswith("_vor") and e != "fused")
-        head = vor + (("fused",) if "fused" in names else ())
+        plain = tuple(e for e in names if not e.endswith("_vor") and e not in ABSOLUTE_ESTIMATORS)
+        head = vor + tuple(e for e in ABSOLUTE_ESTIMATORS if e in names)
         return ((plain[0], plain), (vor[0], head))
     return ((names[0], names),)
 
@@ -571,12 +670,13 @@ def _outliers(errs: np.ndarray) -> np.ndarray:
     return np.any(errs > q3 + CFG.known_start.outlier_iqr_factor * (q3 - q1), axis=1)
 
 
-def _summary(per_subject: List[list]) -> Dict[str, float]:
-    full, kept, excluded, total = [], [], 0, 0
+def _summary(per_subject: List[list], subjects: Optional[List[str]] = None) -> Dict[str, float]:
+    full, kept, excluded, total, names = [], [], 0, 0, []
     by_kind = {"saccade": [], "blink": []}
-    for segments in per_subject:
+    for i, segments in enumerate(per_subject):
         if not segments:
             continue
+        names.append(subjects[i] if subjects is not None else str(i))
         errs = np.array([e for e, _ in segments])
         kinds = np.array([k for _, k in segments])
         flags = np.zeros(len(errs), dtype=bool)
@@ -597,6 +697,10 @@ def _summary(per_subject: List[list]) -> Dict[str, float]:
         "excluded_mae_h_deg": float(kept[:, 0].mean()), "excluded_mae_v_deg": float(kept[:, 1].mean()),
         "excluded_mae_h_sd_deg": float(kept[:, 0].std()), "excluded_mae_v_sd_deg": float(kept[:, 1].std()),
         "n_segments": total,
+        # each subject's mean error, for paired comparisons between estimators
+        "per_subject_deg": {name: {"all": [round(float(f[0]), 4), round(float(f[1]), 4)],
+                                   "trimmed": [round(float(k[0]), 4), round(float(k[1]), 4)]}
+                            for name, f, k in zip(names, full, kept)},
     }
     for kind, values in by_kind.items():
         if values:
@@ -694,7 +798,7 @@ def run_known_start_protocol(trials: List[Trial], absolute: Optional[Dict[tuple,
             d["absolute"] = None
     keys = ("short_saccades", "short_level", "long_saccades")
     keys += ("short_saccades_vor", "long_saccades_vor") if has_head else ()
-    keys += ("short_fused", "long_fused") if has_absolute else ()
+    keys += tuple(f"{length}_{e}" for e in ABSOLUTE_ESTIMATORS for length in ("short", "long")) if has_absolute else ()
     tau_log = {fit: {"short": [], "long": []} for fit in ("same_subject", "unseen_subject")}
     level_log = {fit: {"short": [], "long": []} for fit in ("same_subject", "unseen_subject")}
     ones = np.ones(2)
@@ -704,10 +808,10 @@ def run_known_start_protocol(trials: List[Trial], absolute: Optional[Dict[tuple,
         acc = {k: [] for k in keys}
         for d in by_subject[s]:
             for fit_i, test_i in itertools.permutations(range(cfg.n_subsets), 2):
-                def build_same(windows, segments, tau_slot=None, recording=d):
+                def build_same(windows, segments, tau_slot=None, recording=d, fusion=False):
                     fit_segments = [(recording, seg, ones) for seg in segments]
                     A = _fit_estimators(training_pairs(recording, windows, ones), recording,
-                                        fit_segments, tau_slot)
+                                        fit_segments, tau_slot, fusion)
                     return A, fit_segments
 
                 short_windows = d["short"][fit_i]
@@ -717,12 +821,12 @@ def run_known_start_protocol(trials: List[Trial], absolute: Optional[Dict[tuple,
                 for selector, family in _estimator_families(d):
                     level_log["same_subject"]["short"].append(
                         _choose_level(lambda: build_same(short_windows, short_segments), [d], selector))
-                    A_short, _ = build_same(short_windows, short_segments, tau_log["same_subject"]["short"])
+                    A_short, _ = build_same(short_windows, short_segments, tau_log["same_subject"]["short"], fusion=True)
                     _evaluate(d, A_short, ones, d["short"][test_i], [], acc, only=family)
 
                     level_log["same_subject"]["long"].append(
                         _choose_level(lambda: build_same(long_windows, long_segments), [d], selector))
-                    A_long, _ = build_same(long_windows, long_segments, tau_log["same_subject"]["long"])
+                    A_long, _ = build_same(long_windows, long_segments, tau_log["same_subject"]["long"], fusion=True)
                     _evaluate(d, A_long, ones, [], d["long"][test_i], acc, only=family)
         for k in keys:
             same[k].append(acc[k])
@@ -744,14 +848,14 @@ def run_known_start_protocol(trials: List[Trial], absolute: Optional[Dict[tuple,
         short_of = lambda o: [[w] for part in o["short"] for w in part]
         long_of = lambda o: [seg for part in o["long"] for seg in part]
 
-        def build_unseen(segments_of, tau_slot=None):
+        def build_unseen(segments_of, tau_slot=None, fusion=False):
             """Pool the other subjects under the active level window; their gains follow it."""
             gains = {id(o): _label_free_gain(o) for o in recordings}
             pairs = [training_pairs(o, [w for part in o["short"] for w in part], gains[id(o)]) for o in others]
             pooled = {est: (np.vstack([p[est][0] for p in pairs]), np.vstack([p[est][1] for p in pairs]))
                       for est in ("saccades", "level")}
             fit_segments = [(o, seg, gains[id(o)]) for o in others for seg in segments_of(o)]
-            A = _fit_estimators(pooled, others[0], fit_segments if has_absolute else None, tau_slot)
+            A = _fit_estimators(pooled, others[0], fit_segments if has_absolute else None, tau_slot, fusion)
             return A, fit_segments, gains
 
         acc = {k: [] for k in keys}
@@ -760,7 +864,7 @@ def run_known_start_protocol(trials: List[Trial], absolute: Optional[Dict[tuple,
             for selector, family in _estimator_families(others[0]):
                 level_log["unseen_subject"][length].append(
                     _choose_level(lambda: build_unseen(segments_of)[:2], recordings, selector))
-                A, _, gains = build_unseen(segments_of, tau_slot)
+                A, _, gains = build_unseen(segments_of, tau_slot, fusion=True)
                 for d in by_subject[s]:
                     short_windows = [w for part in d["short"] for w in part] if length == "short" else []
                     long_segments = [] if length == "short" else [seg for part in d["long"] for seg in part]
@@ -779,8 +883,8 @@ def run_known_start_protocol(trials: List[Trial], absolute: Optional[Dict[tuple,
         "subjects": subjects,
         "config": dict(vars(cfg)),
         "protocol_stats": _protocol_stats(data),
-        "same_subject": {k: _summary(v) for k, v in same.items()},
-        "unseen_subject": {k: _summary(v) for k, v in unseen.items()},
+        "same_subject": {k: _summary(v, subjects) for k, v in same.items()},
+        "unseen_subject": {k: _summary(v, subjects) for k, v in unseen.items()},
         **({"unseen_fusion_absolute": "per-held-out-subject (the models behind every estimate used to fit a "
                                       "subject's fusion excluded that subject)" if leak_free_unseen else
                                       "shared cross-validated estimates (optimistic: the other subjects' models "
@@ -833,6 +937,10 @@ _ROW_LABELS = {
     "long_saccades_vor": ("detected saccades + head rotation", "long 32 s"),
     "short_fused": ("fused with cross-subject XGBoost", "short 1-2 s"),
     "long_fused": ("fused with cross-subject XGBoost", "long 32 s"),
+    "short_absolute": ("cross-subject XGBoost alone", "short 1-2 s"),
+    "long_absolute": ("cross-subject XGBoost alone", "long 32 s"),
+    "short_kalman": ("state-space fusion", "short 1-2 s"),
+    "long_kalman": ("state-space fusion", "long 32 s"),
 }
 
 

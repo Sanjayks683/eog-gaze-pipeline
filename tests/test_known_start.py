@@ -221,5 +221,7 @@ def test_fused_estimator_shares_the_level_window_of_the_sum_it_is_built_on():
 
     families = dict(_estimator_families(with_head))
     assert families["saccades"] == ("saccades", "level")
-    assert families["saccades_vor"] == ("saccades_vor", "fused")
-    assert dict(_estimator_families(without_head)) == {"saccades": ("saccades", "level", "fused")}
+    # every estimator built on the absolute estimates rides on the head-rotation sum
+    assert families["saccades_vor"] == ("saccades_vor", "fused", "absolute", "kalman")
+    assert dict(_estimator_families(without_head)) == {
+        "saccades": ("saccades", "level", "fused", "absolute", "kalman")}
