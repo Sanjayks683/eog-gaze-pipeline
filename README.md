@@ -1196,12 +1196,14 @@ raw samples with the next part are dropped, so fit and test parts are temporally
 ![Known-start errors per dataset against the published methods](reports/figures/results/known_start.png)
 
 - `known_start.png` (above): known-start errors per dataset (detected saccades, with head rotation,
-  and fused with cross-subject XGBoost) against the published methods.
-- `cross_dataset_fixation_mae.png`: real-time fixation MAE per dataset for the mean-angle baseline,
-  XGBoost, and XGBoost with context + range features.
-- `per_subject_fixation_mae.png`: each subject's fixation MAE with and without context + range
-  features, with Wilcoxon p-values.
-- `range_stress_test.png`: the range features on Dataset 2 recordings with skewed gaze.
+  the fixed fusion and the adopted state-space fusion) against the published methods.
+- `cross_dataset_fixation_mae.png`: the headline real-time fixation MAE per dataset (nested, z-score
+  without re-centring) against the mean-angle baseline and the engineered-features-only reference
+  of the significance tests.
+- `per_subject_fixation_mae.png`: each subject's fixation MAE, that reference against the
+  nested-selected model, with raw Wilcoxon p and, for the 8 primary tests, the Holm-adjusted p.
+- `range_stress_test.png`: Datasets 2 and 3 recordings with skewed gaze, with the re-centred and
+  the adopted z-score.
 - `nested_cv_candidates_<dataset>.png`: every nested-CV combination scored on the outer folds, and
   how often the inner loop picked it.
 

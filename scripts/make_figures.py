@@ -3,11 +3,15 @@ scripts/make_figures.py
 =======================
 Result figures from the saved JSON files (nothing is retrained):
 
-  cross_dataset_fixation_mae.png  real-time fixation MAE per dataset: mean-angle baseline,
-                                  robust line, + context + range (weighted / fixation windows)
-  known_start.png                 known-start errors per dataset against the published methods
-  per_subject_fixation_mae.png    each subject's fixation MAE, reference vs context + range model
-  range_stress_test.png           range features on Dataset 2 recordings with skewed gaze
+  cross_dataset_fixation_mae.png  headline real-time fixation MAE per dataset (nested, z-score
+                                  without re-centring) against the mean-angle baseline and the
+                                  engineered-features-only reference of the significance tests
+  known_start.png                 known-start errors per dataset, including the adopted state-space
+                                  fusion, against the published methods
+  per_subject_fixation_mae.png    each subject's fixation MAE, reference vs nested-selected model,
+                                  raw Wilcoxon p and, for the primary tests, Holm-adjusted p
+  range_stress_test.png           the range-feature model on Dataset 2 and 3 recordings with skewed
+                                  gaze, re-centred z-score against the adopted one
   nested_cv_candidates_<dataset>.png  every nested-CV combination scored on the outer test folds
 
     python scripts/make_figures.py
@@ -74,24 +78,30 @@ def _save(fig, name: str) -> None:
     print(f"saved {os.path.join(OUT_DIR, name)}")
 
 
-CROSS_DATASET_MODELS = (
-    ("Train-fold mean angle", "robustline60_causal", "baseline_reg_mean.json"),
-    ("Robust line 60 s, XGBoost", "robustline60_causal", "classical_reg_xgb.json"),
-    ("+ context + range, weighted training", "range_causal_weighted", "classical_reg_xgb.json"),
-    ("+ context + range, fixation windows only", "range_causal_fixation", "classical_reg_xgb.json"),
-)
+# The headline comparison: the mean-angle floor, the baseline-only candidate the significance tests
+# use as reference, and the nested-selected model, the last two from the headline real-time run.
+REFERENCE_CANDIDATE = "window=60s features=engineered train=all"
+CROSS_DATASET_MODELS = ("Train-fold mean angle", "60 s robust line, engineered features only",
+                        "Nested-selected (context + range; + head pose on Dataset 3)")
+
+
+def _cross_dataset_rows(dataset: str) -> list:
+    mean_angle = _load(*_experiment(dataset, "robustline60_causal"), "baseline_reg_mean.json")
+    nested = _load("nested_cv", dataset, HEADLINE_RUNS["realtime"], "nested_cv_results.json")
+    if not nested:
+        return [mean_angle, None, None]
+    return [mean_angle, nested["fixed_candidates"].get(REFERENCE_CANDIDATE), nested["nested_selected"]["fixation"]]
 
 
 def cross_dataset_fixation_mae() -> None:
-    results = {d: [_load(*_experiment(d, folder), name) for _, folder, name in CROSS_DATASET_MODELS]
-               for d in DATASETS}
-    present = [d for d in DATASETS if any(r and "fixation_mae_h_deg" in r for r in results[d])]
+    results = {d: _cross_dataset_rows(d) for d in DATASETS}
+    present = [d for d in DATASETS if results[d][2]]
     if not present:
-        raise FileNotFoundError("no classical regression results")
+        raise FileNotFoundError("no headline nested results")
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.2))
     x, width = np.arange(len(present)), 0.8 / len(CROSS_DATASET_MODELS)
     for ax, (key, name) in zip(axes, AXES):
-        for i, (label, _, _) in enumerate(CROSS_DATASET_MODELS):
+        for i, label in enumerate(CROSS_DATASET_MODELS):
             rows = [results[d][i] or {} for d in present]
             means = [r.get(f"fixation_mae_{key}_deg", np.nan) for r in rows]
             sds = [r.get(f"fixation_mae_{key}_sd_deg", 0.0) for r in rows]
@@ -101,8 +111,11 @@ def cross_dataset_fixation_mae() -> None:
         ax.set_xlim(-0.5, len(present) - 0.5)
         ax.set_ylabel(f"{name} fixation MAE (deg)")
         ax.grid(axis="y", alpha=0.3)
-    axes[0].legend(fontsize=8)
-    fig.suptitle("Real-time cross-subject gaze estimation (5-fold; mean ± SD across subjects)")
+    # Below the panels: inside, the legend covers Dataset 2's bars.
+    fig.legend(*axes[0].get_legend_handles_labels(), loc="upper center", ncol=len(CROSS_DATASET_MODELS),
+               fontsize=9, bbox_to_anchor=(0.5, 0.0))
+    fig.suptitle("Real-time cross-subject gaze estimation under nested cross-validation, z-score without "
+                 "re-centring (5-fold; mean ± SD across subjects)")
     _save(fig, "cross_dataset_fixation_mae.png")
 
 
@@ -113,7 +126,8 @@ def known_start() -> None:
         raise FileNotFoundError("no known-start results")
     ours = (("This pipeline: detected saccades", results, "saccades"),
             ("+ head rotation (Dataset 3)", results, "saccades_vor"),
-            ("Fused with cross-subject XGBoost", fusion, "fused"))
+            ("Fixed fusion with cross-subject XGBoost", fusion, "fused"),
+            ("State-space fusion (adopted)", fusion, "kalman"))
     published_labels = (("Kalman", "Published: dual Kalman filter (+ VOR model on Dataset 3)"),
                         ("differencing", "Published: signal differencing"))
     n_bars = len(ours) + len(published_labels)
@@ -140,10 +154,12 @@ def known_start() -> None:
             ax.set_title(f"{segment}, {name}")
             ax.set_ylabel("fixation MAE (deg)")
             ax.grid(axis="y", alpha=0.3)
-    axes[1, 1].legend(fontsize=8)
     fig.suptitle("Known-start task, same subject, outlier segments dropped (published results exist for "
                  "Datasets 2 and 3 only)")
     fig.tight_layout()
+    # Below the panels: inside, the legend covers Dataset 3's error bars.
+    fig.legend(*axes[1, 1].get_legend_handles_labels(), loc="upper center", ncol=3, fontsize=9,
+               bbox_to_anchor=(0.5, 0.0))
     _save(fig, "known_start.png")
 
 
@@ -171,15 +187,19 @@ def per_subject_fixation_mae() -> None:
             ax.plot([0, 1], [reference.mean(), model.mean()], marker="s", lw=2.5, color="black")
             ax.set_xticks([0, 1], ["reference", "model"])
             ax.set_xlim(-0.3, 1.3)
-            ax.text(0.5, 0.98, _p(comparison["wilcoxon_p"][axis]), transform=ax.transAxes,
-                    ha="center", va="top", fontsize=8)
+            holm = comparison.get("wilcoxon_p_holm", {}).get(axis)
+            note = (f"Holm {holm:.3f}" if holm >= 0.001 else "Holm < 0.001") if holm is not None else "secondary"
+            # In the title, not on the axes, where it would cover the subjects' lines.
+            title = f"{_p(comparison['wilcoxon_p'][axis])} ({note})"
             if i == 0:
                 track = {"realtime": "real-time, nested", "offline": "offline, nested"}.get(key, key)
-                ax.set_title(f"{_label(dataset)}\n{track}", fontsize=9)
+                title = f"{_label(dataset)}, {track}\n{title}"
+            ax.set_title(title, fontsize=9)
             if j == 0:
                 ax.set_ylabel(f"{name} fixation MAE (deg)")
     fig.suptitle("Per-subject fixation MAE: 60 s baseline with engineered features only (reference) vs the "
-                 "nested-selected model; green = improved, black = mean, Wilcoxon signed-rank p")
+                 "nested-selected model; green = improved, black = mean.\nRaw two-sided Wilcoxon signed-rank p; "
+                 "in brackets the Holm-adjusted p over the 8 primary real-time tests, or 'secondary' (not corrected)")
     fig.tight_layout()
     _save(fig, "per_subject_fixation_mae.png")
 
@@ -188,10 +208,12 @@ STRESS_LABELS = {"full": "full recording", "right": "right only", "top": "top on
 
 
 def range_stress_test() -> None:
-    results = _load("range_stress_test", "dataset2", "range_stress_test.json")
-    if not results:
-        raise FileNotFoundError("no stress-test results")
-    names = list(results["scenarios"])
+    pairs = [(d, _load("range_stress_test", d, "range_stress_test.json"),
+              _load("range_stress_test", d, "range_stress_test_no_recentre.json")) for d in ("dataset2", "dataset3")]
+    pairs = [(d, before, after) for d, before, after in pairs if before and after]
+    if not pairs:
+        raise FileNotFoundError("no stress-test results in both arms")
+    names = list(pairs[0][1]["scenarios"])
 
     def label(name):
         kind, _, skew = name.partition("_")
@@ -199,18 +221,20 @@ def range_stress_test() -> None:
             return f"   {'random trials' if kind == 'random' else 'contiguous block'}, {skew} count"
         return STRESS_LABELS.get(name, name)
 
-    fig, axes = plt.subplots(1, 2, figsize=(12, 5.5), sharey=True)
+    fig, axes = plt.subplots(len(pairs), 2, figsize=(12, 5.0 * len(pairs)), sharey=True, squeeze=False)
     y = np.arange(len(names))[::-1]
-    for ax, (key, name) in zip(axes, AXES):
-        for offset, features, text in ((0.2, "context", "context features"), (-0.2, "range", "+ range features")):
-            ax.barh(y + offset, [results["scenarios"][n][features][f"fixation_mae_{key}_deg"] for n in names],
-                    0.4, label=text)
-        ax.set_yticks(y, [label(n) for n in names])
-        ax.set_xlabel(f"{name} fixation MAE (deg)")
-        ax.grid(axis="x", alpha=0.3)
-    axes[0].legend()
-    fig.suptitle("Range features when Dataset 2 test gaze covers only part of the screen "
-                 "(real-time XGBoost, weighted training)")
+    for row, (dataset, before, after) in enumerate(pairs):
+        for ax, (key, name) in zip(axes[row], AXES):
+            for offset, results, text in ((0.2, before, "re-centred z-score"), (-0.2, after, "without re-centring (adopted)")):
+                ax.barh(y + offset, [results["scenarios"][n]["range"][f"fixation_mae_{key}_deg"] for n in names],
+                        0.4, label=text)
+            ax.set_yticks(y, [label(n) for n in names])
+            ax.set_xlabel(f"{name} fixation MAE (deg)")
+            ax.set_title(_label(dataset), fontsize=10)
+            ax.grid(axis="x", alpha=0.3)
+    axes[0, 0].legend()
+    fig.suptitle("Test gaze covering only part of the screen: real-time XGBoost with context + range features, "
+                 "weighted training, 60 s robust line")
     fig.tight_layout()
     _save(fig, "range_stress_test.png")
 
