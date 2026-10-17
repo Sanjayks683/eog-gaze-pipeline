@@ -411,12 +411,14 @@ class MultiTaskLoss(nn.Module):
             cov_h = torch.mean((pred_h - mean_pred_h) * (true_h - mean_true_h))
             var_pred_h = torch.var(pred_h, unbiased=False)
             var_true_h = torch.var(true_h, unbiased=False)
-            corr_h = cov_h / (torch.sqrt(var_pred_h * var_true_h) + eps)
+            # eps goes inside the square root: sqrt'(0) is infinite, so adding it afterwards
+            # still gives NaN gradients on a batch with a constant target or prediction.
+            corr_h = cov_h / torch.sqrt(var_pred_h * var_true_h + eps)
 
             cov_v = torch.mean((pred_v - mean_pred_v) * (true_v - mean_true_v))
             var_pred_v = torch.var(pred_v, unbiased=False)
             var_true_v = torch.var(true_v, unbiased=False)
-            corr_v = cov_v / (torch.sqrt(var_pred_v * var_true_v) + eps)
+            corr_v = cov_v / torch.sqrt(var_pred_v * var_true_v + eps)
 
             loss_corr = (1.0 - corr_h) + (1.0 - corr_v)
 

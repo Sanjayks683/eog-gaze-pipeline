@@ -86,6 +86,45 @@ def test_feature_cache_is_reused_only_for_the_fingerprint_it_was_written_with(tm
     assert load_matrix(str(tmp_path / "missing.npz"), "abc") is None
 
 
+def test_head_pose_candidates_are_dropped_when_the_matrix_has_no_head_block():
+    from scripts.nested_cv import select_feature_sets
+
+    with_head = select_feature_sets({"head": np.zeros((4, 3))})
+    empty_head = select_feature_sets({"head": np.zeros((4, 0))})
+    no_key = select_feature_sets({"engineered": np.zeros((4, 2))})  # cache written before the block existed
+
+    assert "range+head" in with_head
+    assert "range+head" not in empty_head and len(empty_head) == 3
+    assert empty_head == no_key  # a missing key must behave like no head-pose columns, not raise
+
+
+def test_fingerprint_covers_every_channel_the_targets_and_the_head_pose():
+    import copy
+
+    from src.data.schema import Trial
+    from src.features.regression_matrix import matrix_fingerprint
+
+    rng = np.random.RandomState(0)
+    n = 4000
+    trial = Trial(subject_id="S1", trial_id="S1_trial", dataset_source="dataset3", montage_type="monopolar",
+                  fs=256.0, channels={"H": rng.randn(n), "V": rng.randn(n), "EOG_0": rng.randn(n),
+                                      "ControlSignal": np.tile([1, 2, 3], n)[:n].astype(float)},
+                  target_angle=rng.randn(n, 2), head_pose=rng.randn(n, 3))
+    base = matrix_fingerprint([trial])
+
+    assert matrix_fingerprint([copy.deepcopy(trial)]) == base  # same data, same fingerprint
+    for change in ("H", "EOG_0", "ControlSignal"):
+        other = copy.deepcopy(trial)
+        other.channels[change][:100] += 5.0
+        assert matrix_fingerprint([other]) != base, change
+    other = copy.deepcopy(trial)
+    other.target_angle[:100] += 1.0
+    assert matrix_fingerprint([other]) != base, "target_angle"
+    other = copy.deepcopy(trial)
+    other.head_pose[:100] += 1.0
+    assert matrix_fingerprint([other]) != base, "head_pose"
+
+
 def test_a_cache_without_a_fingerprint_is_used_but_warns(tmp_path):
     from src.features.regression_matrix import load_matrix
 

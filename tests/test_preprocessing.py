@@ -203,9 +203,10 @@ def test_zscore_per_subject_no_leakage():
     sa_normed = next(t for t in normed if t.subject_id == "SA")
     sb_normed = next(t for t in normed if t.subject_id == "SB")
 
-    assert "SA" in stats["H"] and "SB" in stats["H"]
-    mean_A, std_A = stats["H"]["SA"]
-    mean_B, std_B = stats["H"]["SB"]
+    # Stats are keyed by (dataset, subject): subject ids repeat across datasets.
+    assert ("dataset1", "SA") in stats["H"] and ("dataset1", "SB") in stats["H"]
+    mean_A, std_A = stats["H"][("dataset1", "SA")]
+    mean_B, std_B = stats["H"][("dataset1", "SB")]
     assert abs(std_A - std_B) > 10, \
         "Different subjects should have different stds before normalization"
 

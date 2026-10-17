@@ -67,3 +67,28 @@ def test_context_switch_leaves_existing_checkpoint_fingerprints_alone(restore_cf
     assert config_fingerprint((10, 2, 77)) == before
     CFG.model.context_features, CFG.model.context_dim = True, 8
     assert config_fingerprint((10, 2, 77)) != before
+
+
+def test_range_preserving_loss_has_finite_gradients_on_a_constant_batch():
+    """
+    The correlation term divides by sqrt(var_pred * var_true). On a batch whose targets (or
+    predictions) are constant that product is zero, and sqrt has an infinite gradient there,
+    so the epsilon has to sit inside the square root.
+    """
+    import torch
+
+    from src.models.deep_multitask import MultiTaskLoss
+
+    criterion = MultiTaskLoss(lambda_reg=1.0, loss_type="range_preserving")
+    logits = torch.zeros(8, 3, requires_grad=True)
+    y_class = torch.zeros(8, dtype=torch.long)
+
+    for name, angles, y_angle in (
+        ("constant target", torch.randn(8, 2, requires_grad=True), torch.full((8, 2), 5.0)),
+        ("constant prediction", torch.full((8, 2), 5.0, requires_grad=True), torch.randn(8, 2)),
+    ):
+        total, _, _ = criterion(logits, y_class, angles, y_angle)
+        total.backward()
+
+        assert torch.isfinite(total), name
+        assert torch.isfinite(angles.grad).all(), name

@@ -80,6 +80,18 @@ def evaluate(y_true, y_pred, subjects, fixation) -> dict:
     return out
 
 
+def select_feature_sets(matrix: dict) -> dict:
+    """
+    FEATURE_SETS minus the head-pose candidates when this matrix has no head-pose columns —
+    either the dataset has none, or the cache was written before the block existed, in which
+    case the key is missing altogether.
+    """
+    head = matrix.get("head")
+    if head is not None and head.shape[1] > 0:
+        return dict(FEATURE_SETS)
+    return {name: blocks for name, blocks in FEATURE_SETS.items() if "head" not in blocks}
+
+
 def load_matrices(track: str, trials, cache_dir: str) -> dict:
     method, causal = TRACKS[track]
     matrices = {}
@@ -192,9 +204,7 @@ def main() -> None:
     matrices = load_matrices(args.track, load_unified_trials(), cache_dir)
     ref = matrices[WINDOWS_SEC[0]]
     y, subjects, fixation = ref["y"].astype(np.float64), ref["subject"], ref["fixation"]
-    feature_sets = dict(FEATURE_SETS)
-    if ref["head"].shape[1] == 0:  # no head pose in this dataset (or context_head_pose is off)
-        feature_sets = {name: blocks for name, blocks in feature_sets.items() if "head" not in blocks}
+    feature_sets = select_feature_sets(ref)
     print(f"feature sets: {', '.join(feature_sets)}")
     X = {(w, name): stack_features(matrices[w], blocks) for w in WINDOWS_SEC for name, blocks in feature_sets.items()}
     candidates = list(itertools.product(WINDOWS_SEC, feature_sets, TRAIN_WINDOWS))

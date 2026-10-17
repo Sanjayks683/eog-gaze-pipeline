@@ -40,6 +40,15 @@ def zscore_trial(
     return (sig - mean) / std
 
 
+def subject_key(trial: Trial) -> tuple:
+    """
+    (dataset, subject) — the identity a scale is computed for. Subject ids such as "S1" repeat
+    across datasets, so keying by subject alone would pool different people's recordings when
+    several datasets are loaded together.
+    """
+    return (trial.dataset_source, trial.subject_id)
+
+
 def compute_rest_stats(
     trials: List[Trial],
     channel: str = "H",
@@ -56,18 +65,16 @@ def compute_rest_stats(
     -------
     Dict mapping subject_id → (mean, std)
     """
-    subject_segments: Dict[str, List[np.ndarray]] = {}
+    subject_segments: Dict[tuple, List[np.ndarray]] = {}
 
     for trial in trials:
         if channel not in trial.channels:
             continue
         sig = trial.channels[channel]
         rest = get_rest_segment(sig, trial.event_timestamps, trial.fs)
-        if trial.subject_id not in subject_segments:
-            subject_segments[trial.subject_id] = []
-        subject_segments[trial.subject_id].append(rest)
+        subject_segments.setdefault(subject_key(trial), []).append(rest)
 
-    stats: Dict[str, Tuple[float, float]] = {}
+    stats: Dict[tuple, Tuple[float, float]] = {}
     for subj, segs in subject_segments.items():
         combined = np.concatenate(segs)
         stats[subj] = (float(np.mean(combined)), float(np.std(combined)))
@@ -113,13 +120,13 @@ def zscore_per_subject(
         for ch in channels_to_normalize:
             if ch not in t.channels:
                 continue
-            if trial.subject_id not in stats_dict[ch]:
+            if subject_key(trial) not in stats_dict[ch]:
                 warnings.warn(
-                    f"No normalization stats for subject {trial.subject_id}, channel {ch}. "
+                    f"No normalization stats for subject {subject_key(trial)}, channel {ch}. "
                     "Skipping normalization for this trial."
                 )
                 continue
-            mean, std = stats_dict[ch][trial.subject_id]
+            mean, std = stats_dict[ch][subject_key(trial)]
             t.channels[ch] = zscore_trial(t.channels[ch], mean, std)
         normalized.append(t)
 
@@ -156,13 +163,13 @@ def apply_saved_stats(
         for ch in channels_to_normalize:
             if ch not in t.channels:
                 continue
-            if ch not in stats_dict or trial.subject_id not in stats_dict[ch]:
+            if ch not in stats_dict or subject_key(trial) not in stats_dict[ch]:
                 warnings.warn(
-                    f"No saved stats for subject={trial.subject_id}, channel={ch}. "
+                    f"No saved stats for subject={subject_key(trial)}, channel={ch}. "
                     "Skipping normalization (test subject not in training set)."
                 )
                 continue
-            mean, std = stats_dict[ch][trial.subject_id]
+            mean, std = stats_dict[ch][subject_key(trial)]
             t.channels[ch] = zscore_trial(t.channels[ch], mean, std)
         result.append(t)
     return result
@@ -210,8 +217,8 @@ def preprocess_trials(trials: List[Trial]) -> List[Trial]:
     trials, stats = zscore_per_subject(trials, channels_to_normalize=signal_channels, inplace=True)
     for trial in trials:
         trial.metadata["zscore_std"] = {
-            ch: stats[ch][trial.subject_id][1]
-            for ch in signal_channels if trial.subject_id in stats[ch]
+            ch: stats[ch][subject_key(trial)][1]
+            for ch in signal_channels if subject_key(trial) in stats[ch]
         }
     return trials
 

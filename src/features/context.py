@@ -130,12 +130,14 @@ def make_context_features(
     pp = CFG.preprocessing
     causal = _main_baseline_causal()
     by_trial: Dict[tuple, List[int]] = {}
+    # Keyed by dataset as well: "S1"/"S1_trial" exists in several datasets, so without it one
+    # dataset's windows would overwrite another's when datasets are loaded together.
     for i, m in enumerate(metadata):
-        by_trial.setdefault((m["subject_id"], m["trial_id"]), []).append(i)
+        by_trial.setdefault((m.get("dataset_source"), m["subject_id"], m["trial_id"]), []).append(i)
 
     out = None
     for trial, raw in zip(trials, raw_signals):
-        idx = np.array(by_trial.get((trial.subject_id, trial.trial_id), []), dtype=np.int64)
+        idx = np.array(by_trial.get((trial.dataset_source, trial.subject_id, trial.trial_id), []), dtype=np.int64)
         if len(idx) == 0:
             continue
         channel_names = metadata[idx[0]]["channel_names"]

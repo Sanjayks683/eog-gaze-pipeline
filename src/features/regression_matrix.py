@@ -85,15 +85,25 @@ def matrix_fingerprint(trials: List[Trial]) -> str:
     in the cache file so a matrix built under different settings or from different data is
     rebuilt instead of silently reused.
     """
+    def digest(array) -> str:
+        """Short hash of an array's shape and a strided sample of its values."""
+        a = np.ascontiguousarray(np.asarray(array, dtype=np.float64))
+        sample = a.reshape(len(a), -1)[:: max(1, len(a) // 512)] if a.ndim else a
+        return hashlib.sha256(np.array(a.shape).tobytes() + np.nan_to_num(sample).tobytes()).hexdigest()[:12]
+
     payload = {
         "preprocessing": dataclasses.asdict(CFG.preprocessing),
         "segmentation": {k: getattr(CFG.segmentation, k) for k in ("window_ms", "stride_ms", "fixation_settle_ms")},
         "data": dataclasses.asdict(CFG.data),
+        # Every channel, the targets and the head pose, not just H and V: a changed label stream,
+        # ControlSignal or monopolar channel has to invalidate the cache too.
         "trials": sorted(
-            [t.dataset_source, t.subject_id, t.trial_id, int(len(t.channels["H"])),
-             round(float(np.sum(np.asarray(t.channels["H"])[::997])), 3),
-             round(float(np.sum(np.asarray(t.channels["V"])[::997])), 3)]
-            for t in trials),
+            ([t.dataset_source, t.subject_id, t.trial_id,
+              {name: digest(values) for name, values in sorted(t.channels.items())},
+              None if t.target_angle is None else digest(t.target_angle),
+              None if getattr(t, "head_pose", None) is None else digest(t.head_pose)]
+             for t in trials),
+            key=lambda entry: entry[:3]),
     }
     blob = json.dumps(payload, sort_keys=True, default=str)
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:16]
