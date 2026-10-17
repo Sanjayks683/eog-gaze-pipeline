@@ -66,7 +66,8 @@ import numpy as np
 from scipy import signal as sp_signal
 
 from src.config import CFG
-from src.evaluation.state_space import NOISE_SCALES, AxisParams, filter_axis, fit_axis_params
+from src.evaluation.state_space import (STATE_SPACE_VERSION, AxisParams, filter_axis, fit_axis_params,
+                                        select_scales)
 from src.data.schema import Trial
 
 FIXATION, SACCADE, BLINK = 0, 1, 2
@@ -542,21 +543,17 @@ def _fit_kalman(fit_segments: List[tuple], A: np.ndarray) -> Tuple[AxisParams, A
         c = {k: (np.concatenate(v) if v else np.zeros(0)) for k, v in collected[a].items() if k != "pairs"}
         pairs = np.vstack(collected[a]["pairs"]) if collected[a]["pairs"] else np.zeros((0, 2))
         params.append(fit_axis_params(c["abs"], pairs, c["err"], c["moves"], c["secs"]))
-    # The variance scale, per axis, by mean error over the fit segments.
-    best = []
-    for a in (0, 1):
-        errors = []
-        for scale in NOISE_SCALES:
-            candidate = list(params)
-            candidate[a] = AxisParams(**{**vars(params[a]), "scale": scale})
-            total = []
-            for d, windows, gain in fit_segments:
-                out = _kalman_predictions(d, windows, A, gain, tuple(candidate))
-                if out is not None:
-                    total.append(np.abs(out[0][:, a] - out[1][:, a]).mean())
-            errors.append(np.mean(total) if total else np.inf)
-        best.append(AxisParams(**{**vars(params[a]), "scale": NOISE_SCALES[int(np.argmin(errors))]}))
-    return best[0], best[1]
+    # The variance scale per axis, including the bypass, by mean error over the fit segments.
+    arrays = []
+    for d, windows, gain in fit_segments:
+        seg = _segment_sum(d, windows, A, gain)
+        if seg is None:
+            continue
+        span, base, idx, start = seg
+        arrays.append({"s": base, "x": d["absolute"][span], "at": idx - start, "target": d["target"][idx],
+                       "onsets": d["mv_onset"][(d["mv_onset"] >= start) & (d["mv_onset"] <= span[-1])] - start})
+    fs = fit_segments[0][0]["fs"] if fit_segments else 256.0
+    return select_scales(tuple(params), arrays, fs)
 
 
 def _choose_taus(fit_segments: List[tuple], A: np.ndarray) -> np.ndarray:
@@ -588,7 +585,8 @@ def training_pairs(d: Dict, windows: List[Dict], gain: np.ndarray) -> Dict[str, 
 
 
 def _fit_estimators(pairs: Dict[str, tuple], d: Dict, fit_segments: Optional[List[tuple]] = None,
-                    tau_log: Optional[list] = None, fusion: bool = True) -> Dict[str, np.ndarray]:
+                    tau_log: Optional[list] = None, fusion: bool = True,
+                    scale_log: Optional[list] = None) -> Dict[str, np.ndarray]:
     """
     A per estimator; the head-rotation estimator shares the detected-saccade A. With
     absolute estimates, "fused" gets that A and per-axis time constants chosen on
@@ -604,6 +602,8 @@ def _fit_estimators(pairs: Dict[str, tuple], d: Dict, fit_segments: Optional[Lis
             tau_log.append(taus.tolist())
         A["absolute"] = None
         A["kalman"] = (A["saccades"], _fit_kalman(fit_segments or [], A["saccades"]))
+        if scale_log is not None:
+            scale_log.append([A["kalman"][1][0].scale, A["kalman"][1][1].scale])
     return A
 
 
@@ -801,6 +801,7 @@ def run_known_start_protocol(trials: List[Trial], absolute: Optional[Dict[tuple,
     keys += tuple(f"{length}_{e}" for e in ABSOLUTE_ESTIMATORS for length in ("short", "long")) if has_absolute else ()
     tau_log = {fit: {"short": [], "long": []} for fit in ("same_subject", "unseen_subject")}
     level_log = {fit: {"short": [], "long": []} for fit in ("same_subject", "unseen_subject")}
+    scale_log = {fit: {"short": [], "long": []} for fit in ("same_subject", "unseen_subject")}
     ones = np.ones(2)
 
     same = {k: [] for k in keys}
@@ -808,10 +809,10 @@ def run_known_start_protocol(trials: List[Trial], absolute: Optional[Dict[tuple,
         acc = {k: [] for k in keys}
         for d in by_subject[s]:
             for fit_i, test_i in itertools.permutations(range(cfg.n_subsets), 2):
-                def build_same(windows, segments, tau_slot=None, recording=d, fusion=False):
+                def build_same(windows, segments, tau_slot=None, recording=d, fusion=False, scale_slot=None):
                     fit_segments = [(recording, seg, ones) for seg in segments]
                     A = _fit_estimators(training_pairs(recording, windows, ones), recording,
-                                        fit_segments, tau_slot, fusion)
+                                        fit_segments, tau_slot, fusion, scale_slot)
                     return A, fit_segments
 
                 short_windows = d["short"][fit_i]
@@ -821,12 +822,14 @@ def run_known_start_protocol(trials: List[Trial], absolute: Optional[Dict[tuple,
                 for selector, family in _estimator_families(d):
                     level_log["same_subject"]["short"].append(
                         _choose_level(lambda: build_same(short_windows, short_segments), [d], selector))
-                    A_short, _ = build_same(short_windows, short_segments, tau_log["same_subject"]["short"], fusion=True)
+                    A_short, _ = build_same(short_windows, short_segments, tau_log["same_subject"]["short"], fusion=True,
+                                            scale_slot=scale_log["same_subject"]["short"])
                     _evaluate(d, A_short, ones, d["short"][test_i], [], acc, only=family)
 
                     level_log["same_subject"]["long"].append(
                         _choose_level(lambda: build_same(long_windows, long_segments), [d], selector))
-                    A_long, _ = build_same(long_windows, long_segments, tau_log["same_subject"]["long"], fusion=True)
+                    A_long, _ = build_same(long_windows, long_segments, tau_log["same_subject"]["long"], fusion=True,
+                                           scale_slot=scale_log["same_subject"]["long"])
                     _evaluate(d, A_long, ones, [], d["long"][test_i], acc, only=family)
         for k in keys:
             same[k].append(acc[k])
@@ -848,14 +851,15 @@ def run_known_start_protocol(trials: List[Trial], absolute: Optional[Dict[tuple,
         short_of = lambda o: [[w] for part in o["short"] for w in part]
         long_of = lambda o: [seg for part in o["long"] for seg in part]
 
-        def build_unseen(segments_of, tau_slot=None, fusion=False):
+        def build_unseen(segments_of, tau_slot=None, fusion=False, scale_slot=None):
             """Pool the other subjects under the active level window; their gains follow it."""
             gains = {id(o): _label_free_gain(o) for o in recordings}
             pairs = [training_pairs(o, [w for part in o["short"] for w in part], gains[id(o)]) for o in others]
             pooled = {est: (np.vstack([p[est][0] for p in pairs]), np.vstack([p[est][1] for p in pairs]))
                       for est in ("saccades", "level")}
             fit_segments = [(o, seg, gains[id(o)]) for o in others for seg in segments_of(o)]
-            A = _fit_estimators(pooled, others[0], fit_segments if has_absolute else None, tau_slot, fusion)
+            A = _fit_estimators(pooled, others[0], fit_segments if has_absolute else None, tau_slot, fusion,
+                                scale_slot)
             return A, fit_segments, gains
 
         acc = {k: [] for k in keys}
@@ -864,7 +868,8 @@ def run_known_start_protocol(trials: List[Trial], absolute: Optional[Dict[tuple,
             for selector, family in _estimator_families(others[0]):
                 level_log["unseen_subject"][length].append(
                     _choose_level(lambda: build_unseen(segments_of)[:2], recordings, selector))
-                A, _, gains = build_unseen(segments_of, tau_slot, fusion=True)
+                A, _, gains = build_unseen(segments_of, tau_slot, fusion=True,
+                                       scale_slot=scale_log["unseen_subject"][length])
                 for d in by_subject[s]:
                     short_windows = [w for part in d["short"] for w in part] if length == "short" else []
                     long_segments = [] if length == "short" else [seg for part in d["long"] for seg in part]
@@ -892,6 +897,11 @@ def run_known_start_protocol(trials: List[Trial], absolute: Optional[Dict[tuple,
            if has_absolute else {}),
         "level_windows_ms": {fit: {length: _value_counts(log) for length, log in logs.items()}
                              for fit, logs in level_log.items()},
+        **({"state_space_version": STATE_SPACE_VERSION,
+            "state_space_scales": {fit: {length: {axis: _value_counts([v[i] for v in log])
+                                                  for i, axis in enumerate(("h", "v"))}
+                                         for length, log in logs.items()}
+                                   for fit, logs in scale_log.items()}} if has_absolute else {}),
         **({"fusion_taus_sec": {fit: {length: _tau_counts(log) for length, log in logs.items()}
                                 for fit, logs in tau_log.items()}} if has_absolute else {}),
     }

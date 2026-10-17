@@ -32,6 +32,12 @@ import numpy as np
 WHITE_FRACTION = 0.1
 # Scale factors on the absolute error's variance, chosen per axis on the fit data.
 NOISE_SCALES = (0.25, 0.5, 1.0, 2.0, 4.0)
+# Revision 2 (docs/state_space_plan_v2.md): an explicit "ignore the absolute estimate"
+# candidate, the counterpart of the fixed-time-constant fusion's tau = inf. Without it the
+# filter always leaned on the absolute estimate, which cost accuracy on short segments.
+BYPASS = float("inf")
+SCALE_CANDIDATES = NOISE_SCALES + (BYPASS,)
+STATE_SPACE_VERSION = 2
 # Lag for the absolute error's autocorrelation, and the bounds on its correlation time.
 LAG_SEC = 1.0
 T_U_BOUNDS_SEC = (0.5, 600.0)
@@ -65,6 +71,8 @@ def filter_axis(s: np.ndarray, x: np.ndarray, onsets: np.ndarray, fs: float, p: 
     r_per_sample  optional (n,) white-noise variance of the absolute estimate per sample, for
                   the adaptive variant; replaces the constant r at each update.
     """
+    if not np.isfinite(p.scale):        # bypass: the saccade sum alone
+        return np.asarray(s, dtype=float).copy()
     n = len(s)
     finite = np.isfinite(x)
     new_value = finite & np.r_[True, x[1:] != x[:-1]]
@@ -128,3 +136,22 @@ def fit_axis_params(abs_residual: np.ndarray, lag_pairs: np.ndarray, sum_error: 
         q_jump, q_drift = 1.0, 0.01
     return AxisParams(q_jump=max(float(q_jump), 1e-4), q_drift=max(float(q_drift), 1e-6),
                       sigma_u=max(sigma_u, 1e-3), t_u=t_u)
+
+
+def select_scales(params: tuple, segments: list, fs: float, candidates: tuple = SCALE_CANDIDATES) -> tuple:
+    """
+    Per axis, the candidate scale (including the bypass) with the lowest mean error over the
+    fit segments. Each segment is a dict with "s" and "x" (n, 2), "onsets", "at" (scored sample
+    offsets) and "target" (len(at), 2). The axes are chosen independently, as the fusion time
+    constant is.
+    """
+    chosen = []
+    for a in (0, 1):
+        errors = []
+        for scale in candidates:
+            trial = AxisParams(**{**vars(params[a]), "scale": scale})
+            per_segment = [np.abs(filter_axis(seg["s"][:, a], seg["x"][:, a], seg["onsets"], fs, trial)[seg["at"]]
+                                  - seg["target"][:, a]).mean() for seg in segments]
+            errors.append(np.mean(per_segment) if per_segment else np.inf)
+        chosen.append(AxisParams(**{**vars(params[a]), "scale": candidates[int(np.argmin(errors))]}))
+    return chosen[0], chosen[1]

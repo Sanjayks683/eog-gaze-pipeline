@@ -125,3 +125,79 @@ def test_decision_rule_pairs_subjects_and_counts_improvements():
     assert out["mean_improvement_deg"] == pytest.approx(0.3)   # (0.5 + 0.1) / 2 per subject
     assert out["wilcoxon_p"] < 0.01
     assert paired(mean_hv(fused), mean_hv(fused))["wilcoxon_p"] == 1.0  # identical: no evidence
+
+
+def _fit_segments(n_segments, step_err, abs_noise, abs_bias, seed):
+    """Synthetic fit segments in the shape select_scales takes."""
+    rng = np.random.RandomState(seed)
+    segments = []
+    for i in range(n_segments):
+        gaze, s, onsets = _segment(step_err=step_err, seed=seed * 100 + i)
+        x = _windows(gaze + abs_bias + rng.randn(len(gaze)) * abs_noise)
+        at = np.arange(len(gaze))
+        segments.append({"s": np.column_stack([s, s]), "x": np.column_stack([x, x]), "onsets": onsets,
+                         "at": at, "target": np.column_stack([gaze, gaze])})
+    return segments
+
+
+def _params_for(segments):
+    """Noise parameters fitted on the segments, as the protocol does."""
+    abs_res = np.concatenate([seg["x"][:, 0] - seg["target"][:, 0] for seg in segments])
+    lag = int(FS)
+    pairs = np.vstack([np.column_stack([seg["x"][:-lag, 0] - seg["target"][:-lag, 0],
+                                        seg["x"][lag:, 0] - seg["target"][lag:, 0]]) for seg in segments])
+    err = np.concatenate([seg["s"][:, 0] - seg["target"][:, 0] for seg in segments])
+    moves = np.concatenate([np.searchsorted(np.sort(seg["onsets"]), seg["at"], side="right") for seg in segments])
+    secs = np.concatenate([seg["at"] / FS for seg in segments])
+    p = fit_axis_params(abs_res, pairs, err, moves, secs)
+    return (p, p)
+
+
+def test_a_reliable_saccade_sum_with_a_poor_absolute_estimate_stays_reliable():
+    """Revision 2: with the bypass available, a poor absolute estimate is switched off on fit data."""
+    from src.evaluation.state_space import BYPASS, select_scales
+
+    fit = _fit_segments(6, step_err=0.05, abs_noise=6.0, abs_bias=5.0, seed=1)
+    params = select_scales(_params_for(fit), fit, FS)
+
+    assert params[0].scale == BYPASS and params[1].scale == BYPASS
+    test = _fit_segments(1, step_err=0.05, abs_noise=6.0, abs_bias=5.0, seed=2)[0]
+    out = filter_axis(test["s"][:, 0], test["x"][:, 0], test["onsets"], FS, params[0])
+    assert np.array_equal(out, test["s"][:, 0])  # exactly the saccade sum: nothing pulled toward the bad estimate
+
+
+def test_accumulated_saccade_error_with_a_useful_absolute_estimate_is_corrected():
+    from src.evaluation.state_space import BYPASS, select_scales
+
+    fit = _fit_segments(6, step_err=2.0, abs_noise=0.5, abs_bias=0.0, seed=3)
+    params = select_scales(_params_for(fit), fit, FS)
+
+    assert params[0].scale != BYPASS  # a finite setting is chosen: the absolute estimate is used
+    test = _fit_segments(1, step_err=2.0, abs_noise=0.5, abs_bias=0.0, seed=4)[0]
+    out = filter_axis(test["s"][:, 0], test["x"][:, 0], test["onsets"], FS, params[0])
+    late = slice(len(out) // 2, None)
+    truth = test["target"][late, 0]
+    assert np.abs(out[late] - truth).mean() < 0.5 * np.abs(test["s"][late, 0] - truth).mean()
+
+
+def test_the_bypass_returns_the_saccade_sum_unchanged():
+    from src.evaluation.state_space import BYPASS
+
+    gaze, s, onsets = _segment()
+    x = _windows(gaze + 3.0)
+    p = AxisParams(q_jump=1.0, q_drift=0.01, sigma_u=1.0, t_u=5.0, scale=BYPASS)
+
+    assert np.array_equal(filter_axis(s, x, onsets, FS, p), s)
+
+
+def test_validation_statistics_balance_datasets_and_detect_a_consistent_gain():
+    from scripts.state_space_validation import balanced_mean, permutation_p
+
+    rng = np.random.RandomState(0)
+    gains = [np.full(6, 0.2), np.full(8, 0.2), np.full(14, 0.2)]
+    assert balanced_mean(gains) == pytest.approx(0.2)
+    # each dataset counts once, whatever its size
+    assert balanced_mean([np.full(14, 1.0), np.full(2, 0.0)]) == pytest.approx(0.5)
+    assert permutation_p(gains, rng) < 0.001           # every subject improves: no plausible chance
+    noise = [rng.randn(6) * 0.1, rng.randn(8) * 0.1, rng.randn(14) * 0.1]
+    assert permutation_p(noise, rng) > 0.05            # no real effect: no evidence
