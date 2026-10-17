@@ -55,23 +55,23 @@ segments dropped (the paper reports only its own trimmed numbers):
 
 | Dataset, segments, estimator | All segments | Outliers dropped | Published (Barbara et al.) |
 | :--- | :---: | :---: | :---: |
-| 2, short 1–2 s, detected saccades | 1.17 / 1.39 | 0.92 / 1.33 | 1.64 / 1.97 (dual Kalman filter) |
-| 2, short 1–2 s, saccade windows only | 1.75 / 2.09 | – | – |
-| 2, long 32 s, detected saccades | 4.71 / 8.39 | 4.21 / 8.36 | 5.23 / 6.59 |
-| 2, long 32 s, fused with cross-subject XGBoost | 3.62 / 3.40 | 3.36 / 3.38 | 5.23 / 6.59 |
-| 3, short 1–2 s, saccades + head rotation | 1.60 / 1.83 | 1.50 / 1.50 | 1.85 / 2.19 (Kalman filter + VOR model) |
-| 3, short 1–2 s, saccade windows only | 2.23 / 2.02 | – | – |
-| 3, long 32 s, saccades + head rotation | 5.58 / 12.82 | 5.33 / 12.42 | 4.64 / 6.10 |
-| 3, long 32 s, fused with cross-subject XGBoost | 4.05 / 4.04 | 4.01 / 4.01 | 4.64 / 6.10 |
+| 2, short 1–2 s, detected saccades | 1.11 / 1.36 | 0.86 / 1.29 | 1.64 / 1.97 (dual Kalman filter) |
+| 2, short 1–2 s, saccade windows only | 1.67 / 2.04 | – | – |
+| 2, long 32 s, detected saccades | 4.25 / 7.38 | 3.52 / 7.40 | 5.23 / 6.59 |
+| 2, long 32 s, fused with cross-subject XGBoost | 3.49 / 3.36 | 3.09 / 3.32 | 5.23 / 6.59 |
+| 3, short 1–2 s, saccades + head rotation | 1.66 / 1.63 | 1.59 / 1.38 | 1.85 / 2.19 (Kalman filter + VOR model) |
+| 3, short 1–2 s, saccade windows only | 2.34 / 2.01 | – | – |
+| 3, long 32 s, saccades + head rotation | 5.77 / 9.78 | 5.49 / 8.95 | 4.64 / 6.10 |
+| 3, long 32 s, fused with cross-subject XGBoost | 4.30 / 3.73 | 4.20 / 3.63 | 4.64 / 6.10 |
 
 **This is an approximate replication, not a matched benchmark.** Four differences all favour the
 numbers here, so the comparison supports "competitive", not "better":
 - **Short segments mix two window kinds.** Each third of a recording contributes 66 saccade windows
   and 33 blink windows, and a blink window scores ~0 when the detector rejects the blink. The
   saccade-window rows above are the like-for-like ones; by that measure the published filters are
-  ahead on Dataset 2 (1.75 / 2.09 vs 1.64 / 1.97).
+  ahead on Dataset 2 (1.67 / 2.04 vs 1.64 / 1.97).
 - **Outlier rule.** The paper says only "substantially high" error and drops 5.83–6.85%. The Tukey
-  fence used here drops 1.6–4.8%, is computed per subject and per estimator, and is based on the
+  fence used here drops 1.7–5.4%, is computed per subject and per estimator, and is based on the
   observed errors, so different estimators lose different segments.
 - **Fused estimator.** It adds an XGBoost model trained on the other subjects' labelled recordings,
   which the published filters never use. Without fusion, long-segment vertical error is worse than
@@ -461,14 +461,17 @@ It writes `reports/experiments/known_start/known_start_protocol.json` and `known
   Here a segment is dropped when its H or V error lies beyond Tukey's far-out fence,
   Q3 + 3 × IQR, of that subject's segments of the same kind (saccade windows, blink windows or
   long segments; blink windows are fenced separately because they mostly score near 0). With
-  detected saccades this drops 1.6% of short and 4.8% of long segments (paper: 6.85% and 5.83%).
+  detected saccades this drops 1.9% of short and 5.4% of long segments (paper: 6.85% and 5.83%).
 
 **Estimators** (EOG and starting gaze only; a 2-channel H/V linear map without intercept, like
 the paper's comparison method [BSPC 47, 2019]):
 
 - *Detected saccades* (signal differencing): eye movements are detected from EOG velocity and
   each adds its displacement; blinks are rejected. The detector finds 93% of cue-driven saccades,
-  and 95% of its detections follow a cue.
+  and 95% of its detections follow a cue. Each displacement is the median level after the movement
+  minus the median level before it, over a **level window fitted per subject** on the fit part
+  (100, 160, 240 or 320 ms) and separately for each estimator family — see *Fitting the level
+  window* below.
 - *Level change*: the EOG change since the segment start (short segments only).
 - *Detected saccades + head rotation* (recordings with head pose, i.e. Dataset 3): detected
   saccades, plus minus the head's yaw / pitch change between detected movements
@@ -481,26 +484,26 @@ the paper's comparison method [BSPC 47, 2019]):
 
 | Known-start task, MAE H / V (deg) | Fit | All segments | Outlier segments dropped |
 | :--- | :--- | :---: | :---: |
-| Short, detected saccades | same subject | 1.17 ± 0.49 / 1.39 ± 0.27 | 0.92 ± 0.49 / 1.33 ± 0.24 |
-| … saccade windows only | same subject | 1.75 / 2.09 | — |
-| Short, level change | same subject | 1.47 ± 0.61 / 2.37 ± 0.60 | 1.28 ± 0.62 / 2.25 ± 0.60 |
-| Short, detected saccades | unseen subject | 1.34 ± 0.46 / 1.82 ± 0.54 | 1.11 ± 0.46 / 1.77 ± 0.54 |
-| … saccade windows only | unseen subject | 2.02 / 2.73 | — |
+| Short, detected saccades | same subject | 1.11 ± 0.49 / 1.36 ± 0.26 | 0.86 ± 0.50 / 1.29 ± 0.24 |
+| … saccade windows only | same subject | 1.67 / 2.04 | — |
+| Short, level change | same subject | 1.46 ± 0.59 / 2.36 ± 0.60 | 1.29 ± 0.60 / 2.28 ± 0.59 |
+| Short, detected saccades | unseen subject | 1.32 ± 0.43 / 1.82 ± 0.56 | 1.08 ± 0.44 / 1.77 ± 0.56 |
+| … saccade windows only | unseen subject | 1.98 / 2.74 | — |
 | *Published: dual Kalman filter, short* | same subject | — | 1.64 ± 0.82 / 1.97 ± 0.34 |
 | *Published: signal differencing, short* | same subject | — | 1.51 ± 0.55 / 1.95 ± 0.29 |
-| Long 32 s, detected saccades | same subject | 4.71 ± 1.59 / 8.39 ± 3.13 | 4.21 ± 1.81 / 8.36 ± 3.29 |
-| Long 32 s, detected saccades | unseen subject | 4.91 ± 1.41 / 8.73 ± 3.63 | 4.45 ± 1.52 / 8.77 ± 3.70 |
-| **Long 32 s, fused with cross-subject XGBoost** | same subject | 3.62 ± 0.87 / 3.40 ± 0.67 | **3.36 ± 0.85 / 3.38 ± 0.65** |
-| Long 32 s, fused with cross-subject XGBoost | unseen subject | 3.92 ± 0.97 / 3.59 ± 0.74 | 3.84 ± 1.03 / 3.56 ± 0.72 |
+| Long 32 s, detected saccades | same subject | 4.25 ± 1.36 / 7.38 ± 3.01 | 3.52 ± 1.60 / 7.40 ± 3.09 |
+| Long 32 s, detected saccades | unseen subject | 4.33 ± 1.21 / 7.86 ± 3.49 | 3.64 ± 1.14 / 7.68 ± 3.59 |
+| **Long 32 s, fused with cross-subject XGBoost** | same subject | 3.49 ± 0.68 / 3.36 ± 0.62 | **3.09 ± 0.71 / 3.32 ± 0.61** |
+| Long 32 s, fused with cross-subject XGBoost | unseen subject | 3.64 ± 0.82 / 3.70 ± 0.75 | 3.47 ± 0.88 / 3.69 ± 0.73 |
 | *Published: dual Kalman filter, long* | same subject | — | 5.23 ± 2.00 / 6.59 ± 3.10 |
 | *Published: signal differencing, long* | same subject | — | 5.82 ± 2.70 / 8.04 ± 2.96 |
 
 **How close it gets:**
 
-- **Short segments: comparable, not clearly better.** The combined score (0.92 / 1.33° after
-  dropping outliers, 1.17 / 1.39° with none dropped) is below both published methods, but a third
+- **Short segments: comparable, not clearly better.** The combined score (0.86 / 1.29° after
+  dropping outliers, 1.11 / 1.36° with none dropped) is below both published methods, but a third
   of the short windows are blink windows. There the target does not move, and once the blink is
-  rejected this estimator scores exactly 0. On saccade windows alone it scores 1.75 / 2.09° with
+  rejected this estimator scores exactly 0. On saccade windows alone it scores 1.67 / 2.04° with
   no segments dropped, about the paper's combined numbers. The paper does not report that split,
   so how much its own blink windows lower its score is unknown.
 - **Long segments:** horizontal error is lower than both published methods (4.21 vs 5.23 /
@@ -508,23 +511,69 @@ the paper's comparison method [BSPC 47, 2019]):
   detected displacements is essentially the paper's signal-differencing method; the Kalman
   filter's blink and eyelid modelling handles the vertical channel better.
 - **Fusion fixes the long-segment vertical error.** Fused with cross-subject XGBoost, long
-  segments reach 3.36 / 3.38° (outliers dropped).
+  segments reach 3.09 / 3.32° (outliers dropped).
   - **Against the paper:** that is below the Kalman filter (5.23 / 6.59°) and signal differencing
     (5.82 / 8.04°) on both axes.
-  - **Unseen subjects:** 3.84 / 3.56°. Each subject's fusion is fitted on absolute estimates whose
+  - **Unseen subjects:** 3.47 / 3.69°. Each subject's fusion is fitted on absolute estimates whose
     models excluded that subject as well, so no part of the fit has seen them (regenerated per
     held-out subject by `scripts/known_start_fusion.py`).
   - **Time constants chosen:** mostly 2–5 s for vertical and a wide range for horizontal. On short
     segments the fit chooses no fusion, so those numbers are unchanged.
   - **Not like-for-like:** the XGBoost model learns from the other subjects' labelled recordings,
     which the paper's filter does not use.
-- **Unseen subjects** (not in the paper): 1.34 / 1.82° on short segments with no labels from the
+- **Unseen subjects** (not in the paper): 1.32 / 1.82° on short segments with no labels from the
   test subject.
 - **Remaining differences from the paper:** ground-truth thresholds come from each whole
   recording rather than from training data only; subject mistakes are judged by fixed rules rather
   than by the authors; the paper gives no outlier threshold, so the far-out fence is a stand-in; the detector and
   blink rules were set by inspecting Dataset 2 events from all subjects; and blink decisions look
   up to 150 ms past the end of a movement.
+
+#### Fitting the level window
+
+Summed saccade displacement drifts away over a long segment: on Dataset 2 the vertical error of the
+fitted estimator grows from about 3° in the first 8 s to about 17° in the last 8 s. Missed blinks
+are not the cause (0.05% of blink windows on Dataset 2). Each movement's displacement carries a
+measurement error, and summed over the ~20 movements of a 32 s segment those errors build up like
+a random walk.
+
+- **Detector thresholds are not the lever.** Fitting the velocity onset / offset thresholds and
+  the merge gap per subject on the fit part (`scripts/detector_tuning.py`) improves Dataset 2's
+  long segments by 1.4%, for 6 of 10 subjects.
+- **The level window is.** Each displacement is a median level after the movement minus one before
+  it; a longer window averages away more noise per event. Fitted per subject on the fit part
+  (`--sweep levels`), it improves Dataset 2's long segments by 12% for 7 of 10 subjects.
+- **So the protocol now fits it,** like the linear map and the fusion time constant: for each
+  (fit, test) pair it picks 100, 160, 240 or 320 ms on the fit part and scores the test part; for
+  unseen subjects it picks on the other subjects only. Short and long segments choose separately,
+  and so do the estimator families, because the head-rotation term (and the fused estimator built
+  on it, on Dataset 3) prefers a shorter window than plain saccade summing.
+
+| Known start, same subject, outliers dropped | Fixed 100 ms | Fitted |
+| :--- | :---: | :---: |
+| Dataset 2, long, detected saccades | 4.21 / 8.36 | **3.52 / 7.40** |
+| Dataset 2, long, fused | 3.36 / 3.38 | **3.09 / 3.32** |
+| Dataset 3, long, saccades + head rotation | 5.33 / 12.42 | 5.49 / **8.95** |
+| Dataset 3, long, fused | 4.01 / 4.01 | 4.20 / **3.63** |
+| Dataset 3, short, saccades + head rotation | 1.50 / 1.50 | 1.59 / **1.38** |
+| Dataset 4, long, detected saccades | 2.02 / 9.69 | 2.08 / **7.83** |
+| Dataset 1, long, detected saccades | 3.71 / 8.23 | **3.57 / 7.68** |
+
+- **The gain is vertical,** where the build-up was: 11–28% on long segments. Horizontal moves
+  little, and gets slightly worse on Dataset 3 (head rotation, fused) and Dataset 4 long.
+- **Without fusion, Dataset 2's long segments now beat the published signal-differencing method
+  on both axes** (3.52 / 7.40 against 5.82 / 8.04°); the dual Kalman filter stays ahead vertically
+  (6.59°).
+- Results: `reports/experiments/detector_tuning/` and the `level_windows_ms` counts in each
+  `known_start_protocol.json`.
+
+**Other improvements checked, and rejected** (each within a tenth of a degree, or worse):
+- **Smoothing the cross-subject predictions** with a causal median over the last 2–6 windows:
+  ≤ 0.02° better at two windows, worse beyond, since the context features already pool time.
+- **XGBoost capacity and objective** on Dataset 2 (600 trees, depth 4, stronger regularisation,
+  an absolute-error objective): every variant within 0.06° of the configured model.
+- **Target-balanced training**: see [where the error sits](#where-the-error-sits-on-the-screen).
+
 ### Dataset 1
 
 The same 5-fold cross-subject protocol and Dataset 2 settings, on Dataset 1 (Zero-Centred Bipolar).
@@ -550,11 +599,11 @@ The same 5-fold cross-subject protocol and Dataset 2 settings, on Dataset 1 (Zer
 
 | Dataset 1 known start, MAE H / V (deg) | Fit | All segments | Outlier segments dropped |
 | :--- | :--- | :---: | :---: |
-| Short, detected saccades | same subject | 0.90 ± 0.21 / 1.26 ± 0.13 | 0.72 ± 0.18 / 1.17 ± 0.12 |
+| Short, detected saccades | same subject | 0.90 ± 0.21 / 1.25 ± 0.13 | 0.72 ± 0.18 / 1.16 ± 0.12 |
 | Short, detected saccades | unseen subject | 0.94 ± 0.25 / 1.43 ± 0.22 | 0.80 ± 0.28 / 1.37 ± 0.21 |
-| Long 32 s, detected saccades | same subject | 4.14 ± 1.69 / 8.54 ± 2.33 | 3.71 ± 1.73 / 8.23 ± 2.58 |
-| Long 32 s, fused with cross-subject XGBoost | same subject | 1.17 ± 0.22 / 1.55 ± 0.27 | **1.15 ± 0.23 / 1.55 ± 0.27** |
-| Long 32 s, fused with cross-subject XGBoost | unseen subject | 1.16 ± 0.24 / 1.55 ± 0.28 | 1.14 ± 0.26 / 1.54 ± 0.28 |
+| Long 32 s, detected saccades | same subject | 3.96 ± 1.54 / 7.81 ± 2.53 | 3.57 ± 1.53 / 7.68 ± 2.60 |
+| Long 32 s, fused with cross-subject XGBoost | same subject | 1.18 ± 0.22 / 1.55 ± 0.27 | **1.16 ± 0.24 / 1.54 ± 0.26** |
+| Long 32 s, fused with cross-subject XGBoost | unseen subject | 1.18 ± 0.24 / 1.56 ± 0.29 | 1.16 ± 0.27 / 1.55 ± 0.29 |
 
 - **Context and range features matter most here.** Weighted XGBoost removes 71% / 34% of the
   mean-angle fixation error. It roughly halves the error of XGBoost without the features
@@ -567,9 +616,9 @@ The same 5-fold cross-subject protocol and Dataset 2 settings, on Dataset 1 (Zer
 - **Deep model:** it beats XGBoost without context features (2.89 / 3.11° vs 3.22 / 3.44°), and gets
   no context features itself.
 - **Known start:**
-  - **Short segments:** 0.72 / 1.17°.
+  - **Short segments:** 0.72 / 1.16°.
   - **Long segments:** they drift vertically (8.23°), as on the other datasets.
-  - **Fused with cross-subject XGBoost:** long segments reach 1.15 / 1.55°. The fit picks a 1 s time
+  - **Fused with cross-subject XGBoost:** long segments reach 1.16 / 1.54°. The fit picks a 1 s time
     constant almost everywhere, so here the fused estimate mostly follows XGBoost after the first
     seconds of a segment.
   - Results: `reports/experiments/dataset1/known_start/` and `reports/experiments/known_start_fusion/dataset1/`.
@@ -611,15 +660,15 @@ deep-model JSON (59 MB, mostly per-window metadata) is kept out of git; its numb
 | 30 s baseline + context + range, XGBoost, fixation windows only (nested-CV run) | **0.91 / 1.32** | 2.99 / 3.21 | **4.10** / 4.25 | 6.72 / 6.33 |
 | + context + range + head pose, XGBoost, weighted training | — | — | 4.20 / 3.95 | 5.99 / 5.25 |
 | + context + range + head pose, XGBoost, fixation windows only | — | — | **4.17 / 3.93** | 7.10 / 5.85 |
-| Known start, same subject, short (detected saccades) | 0.54 / 1.21 | — | 2.72 / 1.97 | — |
-| … outlier segments dropped | 0.47 / 1.03 | — | 2.67 / 1.73 | — |
-| … + head rotation, outlier segments dropped | — | — | **1.50 ± 0.31 / 1.50 ± 0.52** | — |
+| Known start, same subject, short (detected saccades) | 0.52 / 1.07 | — | 2.61 / 1.73 | — |
+| … outlier segments dropped | 0.46 / 0.93 | — | 2.57 / 1.51 | — |
+| … + head rotation, outlier segments dropped | — | — | **1.59 ± 0.26 / 1.38 ± 0.29** | — |
 | *Published: dual Kalman filter + VOR model, short* | — | — | 1.85 ± 0.51 / 2.19 ± 0.62 | — |
 | *Published: signal differencing, short* | — | — | 3.59 ± 0.74 / 2.52 ± 0.62 | — |
-| Known start, same subject, long 32 s (detected saccades) | 2.26 / 9.69 | — | 8.04 / 13.02 | — |
-| … outlier segments dropped | 2.02 / 9.69 | — | 7.67 / 12.67 | — |
-| … + head rotation, outlier segments dropped | — | — | 5.33 ± 2.00 / 12.42 ± 14.96 | — |
-| … fused with cross-subject XGBoost, outlier segments dropped | **0.85 ± 0.31 / 1.35 ± 0.45** | — | **4.01 ± 0.63 / 4.01 ± 1.20** | — |
+| Known start, same subject, long 32 s (detected saccades) | 2.23 / 7.83 | — | 7.59 / 9.81 | — |
+| … outlier segments dropped | 2.08 / 7.83 | — | 7.21 / 9.15 | — |
+| … + head rotation, outlier segments dropped | — | — | 5.49 ± 1.83 / 8.95 ± 8.14 | — |
+| … fused with cross-subject XGBoost, outlier segments dropped | **0.86 ± 0.32 / 1.26 ± 0.36** | — | **4.20 ± 0.57 / 3.63 ± 0.95** | — |
 | *Published: dual Kalman filter + VOR model, long* | — | — | 4.64 ± 1.37 / 6.10 ± 2.58 | — |
 | *Published: signal differencing, long* | — | — | 8.13 ± 1.15 / 11.25 ± 5.03 | — |
 
@@ -648,7 +697,7 @@ deep-model JSON (59 MB, mostly per-window metadata) is kept out of git; its numb
   4.65 / 4.67°. It gets no context or range features.
 - **Dataset 3 keeps a smaller share of the gain:** weighted XGBoost removes 50% / 29% of the
   mean-angle error versus 65% / 45% on Dataset 2, and long known-start segments reach
-  8.04 / 13.02°. Free head movement is the obvious suspect, but Dataset 3 also has fewer subjects (8),
+  7.59 / 9.81°. Free head movement is the obvious suspect, but Dataset 3 also has fewer subjects (8),
   so the cause is not isolated; head-pose features recover part of the gap (next point).
 - **Head-pose features (Dataset 3 regression):** `dataset3_range_head_causal_*` add head yaw,
   pitch and roll, and their deviation from a past-only 60 s mean.
@@ -658,25 +707,25 @@ deep-model JSON (59 MB, mostly per-window metadata) is kept out of git; its numb
   - Most of the gain is vertical.
 - **Known start against the Dataset 3 paper** (outliers dropped; the paper drops 7.77% of short and
   3.91% of long segments, this evaluation 2.9–3.4%):
-  - **Short segments:** the head-rotation term brings the error to 1.50 / 1.50°, below the paper's
+  - **Short segments:** the head-rotation term brings the error to 1.59 / 1.38°, below the paper's
     Kalman filter with VOR model (1.85 / 2.19°) and signal differencing (3.59 / 2.52°). Without the
-    term it is 2.67 / 1.73°. On saccade windows alone (none dropped) the term cuts horizontal
+    term it is 2.57 / 1.51°. On saccade windows alone (none dropped) the term cuts horizontal
     error from 3.81° to 2.23°.
   - **Long segments:** the term cuts horizontal error from 7.67° to 5.33°, against 4.64° for the
     Kalman filter. Vertical error stays at 12.42 ± 14.96°, far above the paper's 6.10°: missed
     blinks (next point) cause it, and the head term does not touch them.
-  - **Unseen subjects:** with the term, 1.63 / 1.92° on short and 5.67 / 9.37° on long segments.
+  - **Unseen subjects:** with the term, 1.63 / 1.92° on short and 5.84 / 8.60° on long segments.
   - **Fused with cross-subject XGBoost** (detected saccades + head rotation,
-    `scripts/known_start_fusion.py`): long segments reach 4.01 ± 0.63 / 4.01 ± 1.20°, below the
-    Kalman filter with VOR model (4.64 / 6.10°) on both axes, and 4.45 / 4.89° for unseen subjects.
-    Short segments stay at 1.51 / 1.52°.
+    `scripts/known_start_fusion.py`): long segments reach 4.20 ± 0.57 / 3.63 ± 0.95°, below the
+    Kalman filter with VOR model (4.64 / 6.10°) on both axes, and 4.53 / 4.81° for unseen subjects.
+    Short segments stay at 1.60 / 1.48°.
   - **How the term is fitted:** it uses the same fitted H/V map as detected saccades. That map is
     fitted on the cue steps, which are measured before the head moves, so refitting it with the
     head term included would bias it.
 - **Known start, long segments, vertical:** blinks the detector misses leave a lasting vertical
   offset that keeps adding up (1.9% of labelled blinks counted as eye
   movements on Dataset 4, 5.1% on Dataset 3). Fusing with cross-subject XGBoost removes it: on
-  Dataset 4, long segments go from 2.02 / 9.69° to 0.85 / 1.35°. The fit picks a 1 s time constant
+  Dataset 4, long segments go from 2.08 / 7.83° to 0.86 / 1.26°. The fit picks a 1 s time constant
   in most folds, so there the fused estimate mostly follows XGBoost (fixation MAE 1.33 / 1.56°).
 - **Direction invariance (Phase 10, Dataset 4 deep model):**
   `python main.py --config configs/dataset4_robust_line_causal.yaml --phase ablations` sorts the

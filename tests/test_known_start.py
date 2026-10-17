@@ -207,3 +207,19 @@ def test_outlier_segments_are_those_beyond_the_far_out_fence(restore_cfg):
     kept_h = [e[0] for e, k in segments[:39]] + [e[0] for e, k in segments[40:]]
     assert summary["excluded_mae_h_deg"] == pytest.approx(np.mean(kept_h))
     assert summary["mae_h_deg"] > summary["excluded_mae_h_deg"]
+
+
+def test_fused_estimator_shares_the_level_window_of_the_sum_it_is_built_on():
+    """
+    With head pose the fused estimator adds the head-rotation term to its base, so its level
+    window has to be chosen on that estimator, not on plain saccade summing.
+    """
+    from src.evaluation.known_start import _estimator_families
+
+    with_head = {"vor": object(), "absolute": object()}
+    without_head = {"vor": None, "absolute": object()}
+
+    families = dict(_estimator_families(with_head))
+    assert families["saccades"] == ("saccades", "level")
+    assert families["saccades_vor"] == ("saccades_vor", "fused")
+    assert dict(_estimator_families(without_head)) == {"saccades": ("saccades", "level", "fused")}

@@ -332,7 +332,7 @@ def prepare_recording(trial: Trial, absolute: Optional[np.ndarray] = None) -> Di
 
     keep = ~events["is_blink"]
     level_win = _ms(cfg.level_window_ms, fs)
-    return {
+    record = {
         "subject_id": trial.subject_id, "trial_id": trial.trial_id, "fs": fs, "hv": hv, "target": target,
         "labels": labels,
         "windows": windows, "short": short, "long": long_segments, "events": events,
@@ -342,6 +342,46 @@ def prepare_recording(trial: Trial, absolute: Optional[np.ndarray] = None) -> Di
         "vor": _head_rotation_between_movements(trial, events, n, fs),
         "absolute": None if absolute is None else _trim_absolute(absolute, n),
     }
+    # The level window is fitted per subject, so keep one set of movement measurements per
+    # candidate. The protocol's own bookkeeping (windows, mistakes, labels) always uses the
+    # default, so the segments being scored never change with the candidate.
+    record["levels"] = {lw: _movements_at_level(trial, hv, fs, n, lw) for lw in _level_candidates()}
+    activate_level(record, cfg.level_window_ms)
+    return record
+
+
+def _level_candidates() -> tuple:
+    """The level windows the protocol may choose from (CFG.known_start.level_window_ms if none)."""
+    cfg = CFG.known_start
+    candidates = tuple(getattr(cfg, "level_window_candidates_ms", None) or ())
+    return candidates or (cfg.level_window_ms,)
+
+
+def _movements_at_level(trial: Trial, hv: np.ndarray, fs: float, n: int, level_window_ms: float) -> Dict:
+    """Detected movements and their levels measured with this median window."""
+    cfg = CFG.known_start
+    saved = cfg.level_window_ms
+    cfg.level_window_ms = level_window_ms
+    try:
+        events = detect_eye_movements(hv, fs)
+        keep = ~events["is_blink"]
+        level_win = _ms(level_window_ms, fs)
+        return {"events": events, "level_win": level_win,
+                "mv_onset": events["onset"][keep], "mv_before": events["before"][keep],
+                "mv_delta": events["delta"][keep],
+                "mv_known": events["offset"][keep] + _ms(cfg.after_gap_ms, fs) + level_win,
+                "vor": _head_rotation_between_movements(trial, events, n, fs)}
+    finally:
+        cfg.level_window_ms = saved
+
+
+def activate_level(d: Dict, level_window_ms: float) -> None:
+    """Point the estimators at the movement measurements of this level window."""
+    chosen = d["levels"].get(level_window_ms) or d["levels"][next(iter(d["levels"]))]
+    d.update({k: v for k, v in chosen.items() if k != "vor"})
+    if d.get("vor") is not None or chosen["vor"] is not None:
+        d["vor"] = chosen["vor"]
+    d["level_window_ms"] = level_window_ms
 
 
 # ---------------------------------------------------------------------------
@@ -498,14 +538,31 @@ def _label_free_gain(d: Dict) -> np.ndarray:
 
 
 def _evaluate(d: Dict, A: Dict[str, np.ndarray], gain: np.ndarray, short_windows: List[Dict],
-              long_segments: List[List[Dict]], acc: Dict[str, list]) -> None:
+              long_segments: List[List[Dict]], acc: Dict[str, list], only: Tuple[str, ...] = None) -> None:
+    estimators = only if only is not None else _estimators(d)
     for w in short_windows:
-        for est in _estimators(d):
+        for est in estimators:
             acc[f"short_{est}"].append((segment_error(d, [w], A[est], gain, est), w["kind"]))
     for seg in long_segments:
-        for est in _estimators(d):
+        for est in estimators:
             if est != "level":
                 acc[f"long_{est}"].append((segment_error(d, seg, A[est], gain, est), "segment"))
+
+
+def _estimator_families(d: Dict) -> Tuple[Tuple[str, Tuple[str, ...]], ...]:
+    """
+    (estimator to select the level window on, estimators fitted with it). "level" is built
+    from plain saccade summing. "fused" is built on whatever displacement sum the recording
+    supports: with head pose it adds the head-rotation term (see _fused_predictions), so it
+    belongs with that family and must share its window, not plain summing's.
+    """
+    names = _estimators(d)
+    vor = tuple(e for e in names if e.endswith("_vor"))
+    if vor:
+        plain = tuple(e for e in names if not e.endswith("_vor") and e != "fused")
+        head = vor + (("fused",) if "fused" in names else ())
+        return ((plain[0], plain), (vor[0], head))
+    return ((names[0], names),)
 
 
 def _outliers(errs: np.ndarray) -> np.ndarray:
@@ -581,6 +638,31 @@ def _protocol_stats(data: List[Dict]) -> Dict[str, float]:
     return {k: float(np.mean([r[k] for r in rows])) for k in rows[0]}
 
 
+
+def _choose_level(build, recordings: List[Dict], estimator: str = "saccades") -> float:
+    """
+    The level window that scores best on the fit data, left active on every recording given.
+
+    `build()` refits the estimators under whatever level window is active and returns
+    (A, fit_segments), the latter as (recording, windows, gain) triples from the fit part.
+    Both are rebuilt per candidate, because the measured levels and the label-free gain follow
+    the window. `estimator` is the one scored: the head-rotation variant prefers a shorter
+    window than plain saccade summing, so each family fits its own.
+    """
+    best_level, best_score = CFG.known_start.level_window_ms, np.inf
+    for level in _level_candidates():
+        for rec in recordings:
+            activate_level(rec, level)
+        A, fit_segments = build()
+        errors = [segment_error(rec, seg, A[estimator], gain, estimator) for rec, seg, gain in fit_segments]
+        score = float(np.mean(errors)) if errors else np.inf
+        if score < best_score:
+            best_level, best_score = level, score
+    for rec in recordings:
+        activate_level(rec, best_level)
+    return best_level
+
+
 def run_known_start_protocol(trials: List[Trial], absolute: Optional[Dict[tuple, np.ndarray]] = None,
                              absolute_unseen: Optional[Dict[str, Dict[tuple, np.ndarray]]] = None) -> Dict:
     """
@@ -614,6 +696,7 @@ def run_known_start_protocol(trials: List[Trial], absolute: Optional[Dict[tuple,
     keys += ("short_saccades_vor", "long_saccades_vor") if has_head else ()
     keys += ("short_fused", "long_fused") if has_absolute else ()
     tau_log = {fit: {"short": [], "long": []} for fit in ("same_subject", "unseen_subject")}
+    level_log = {fit: {"short": [], "long": []} for fit in ("same_subject", "unseen_subject")}
     ones = np.ones(2)
 
     same = {k: [] for k in keys}
@@ -621,18 +704,29 @@ def run_known_start_protocol(trials: List[Trial], absolute: Optional[Dict[tuple,
         acc = {k: [] for k in keys}
         for d in by_subject[s]:
             for fit_i, test_i in itertools.permutations(range(cfg.n_subsets), 2):
-                short_pairs = training_pairs(d, d["short"][fit_i], ones)
-                long_pairs = training_pairs(d, [w for seg in d["long"][fit_i] for w in seg], ones)
-                A_short = _fit_estimators(short_pairs, d, [(d, [w], ones) for w in d["short"][fit_i]],
-                                          tau_log["same_subject"]["short"])
-                A_long = _fit_estimators(long_pairs, d, [(d, seg, ones) for seg in d["long"][fit_i]],
-                                         tau_log["same_subject"]["long"])
-                _evaluate(d, A_short, ones, d["short"][test_i], [], acc)
-                _evaluate(d, A_long, ones, [], d["long"][test_i], acc)
+                def build_same(windows, segments, tau_slot=None, recording=d):
+                    fit_segments = [(recording, seg, ones) for seg in segments]
+                    A = _fit_estimators(training_pairs(recording, windows, ones), recording,
+                                        fit_segments, tau_slot)
+                    return A, fit_segments
+
+                short_windows = d["short"][fit_i]
+                short_segments = [[w] for w in short_windows]
+                long_segments = d["long"][fit_i]
+                long_windows = [w for seg in long_segments for w in seg]
+                for selector, family in _estimator_families(d):
+                    level_log["same_subject"]["short"].append(
+                        _choose_level(lambda: build_same(short_windows, short_segments), [d], selector))
+                    A_short, _ = build_same(short_windows, short_segments, tau_log["same_subject"]["short"])
+                    _evaluate(d, A_short, ones, d["short"][test_i], [], acc, only=family)
+
+                    level_log["same_subject"]["long"].append(
+                        _choose_level(lambda: build_same(long_windows, long_segments), [d], selector))
+                    A_long, _ = build_same(long_windows, long_segments, tau_log["same_subject"]["long"])
+                    _evaluate(d, A_long, ones, [], d["long"][test_i], acc, only=family)
         for k in keys:
             same[k].append(acc[k])
 
-    gain = {id(d): _label_free_gain(d) for d in data}
     unseen = {k: [] for k in keys}
     leak_free_unseen = bool(absolute_unseen) and has_absolute
     for s in subjects:
@@ -646,20 +740,34 @@ def run_known_start_protocol(trials: List[Trial], absolute: Optional[Dict[tuple,
             for o in others:
                 restore[id(o)] = o["absolute"]
                 o["absolute"] = _trim_absolute(series[(o["subject_id"], o["trial_id"])], len(o["target"]))
-        pairs = [training_pairs(d, [w for part in d["short"] for w in part], gain[id(d)]) for d in others]
-        pooled = {est: (np.vstack([p[est][0] for p in pairs]), np.vstack([p[est][1] for p in pairs]))
-                  for est in ("saccades", "level")}
-        fit_short = [(o, [w], gain[id(o)]) for o in others for part in o["short"] for w in part] if has_absolute else None
-        fit_long = [(o, seg, gain[id(o)]) for o in others for part in o["long"] for seg in part] if has_absolute else None
-        A_short = _fit_estimators(pooled, others[0], fit_short, tau_log["unseen_subject"]["short"])
-        A_long = _fit_estimators(pooled, others[0], fit_long, tau_log["unseen_subject"]["long"])
-        for o in others:  # the estimates above are only for fitting; evaluation uses the originals
+        recordings = others + by_subject[s]
+        short_of = lambda o: [[w] for part in o["short"] for w in part]
+        long_of = lambda o: [seg for part in o["long"] for seg in part]
+
+        def build_unseen(segments_of, tau_slot=None):
+            """Pool the other subjects under the active level window; their gains follow it."""
+            gains = {id(o): _label_free_gain(o) for o in recordings}
+            pairs = [training_pairs(o, [w for part in o["short"] for w in part], gains[id(o)]) for o in others]
+            pooled = {est: (np.vstack([p[est][0] for p in pairs]), np.vstack([p[est][1] for p in pairs]))
+                      for est in ("saccades", "level")}
+            fit_segments = [(o, seg, gains[id(o)]) for o in others for seg in segments_of(o)]
+            A = _fit_estimators(pooled, others[0], fit_segments if has_absolute else None, tau_slot)
+            return A, fit_segments, gains
+
+        acc = {k: [] for k in keys}
+        for length, segments_of, tau_slot in (("short", short_of, tau_log["unseen_subject"]["short"]),
+                                              ("long", long_of, tau_log["unseen_subject"]["long"])):
+            for selector, family in _estimator_families(others[0]):
+                level_log["unseen_subject"][length].append(
+                    _choose_level(lambda: build_unseen(segments_of)[:2], recordings, selector))
+                A, _, gains = build_unseen(segments_of, tau_slot)
+                for d in by_subject[s]:
+                    short_windows = [w for part in d["short"] for w in part] if length == "short" else []
+                    long_segments = [] if length == "short" else [seg for part in d["long"] for seg in part]
+                    _evaluate(d, A, gains[id(d)], short_windows, long_segments, acc, only=family)
+        for o in others:  # the fitting estimates above are not used for scoring
             if id(o) in restore:
                 o["absolute"] = restore[id(o)]
-        acc = {k: [] for k in keys}
-        for d in by_subject[s]:
-            _evaluate(d, A_short, gain[id(d)], [w for part in d["short"] for w in part], [], acc)
-            _evaluate(d, A_long, gain[id(d)], [], [seg for part in d["long"] for seg in part], acc)
         for k in keys:
             unseen[k].append(acc[k])
 
@@ -678,9 +786,16 @@ def run_known_start_protocol(trials: List[Trial], absolute: Optional[Dict[tuple,
                                       "shared cross-validated estimates (optimistic: the other subjects' models "
                                       "were trained on folds containing the held-out subject)"}
            if has_absolute else {}),
+        "level_windows_ms": {fit: {length: _value_counts(log) for length, log in logs.items()}
+                             for fit, logs in level_log.items()},
         **({"fusion_taus_sec": {fit: {length: _tau_counts(log) for length, log in logs.items()}
                                 for fit, logs in tau_log.items()}} if has_absolute else {}),
     }
+
+
+def _value_counts(log: list) -> Dict[str, int]:
+    """How often each value was chosen."""
+    return {f"{value:g}": int(sum(1 for v in log if v == value)) for value in sorted(set(log)) if value is not None}
 
 
 def _tau_counts(log: list) -> Dict[str, Dict[str, int]]:

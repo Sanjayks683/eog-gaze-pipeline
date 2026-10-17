@@ -174,7 +174,13 @@ class KnownStartConfig:
     speed_offset_sd: float = 4.0      # event extends while speed stays above this
     merge_ms: float = 150.0           # merge events closer than this (blink strokes, corrective saccades)
     min_event_ms: float = 8.0
-    level_window_ms: float = 100.0    # median level window before / after an event
+    # Median level window before / after an event. Each event's displacement error accumulates
+    # over a 32 s segment, so a longer window helps there, while short segments and Dataset 3's
+    # head-rotation term prefer a shorter one. It is therefore fitted per subject on the fit
+    # part, like the fusion time constant; level_window_ms is the fallback when the candidate
+    # list is empty.
+    level_window_ms: float = 100.0
+    level_window_candidates_ms: List[float] = field(default_factory=lambda: [100.0, 160.0, 240.0, 320.0])
     after_gap_ms: float = 50.0        # skip this long after an event before measuring its end level
     # Blink = vertical excursion > blink_excursion_ratio x net vertical displacement AND the
     # returned part > blink_return_scale x median |vertical displacement| of events shorter
