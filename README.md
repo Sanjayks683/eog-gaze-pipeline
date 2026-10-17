@@ -856,6 +856,32 @@ and one contiguous block, which is just as short but has no joins.
   with that message instead of scoring an empty recording. Those datasets would need scenarios
   defined on the first cue alone.
 
+#### Gaze-aware drift baseline (exploratory, not adopted)
+
+One-sided gaze defeats the drift baseline because a lasting offset is removed as drift.
+`src/preprocessing/gaze_aware.py` fits the baseline to each channel *minus its estimated gaze
+contribution*, so an offset that gaze explains is kept. It was developed on Dataset 2 under the
+stress-test protocol (`scripts/gaze_aware_drift.py`) and stopped there; the full record is in
+[docs/gaze_aware_drift.md](docs/gaze_aware_drift.md). Fixation MAE H / V, range features:
+
+| Test recording | Standard | No re-centring (control) | Gaze-aware, true gaze (ceiling) | Gaze-aware, own estimate |
+| :--- | :---: | :---: | :---: | :---: |
+| Full | 4.39 / 3.88 | 4.49 / 3.85 | 3.16 / 3.49 | 4.39 / 4.07 |
+| Right only | 15.53 / 5.68 | 13.31 / 5.43 | 8.56 / 5.24 | 14.33 / 5.58 |
+| Top only | 7.36 / 9.75 | 7.03 / 6.68 | 6.36 / 6.10 | 8.15 / 6.99 |
+
+- **The realistic version fails.** With true gaze the ceiling is high, but with the model's own
+  estimate the baseline re-injects that estimate's errors, and the estimate is pulled toward the
+  centre in exactly the recordings where the method should help. Against the control it is worse
+  in every stress cell (top only, horizontal: all 10 subjects worse), even with gains fitted to
+  the whole recording, which favours it.
+- **The control is a finding of its own.** The z-score subtracts the mean of each recording's first
+  10%, and those constants are large and unrelated to gaze (−9.5° for S4 H, +73.8° for S5 V, a
+  start-up transient). Without that re-centring the stress-test errors fall (right only H 15.53 →
+  13.31°, top only V 9.75 → 6.68°, though 3 of 10 subjects are worse on top-only V) and full
+  recordings are unchanged except S4 (+0.9° H). Not adopted: it would change every dataset's
+  numbers and needs its own pre-registered test.
+
 #### Nested cross-validation (Dataset 2)
 
 The experiments above chose the baseline window, feature set and training windows by comparing
@@ -1134,6 +1160,7 @@ model, a `master_results_table.csv` (or `known_start_table.csv`), and loss curve
 | `scripts/nested_range_settings.py` with `dataset2_range_causal_weighted.yaml` | `reports/experiments/nested_cv/dataset2/realtime_range_settings/` | Nested selection of the rolling-range windows and quantiles |
 | `scripts/nested_cv.py` with `dataset{1,4}_range_causal_weighted.yaml` and `dataset3_range_head_causal_weighted.yaml` | `reports/experiments/nested_cv/dataset{1,3,4}/{realtime,offline}/` | Nested selection on Datasets 1, 3 and 4; the Dataset 3 search includes the head-pose features |
 | `scripts/range_stress_test.py` with `dataset2_range_causal_weighted.yaml` | `reports/experiments/range_stress_test/dataset2/` | Range features when test gaze covers only part of the screen |
+| `scripts/gaze_aware_drift.py --gaze {oracle,model,none}` | `reports/experiments/gaze_aware/dataset2/` | Gaze-aware drift baseline (exploratory, not adopted) and the no-re-centring control |
 | `scripts/subject_statistics.py` | `reports/experiments/statistics/` | Per-subject Wilcoxon tests and bootstrap confidence intervals |
 | `scripts/known_start_fusion.py --dataset datasetN` | `reports/experiments/known_start_fusion/datasetN/` | Known start fused with cross-subject XGBoost |
 | `scripts/within_subject.py` with `dataset2_range_causal_weighted.yaml` | `reports/experiments/within_subject/dataset2/` | The paper's within-subject protocol for real-time XGBoost |
