@@ -1,0 +1,657 @@
+{
+  "plan": "docs/state_space_plan_v2.md",
+  "confirmatory": [
+    "dataset1",
+    "dataset3",
+    "dataset4"
+  ],
+  "exploratory": [
+    "dataset2"
+  ],
+  "primary": {
+    "statistic": "dataset-balanced mean improvement, untrimmed same-subject long-segment MAE (mean of H and V), current fusion minus revised filter",
+    "delta_deg": 0.1438,
+    "ci95_deg": [
+      0.0834,
+      0.207
+    ],
+    "permutation_p": 0.00169,
+    "n_subjects": 28
+  },
+  "criteria": {
+    "positive and permutation p < 0.05": true,
+    "no confirmatory dataset worse than -0.1 deg on long segments": true,
+    "short segments not worse by > 0.1 deg on any confirmatory dataset": true,
+    "unseen-subject long segments not worse by > 0.1 deg on any confirmatory dataset": true
+  },
+  "adopt": true,
+  "datasets": {
+    "dataset1": {
+      "n_subjects": 6,
+      "long_mean_improvement_deg": -0.0174,
+      "long_improvement_ci95_deg": [
+        -0.1101,
+        0.0604
+      ],
+      "subjects_improved": 3,
+      "per_subject_improvement_deg": {
+        "S1": 0.086,
+        "S2": 0.0523,
+        "S3": -0.2084,
+        "S4": -0.0525,
+        "S5": -0.0695,
+        "S6": 0.088
+      },
+      "short_worsening_deg": 0.0168,
+      "unseen_long_worsening_deg": -0.0338,
+      "long_trimmed_mean_improvement_deg": -0.024,
+      "axes": {
+        "same_subject short fused": {
+          "all_hv": [
+            0.903,
+            1.214
+          ],
+          "trimmed_hv": [
+            0.745,
+            1.159
+          ]
+        },
+        "same_subject short kalman": {
+          "all_hv": [
+            0.895,
+            1.255
+          ],
+          "trimmed_hv": [
+            0.728,
+            1.172
+          ]
+        },
+        "same_subject long fused": {
+          "all_hv": [
+            1.18,
+            1.55
+          ],
+          "trimmed_hv": [
+            1.159,
+            1.538
+          ]
+        },
+        "same_subject long kalman": {
+          "all_hv": [
+            1.189,
+            1.575
+          ],
+          "trimmed_hv": [
+            1.172,
+            1.574
+          ]
+        },
+        "unseen_subject short fused": {
+          "all_hv": [
+            0.944,
+            1.443
+          ],
+          "trimmed_hv": [
+            0.797,
+            1.378
+          ]
+        },
+        "unseen_subject short kalman": {
+          "all_hv": [
+            0.944,
+            1.433
+          ],
+          "trimmed_hv": [
+            0.797,
+            1.368
+          ]
+        },
+        "unseen_subject long fused": {
+          "all_hv": [
+            1.181,
+            1.564
+          ],
+          "trimmed_hv": [
+            1.162,
+            1.553
+          ]
+        },
+        "unseen_subject long kalman": {
+          "all_hv": [
+            1.084,
+            1.594
+          ],
+          "trimmed_hv": [
+            1.075,
+            1.594
+          ]
+        }
+      },
+      "chosen_scales": {
+        "same_subject": {
+          "short": {
+            "h": {
+              "1": 2,
+              "4": 4,
+              "inf": 30
+            },
+            "v": {
+              "inf": 36
+            }
+          },
+          "long": {
+            "h": {
+              "0.25": 20,
+              "0.5": 2,
+              "1": 8,
+              "2": 4,
+              "4": 2
+            },
+            "v": {
+              "0.25": 14,
+              "0.5": 8,
+              "1": 8,
+              "2": 2,
+              "4": 4
+            }
+          }
+        },
+        "unseen_subject": {
+          "short": {
+            "h": {
+              "inf": 6
+            },
+            "v": {
+              "inf": 6
+            }
+          },
+          "long": {
+            "h": {
+              "0.25": 6
+            },
+            "v": {
+              "0.25": 3,
+              "0.5": 1,
+              "1": 1,
+              "2": 1
+            }
+          }
+        }
+      }
+    },
+    "dataset3": {
+      "n_subjects": 8,
+      "long_mean_improvement_deg": 0.3468,
+      "long_improvement_ci95_deg": [
+        0.1989,
+        0.5067
+      ],
+      "subjects_improved": 7,
+      "per_subject_improvement_deg": {
+        "S1": 0.6711,
+        "S2": 0.3963,
+        "S3": 0.7074,
+        "S4": 0.27,
+        "S5": 0.2562,
+        "S6": -0.0098,
+        "S7": 0.1628,
+        "S8": 0.3207
+      },
+      "short_worsening_deg": -0.1676,
+      "unseen_long_worsening_deg": -0.5243,
+      "long_trimmed_mean_improvement_deg": 0.335,
+      "axes": {
+        "same_subject short fused": {
+          "all_hv": [
+            1.666,
+            1.585
+          ],
+          "trimmed_hv": [
+            1.597,
+            1.475
+          ]
+        },
+        "same_subject short kalman": {
+          "all_hv": [
+            1.357,
+            1.559
+          ],
+          "trimmed_hv": [
+            1.279,
+            1.465
+          ]
+        },
+        "same_subject long fused": {
+          "all_hv": [
+            4.296,
+            3.731
+          ],
+          "trimmed_hv": [
+            4.197,
+            3.629
+          ]
+        },
+        "same_subject long kalman": {
+          "all_hv": [
+            3.753,
+            3.581
+          ],
+          "trimmed_hv": [
+            3.691,
+            3.465
+          ]
+        },
+        "unseen_subject short fused": {
+          "all_hv": [
+            1.683,
+            2.12
+          ],
+          "trimmed_hv": [
+            1.619,
+            1.919
+          ]
+        },
+        "unseen_subject short kalman": {
+          "all_hv": [
+            1.482,
+            2.122
+          ],
+          "trimmed_hv": [
+            1.403,
+            1.919
+          ]
+        },
+        "unseen_subject long fused": {
+          "all_hv": [
+            4.535,
+            4.847
+          ],
+          "trimmed_hv": [
+            4.533,
+            4.811
+          ]
+        },
+        "unseen_subject long kalman": {
+          "all_hv": [
+            3.982,
+            4.352
+          ],
+          "trimmed_hv": [
+            3.976,
+            4.22
+          ]
+        }
+      },
+      "chosen_scales": {
+        "same_subject": {
+          "short": {
+            "h": {
+              "0.5": 2,
+              "2": 24,
+              "4": 60,
+              "inf": 10
+            },
+            "v": {
+              "0.25": 4,
+              "4": 42,
+              "inf": 50
+            }
+          },
+          "long": {
+            "h": {
+              "0.25": 18,
+              "0.5": 16,
+              "1": 26,
+              "2": 16,
+              "4": 18,
+              "inf": 2
+            },
+            "v": {
+              "1": 18,
+              "2": 22,
+              "4": 56
+            }
+          }
+        },
+        "unseen_subject": {
+          "short": {
+            "h": {
+              "4": 16
+            },
+            "v": {
+              "inf": 16
+            }
+          },
+          "long": {
+            "h": {
+              "0.5": 9,
+              "1": 7
+            },
+            "v": {
+              "2": 1,
+              "4": 15
+            }
+          }
+        }
+      }
+    },
+    "dataset4": {
+      "n_subjects": 14,
+      "long_mean_improvement_deg": 0.102,
+      "long_improvement_ci95_deg": [
+        0.0479,
+        0.1667
+      ],
+      "subjects_improved": 13,
+      "per_subject_improvement_deg": {
+        "S1": 0.0349,
+        "S10": 0.0625,
+        "S11": 0.0456,
+        "S12": 0.1959,
+        "S13": 0.1213,
+        "S14": 0.4367,
+        "S2": 0.0973,
+        "S3": 0.0126,
+        "S4": 0.0903,
+        "S5": 0.0297,
+        "S6": 0.0423,
+        "S7": 0.1547,
+        "S8": 0.1676,
+        "S9": -0.063
+      },
+      "short_worsening_deg": 0.0064,
+      "unseen_long_worsening_deg": -0.1127,
+      "long_trimmed_mean_improvement_deg": 0.0963,
+      "axes": {
+        "same_subject short fused": {
+          "all_hv": [
+            0.518,
+            1.043
+          ],
+          "trimmed_hv": [
+            0.466,
+            0.94
+          ]
+        },
+        "same_subject short kalman": {
+          "all_hv": [
+            0.521,
+            1.052
+          ],
+          "trimmed_hv": [
+            0.47,
+            0.959
+          ]
+        },
+        "same_subject long fused": {
+          "all_hv": [
+            0.879,
+            1.269
+          ],
+          "trimmed_hv": [
+            0.861,
+            1.263
+          ]
+        },
+        "same_subject long kalman": {
+          "all_hv": [
+            0.835,
+            1.109
+          ],
+          "trimmed_hv": [
+            0.826,
+            1.106
+          ]
+        },
+        "unseen_subject short fused": {
+          "all_hv": [
+            0.554,
+            1.136
+          ],
+          "trimmed_hv": [
+            0.497,
+            0.992
+          ]
+        },
+        "unseen_subject short kalman": {
+          "all_hv": [
+            0.554,
+            1.134
+          ],
+          "trimmed_hv": [
+            0.494,
+            0.969
+          ]
+        },
+        "unseen_subject long fused": {
+          "all_hv": [
+            0.874,
+            1.274
+          ],
+          "trimmed_hv": [
+            0.867,
+            1.27
+          ]
+        },
+        "unseen_subject long kalman": {
+          "all_hv": [
+            0.819,
+            1.103
+          ],
+          "trimmed_hv": [
+            0.817,
+            1.103
+          ]
+        }
+      },
+      "chosen_scales": {
+        "same_subject": {
+          "short": {
+            "h": {
+              "0.25": 2,
+              "2": 6,
+              "4": 8,
+              "inf": 68
+            },
+            "v": {
+              "0.25": 4,
+              "2": 2,
+              "4": 26,
+              "inf": 52
+            }
+          },
+          "long": {
+            "h": {
+              "0.25": 38,
+              "0.5": 14,
+              "1": 24,
+              "2": 6,
+              "4": 2
+            },
+            "v": {
+              "0.25": 32,
+              "0.5": 32,
+              "1": 14,
+              "2": 6
+            }
+          }
+        },
+        "unseen_subject": {
+          "short": {
+            "h": {
+              "inf": 14
+            },
+            "v": {
+              "inf": 14
+            }
+          },
+          "long": {
+            "h": {
+              "0.25": 14
+            },
+            "v": {
+              "0.5": 14
+            }
+          }
+        }
+      }
+    },
+    "dataset2": {
+      "n_subjects": 10,
+      "long_mean_improvement_deg": 0.1337,
+      "long_improvement_ci95_deg": [
+        0.0162,
+        0.2689
+      ],
+      "subjects_improved": 7,
+      "per_subject_improvement_deg": {
+        "S1": -0.0134,
+        "S10": 0.1124,
+        "S2": 0.1571,
+        "S3": 0.1143,
+        "S4": 0.4165,
+        "S5": -0.1077,
+        "S6": 0.1785,
+        "S7": 0.064,
+        "S8": -0.1335,
+        "S9": 0.5485
+      },
+      "short_worsening_deg": 0.001,
+      "unseen_long_worsening_deg": -0.0249,
+      "long_trimmed_mean_improvement_deg": 0.1327,
+      "axes": {
+        "same_subject short fused": {
+          "all_hv": [
+            1.113,
+            1.361
+          ],
+          "trimmed_hv": [
+            0.859,
+            1.286
+          ]
+        },
+        "same_subject short kalman": {
+          "all_hv": [
+            1.115,
+            1.361
+          ],
+          "trimmed_hv": [
+            0.863,
+            1.29
+          ]
+        },
+        "same_subject long fused": {
+          "all_hv": [
+            3.486,
+            3.359
+          ],
+          "trimmed_hv": [
+            3.092,
+            3.318
+          ]
+        },
+        "same_subject long kalman": {
+          "all_hv": [
+            3.278,
+            3.3
+          ],
+          "trimmed_hv": [
+            2.91,
+            3.235
+          ]
+        },
+        "unseen_subject short fused": {
+          "all_hv": [
+            1.319,
+            1.824
+          ],
+          "trimmed_hv": [
+            1.083,
+            1.767
+          ]
+        },
+        "unseen_subject short kalman": {
+          "all_hv": [
+            1.319,
+            1.824
+          ],
+          "trimmed_hv": [
+            1.083,
+            1.767
+          ]
+        },
+        "unseen_subject long fused": {
+          "all_hv": [
+            3.643,
+            3.699
+          ],
+          "trimmed_hv": [
+            3.473,
+            3.687
+          ]
+        },
+        "unseen_subject long kalman": {
+          "all_hv": [
+            3.465,
+            3.827
+          ],
+          "trimmed_hv": [
+            3.215,
+            3.811
+          ]
+        }
+      },
+      "chosen_scales": {
+        "same_subject": {
+          "short": {
+            "h": {
+              "4": 8,
+              "inf": 52
+            },
+            "v": {
+              "inf": 60
+            }
+          },
+          "long": {
+            "h": {
+              "0.25": 8,
+              "0.5": 2,
+              "1": 6,
+              "2": 22,
+              "4": 18,
+              "inf": 4
+            },
+            "v": {
+              "0.25": 2,
+              "0.5": 2,
+              "1": 10,
+              "2": 32,
+              "4": 12,
+              "inf": 2
+            }
+          }
+        },
+        "unseen_subject": {
+          "short": {
+            "h": {
+              "inf": 10
+            },
+            "v": {
+              "inf": 10
+            }
+          },
+          "long": {
+            "h": {
+              "2": 5,
+              "4": 5
+            },
+            "v": {
+              "1": 2,
+              "2": 8
+            }
+          }
+        }
+      }
+    }
+  }
+}

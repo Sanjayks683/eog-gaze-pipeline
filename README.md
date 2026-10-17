@@ -59,10 +59,17 @@ segments dropped (the paper reports only its own trimmed numbers):
 | 2, short 1–2 s, saccade windows only | 1.67 / 2.04 | – | – |
 | 2, long 32 s, detected saccades | 4.25 / 7.38 | 3.52 / 7.40 | 5.23 / 6.59 |
 | 2, long 32 s, fused with cross-subject XGBoost | 3.49 / 3.36 | 3.09 / 3.32 | 5.23 / 6.59 |
+| 2, long 32 s, **state-space fusion** ¹ | **3.28 / 3.30** | **2.91 / 3.23** | 5.23 / 6.59 |
 | 3, short 1–2 s, saccades + head rotation | 1.66 / 1.63 | 1.59 / 1.38 | 1.85 / 2.19 (Kalman filter + VOR model) |
+| 3, short 1–2 s, **state-space fusion** | **1.36 / 1.56** | **1.28 / 1.47** | 1.85 / 2.19 |
 | 3, short 1–2 s, saccade windows only | 2.34 / 2.01 | – | – |
 | 3, long 32 s, saccades + head rotation | 5.77 / 9.78 | 5.49 / 8.95 | 4.64 / 6.10 |
 | 3, long 32 s, fused with cross-subject XGBoost | 4.30 / 3.73 | 4.20 / 3.63 | 4.64 / 6.10 |
+| 3, long 32 s, **state-space fusion** | **3.75 / 3.58** | **3.69 / 3.46** | 4.64 / 6.10 |
+
+The state-space fusion replaced the fixed-time-constant fusion after a pre-registered validation
+([below](#state-space-fusion-pre-registered)). ¹ Dataset 2 motivated the filter's final revision, so
+its row is exploratory evidence for that revision; Datasets 1, 3 and 4 confirmed it.
 
 **This is an approximate replication, not a matched benchmark.** Four differences all favour the
 numbers here, so the comparison supports "competitive", not "better":
@@ -566,6 +573,49 @@ a random walk.
   (6.59°).
 - Results: `reports/experiments/detector_tuning/` and the `level_windows_ms` counts in each
   `known_start_protocol.json`.
+
+#### State-space fusion (pre-registered)
+
+The fixed-time-constant fusion low-passes (absolute − saccade sum) with one time constant per axis.
+`src/evaluation/state_space.py` instead models each input's error, per axis: the saccade sum's
+error is exactly 0 at the known start, jumps at each detected movement and drifts slowly between
+them; the absolute estimate's error is a **persistent AR(1) bias**, not independent noise, because
+XGBoost is computed from the same EOG. Every parameter is fitted on fit data only.
+
+It was run under two plans, each committed before its run:
+
+1. **Revision 1** (`docs/state_space_plan.md`, Dataset 2). Long segments improved — 3.26 against
+   3.42° untrimmed, 8 of 10 subjects, p = 0.027 — but short segments got worse by 0.104° against a
+   0.10° limit. **Not adopted.** The cause: the filter had no setting that ignores the absolute
+   estimate, whereas the fixed fusion picks τ = ∞ in every short-segment fit.
+2. **Revision 2** (`docs/state_space_plan_v2.md`). The one change is an explicit bypass candidate,
+   chosen per axis on fit data. Because Dataset 2's result motivated it, Datasets 1, 3 and 4 were
+   the confirmatory test (prospective validation of the revision: they had informed earlier
+   pipeline choices, not the filter) and Dataset 2 was exploratory. One run, one analysis
+   (`scripts/state_space_validation.py`).
+
+| Untrimmed long-segment MAE, improvement over fixed fusion | Mean [95% CI] | Subjects improved |
+| :--- | :---: | :---: |
+| **Primary: Datasets 1, 3, 4, dataset-balanced** (permutation p = 0.0017) | **+0.144° [+0.083, +0.207]** | 23 / 28 |
+| Dataset 1 | −0.017° [−0.110, +0.060] | 3 / 6 |
+| Dataset 3 | +0.347° [+0.199, +0.507] | 7 / 8 |
+| Dataset 4 | +0.102° [+0.048, +0.167] | 13 / 14 |
+| Dataset 2 (exploratory) | +0.134° [+0.016, +0.269] | 7 / 10 |
+
+- **Adopted.** All four pre-registered criteria hold: a positive primary effect with p < 0.05, no
+  dataset worse than −0.10° on long segments, and on every dataset short segments and unseen-subject
+  long segments no worse than 0.10°.
+- **Where it helps:** Dataset 3 (free head) most, where it also undoes the horizontal cost of the
+  level-window change (long trimmed 3.69 / 3.46° against 4.20 / 3.63°). Dataset 4 consistently
+  (vertical long 1.27 → 1.11°). **Dataset 1 not at all** — its interval spans zero.
+- **The bypass works as intended:** it is chosen in most short-segment fits, so short-segment error
+  matches the fixed fusion instead of exceeding it.
+- **Against the published filters** (trimmed, same subject): Dataset 2 long 2.91 / 3.23° against the
+  dual Kalman filter's 5.23 / 6.59°; Dataset 3 long 3.69 / 3.46° against the Kalman filter + VOR
+  model's 4.64 / 6.10°. The caveats above still apply: the filter, like the fixed fusion, uses
+  other subjects' labelled recordings.
+- **Scope:** known-start tracking only; the cross-subject absolute-gaze results are untouched.
+  Postponed: an adaptive variant with quantile-based uncertainty, and gaze-aware drift correction.
 
 **Other improvements checked, and rejected** (each within a tenth of a degree, or worse):
 - **Smoothing the cross-subject predictions** with a causal median over the last 2–6 windows:

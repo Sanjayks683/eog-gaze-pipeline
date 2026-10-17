@@ -72,4 +72,32 @@ experiment, and success here would not change the cross-subject absolute-gaze re
 
 ## Deviations
 
-None yet.
+None. Run once on all four datasets, analysed once by `scripts/state_space_validation.py`.
+
+## Result
+
+`reports/experiments/state_space/validation_v2.json`. Every existing result on all four datasets
+is unchanged by the run; only the filter's rows were added.
+
+**Primary (confirmatory, Datasets 1, 3, 4; 28 subjects):** dataset-balanced mean improvement in
+untrimmed long-segment MAE **+0.144°, 95% CI [+0.083, +0.207], permutation p = 0.0017.**
+
+| Dataset | Long: mean change [95% CI] | Subjects improved | Short: worse by | Unseen long: worse by |
+| :--- | :---: | :---: | :---: | :---: |
+| 1 (confirmatory) | −0.017° [−0.110, +0.060] | 3 / 6 | +0.017° | −0.034° |
+| 3 (confirmatory) | **+0.347°** [+0.199, +0.507] | 7 / 8 | −0.168° | −0.524° |
+| 4 (confirmatory) | **+0.102°** [+0.048, +0.167] | 13 / 14 | +0.006° | −0.113° |
+| 2 (exploratory) | +0.134° [+0.016, +0.269] | 7 / 10 | +0.001° | −0.025° |
+
+All four criteria hold. **Decision: adopt** the revised filter as the known-start fusion method.
+
+Read with its limits:
+- **The gain is not uniform.** Dataset 3 (free head) drives it; Dataset 4 is smaller but
+  consistent (13 of 14); Dataset 1 shows no benefit — its interval spans zero, inside the
+  tolerance.
+- **The bypass does what it was added for.** On short segments it is chosen in most fits (Dataset
+  2: 52 of 60 horizontal, 60 of 60 vertical), and short-segment error now matches the current
+  fusion instead of exceeding it.
+- **Dataset 2's numbers are exploratory for this revision.** The method is adopted on the
+  confirmatory evidence; Dataset 2 motivated the bypass and cannot confirm it.
+- **Scope:** known-start tracking only. The cross-subject absolute-gaze results are untouched.
