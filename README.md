@@ -33,8 +33,8 @@ MAE, horizontal / vertical, in degrees, averaged over subjects.
 XGBoost with a past-only drift baseline and context + range features.
 
 > **What "real-time" means here.** The drift baseline and every feature use only past samples. Three
-> preprocessing steps still do not: the 30 Hz low-pass is zero-phase, the per-subject scale comes
-> from each recording's first 10%, and the 50 Hz notch is chosen from the whole recording's
+> preprocessing steps still do not: the 30 Hz low-pass is zero-phase, the per-subject z-score mean
+> and scale come from each recording's first 10%, and the 50 Hz notch is chosen from the whole recording's
 > spectrum. These are retrospective evaluations of a causal drift baseline, not a running system;
 > no latency is claimed or measured.
 
@@ -422,8 +422,8 @@ range features.
   selected by comparing variants on these same 5 folds (no untouched test set). Nested
   cross-validation re-selects the baseline window, feature set and training windows without the
   test subjects and scores 0.0–0.16° worse than the best numbers here; the context and range
-  settings themselves were not re-selected. The per-subject z-score scale comes from the first 10% of each recording
-  (~80 s, usable in real time after that), the 30 Hz low-pass is zero-phase (a few ms of
+  settings themselves were not re-selected. The per-subject z-score mean and scale come from the first 10% of each recording
+  (80–120 s; usable in real time only after that), the 30 Hz low-pass is zero-phase (a few ms of
   look-ahead), and the 50 Hz notch is applied when the whole recording's spectrum shows mains noise.
   A streaming system would need causal versions of all three; none was built or timed.
 - Exploratory scripts outside the pipeline also tried, without beating XGBoost with context and
