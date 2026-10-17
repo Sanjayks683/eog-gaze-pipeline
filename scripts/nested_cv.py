@@ -53,6 +53,10 @@ from src.models.classical_ml import fit_predict_regression_fold  # noqa: E402
 from src.training.cv_splits import get_folds  # noqa: E402
 
 TRACKS = {"realtime": ("robust_line", True), "offline": ("robust_mean", False)}
+# The run each track's headline results come from (reports/experiments/nested_cv/<dataset>/<run>/).
+# The real-time track z-scores without re-centring since docs/recentring_plan.md; the offline track
+# was not part of that test and keeps the re-centred z-score.
+HEADLINE_RUNS = {"realtime": "realtime_no_recentre", "offline": "offline"}
 WINDOWS_SEC = (30.0, 60.0, 120.0)
 FEATURE_SETS = {"engineered": ["engineered"], "context": ["engineered", "context"],
                 "range": ["engineered", "context", "range"],

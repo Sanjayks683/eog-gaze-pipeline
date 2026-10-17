@@ -33,22 +33,32 @@ MAE, horizontal / vertical, in degrees, averaged over subjects.
 XGBoost with a past-only drift baseline and context + range features.
 
 > **What "real-time" means here.** The drift baseline and every feature use only past samples. Three
-> preprocessing steps still do not: the 30 Hz low-pass is zero-phase, the per-subject z-score mean
-> and scale come from each recording's first 10%, and the 50 Hz notch is chosen from the whole recording's
-> spectrum. These are retrospective evaluations of a causal drift baseline, not a running system;
-> no latency is claimed or measured.
+> preprocessing steps still do not: the 30 Hz low-pass is zero-phase, the per-subject z-score scale
+> comes from each recording's first 10%, and the 50 Hz notch is chosen from the whole recording's
+> spectrum. (The z-score no longer subtracts that stretch's mean; see below.) These are retrospective
+> evaluations of a causal drift baseline, not a running system; no latency is claimed or measured.
 
 | Dataset | Subjects | Always predict the mean angle | Best | How |
 | :--- | :---: | :---: | :---: | :--- |
-| 1 (bipolar, chin rest) | 6 | 5.91 / 3.28 | **1.43 / 1.89** | settings chosen by nested cross-validation |
-| 2 (monopolar, chin rest) | 10 | 12.56 / 7.05 | **4.49 / 3.81** | settings chosen by nested cross-validation |
-| 3 (monopolar, free head) | 8 | 8.90 / 6.28 | **3.96 / 3.77** | nested cross-validation, head-pose features included |
-| 4 (isotropic, chin rest) | 14 | 3.82 / 3.83 | **0.92 / 1.34** | settings chosen by nested cross-validation |
+| 1 (bipolar, chin rest) | 6 | 5.91 / 3.28 | **1.40 / 1.74** | settings chosen by nested cross-validation |
+| 2 (monopolar, chin rest) | 10 | 12.56 / 7.05 | **4.31 / 3.75** | settings chosen by nested cross-validation |
+| 3 (monopolar, free head) | 8 | 8.90 / 6.28 | **3.94 / 3.70** | nested cross-validation, head-pose features included |
+| 4 (isotropic, chin rest) | 14 | 3.82 / 3.83 | **0.91 / 1.24** | settings chosen by nested cross-validation |
 
 Every row is selected without its test subjects. Offline, with a centred baseline: 1.23 / 1.50
 (Dataset 1), 3.13 / 3.39 (2), 3.73 / 3.31 (3) and 0.66 / 1.02 (4), all under nested
 cross-validation. None of the papers reports cross-subject absolute gaze, so this table has no
 published rows.
+
+**The real-time z-score no longer re-centres.** After a pre-registered test
+([below](#z-score-without-re-centring-pre-registered)), each recording is divided by its first-10% scale, but that stretch's mean, which was
+large and unrelated to gaze, is no longer subtracted. The real-time rows were 1.43 / 1.89,
+4.49 / 3.81, 3.96 / 3.77 and 0.92 / 1.34 before. **Dataset 2's row changed too** (4.49 / 3.81 →
+4.31 / 3.75), but Dataset 2 was development data for that test, not part of its evidence. Only the
+real-time nested runs, their significance tests and the stress tests were rerun. Every other result
+in this README still uses the re-centred z-score: the offline track, the CPU comparison tables, the
+deep models, known-start tracking, the within-subject protocol, and the peripheral-error and
+balanced-training analyses.
 
 **Known start, the task the papers report.** Same subject. All segments first, then with outlier
 segments dropped (the paper reports only its own trimmed numbers):
@@ -86,8 +96,10 @@ numbers here, so the comparison supports "competitive", not "better":
 - **Thresholds.** The label and detector thresholds here come from each whole recording, whereas
   the paper separates fitting, tuning and testing.
 - **Significance:** with Holm correction over the 8 primary tests, nested selection beats the
-  baseline-only model significantly on Datasets 2 and 4 (both axes) and on Dataset 3
-  horizontally; Dataset 1's raw p = 0.031, the smallest attainable with 6 subjects, becomes 0.070.
+  baseline-only model significantly on Datasets 2 and 4 (both axes). Dataset 3 does not reach it
+  (adjusted 0.148 / 0.094); it did horizontally before the re-centring change, which helped the
+  baseline-only model more than the headline one. Dataset 1's raw p = 0.031, the smallest
+  attainable with 6 subjects, becomes 0.094.
 - **Limitation:** a real-time drift baseline absorbs any gaze offset that lasts as long as its
   window, so gaze that stays on one side of the screen defeats it
   ([stress test](#range-features-when-test-gaze-covers-only-part-of-the-screen-dataset-2)).
@@ -392,7 +404,8 @@ range features.
   vertically (3.78 vs 6.59°) on its long-segment results, and better than the earlier
   signal-differencing method on both axes. So are the all-window and weighted variants, and so is
   the [nested cross-validation](#nested-cross-validation-dataset-2) result, which picks the
-  settings without looking at the test subjects (4.49 / 3.81°). The models
+  settings without looking at the test subjects (4.49 / 3.81°; 4.31 / 3.75° since the z-score
+  stopped re-centring). The models
   estimate absolute gaze from each window, so nothing accumulates over a segment; the features do
   use up to 4 min of past signal.
 - **Weighted training is the best all-round model:** within 0.15° of the fixation-only model on
@@ -422,10 +435,12 @@ range features.
   selected by comparing variants on these same 5 folds (no untouched test set). Nested
   cross-validation re-selects the baseline window, feature set and training windows without the
   test subjects and scores 0.0–0.16° worse than the best numbers here; the context and range
-  settings themselves were not re-selected. The per-subject z-score mean and scale come from the first 10% of each recording
-  (80–120 s; usable in real time only after that), the 30 Hz low-pass is zero-phase (a few ms of
+  settings themselves were not re-selected. These tables use the re-centred z-score, whose mean and
+  scale come from the first 10% of each recording (80–120 s; usable in real time only after that);
+  the adopted real-time pipeline keeps only the scale. The 30 Hz low-pass is zero-phase (a few ms of
   look-ahead), and the 50 Hz notch is applied when the whole recording's spectrum shows mains noise.
-  A streaming system would need causal versions of all three; none was built or timed.
+  A streaming system would need causal versions of the scale, the low-pass and the notch; none was
+  built or timed.
 - Exploratory scripts outside the pipeline also tried, without beating XGBoost with context and
   range features: the paper's within-subject protocol; a causal GRU over long context (the paper's
   suggested future work); larger XGBoost models and absolute-error / pseudo-Huber losses (±0.1°);
@@ -797,7 +812,8 @@ rebuilds each test subject's recording from a subset of its 200 trials (about 80
 real-time XGBoost trained on the other subjects' full recordings. The setup is a 60 s past-only
 robust line with weighted training, run on the GPU, with and without the range features. Each
 skewed subset has two controls with the same number of trials: random trials joined the same way,
-and one contiguous block, which is just as short but has no joins.
+and one contiguous block, which is just as short but has no joins. These runs use the re-centred
+z-score; the results without re-centring, the adopted pipeline, follow at the end of this section.
 
 | Test recording (mean trials kept) | Context features, fixation MAE H / V | + range features | Gain from range H / V |
 | :--- | :---: | :---: | :---: |
@@ -855,6 +871,20 @@ and one contiguous block, which is just as short but has no joins.
   Datasets 1 and 4 the second cue returns to the centre, so no trial qualifies and the script stops
   with that message instead of scoring an empty recording. Those datasets would need scenarios
   defined on the first cue alone.
+- **Without re-centring** (the adopted real-time pipeline, [details](#z-score-without-re-centring-pre-registered)), run on Datasets 2 and 3.
+  Range features, fixation MAE H / V:
+
+  | Test recording | Dataset 2, re-centred | Dataset 2, not re-centred | Dataset 3, re-centred | Dataset 3, not re-centred |
+  | :--- | :---: | :---: | :---: | :---: |
+  | Full recording | 4.39 / 3.88 | 4.49 / 3.85 | 4.42 / 4.46 | 4.23 / 4.51 |
+  | Right only | 15.53 / 5.68 | 13.31 / 5.43 | 12.45 / 5.56 | 9.01 / 5.65 |
+  | Top only | 7.36 / 9.75 | 7.03 / 6.68 | 6.04 / 7.79 | 5.81 / 6.39 |
+
+  One-sided gaze still costs most of its error (right only, Dataset 3: 9.0° against 4.2° on the full
+  recording). The range features' gain over context features mostly disappears (Dataset 2 full
+  recording +0.43 / +0.24° → −0.02 / +0.12°; right only, horizontal +3.75° → −0.01°): much of it was
+  undoing the re-centring offset. Results: `range_stress_test_no_recentre.json` beside each dataset's
+  re-centred `range_stress_test.json`.
 
 #### Gaze-aware drift baseline (exploratory, not adopted)
 
@@ -879,8 +909,47 @@ stress-test protocol (`scripts/gaze_aware_drift.py`) and stopped there; the full
   10%, and those constants are large and unrelated to gaze (−9.5° for S4 H, +73.8° for S5 V, a
   start-up transient). Without that re-centring the stress-test errors fall (right only H 15.53 →
   13.31°, top only V 9.75 → 6.68°, though 3 of 10 subjects are worse on top-only V) and full
-  recordings are unchanged except S4 (+0.9° H). Not adopted: it would change every dataset's
-  numbers and needs its own pre-registered test.
+  recordings are unchanged except S4 (+0.9° H). It was then tested on its own, under a
+  pre-registered plan, and adopted ([below](#z-score-without-re-centring-pre-registered)).
+
+#### Z-score without re-centring (pre-registered)
+
+`zscore_per_subject` divided each channel by a scale and subtracted a mean, both from the
+recording's first 10% (no recording marks a rest period). The causal drift baseline already sets
+the zero, and that mean is large and unrelated to gaze (Dataset 2: −9.5° for S4 H, +73.8° for S5 V,
+a start-up transient). `preprocessing.zscore_recentre: false` (`--no-recentre` in
+`scripts/nested_cv.py` and `scripts/range_stress_test.py`) keeps the scale and drops the mean.
+Dataset 2 suggested it (the control above), so it was tested under a plan committed before any
+other run ([docs/recentring_plan.md](docs/recentring_plan.md)): Datasets 1, 3 and 4 confirmatory,
+Dataset 2 development only. The rule: no confirmatory dataset worse by more than 0.10° on either
+axis (nested real-time fixation MAE), and a Dataset 3 stress-test gain above 0.10° (mean of H and
+V) on both right-only and top-only recordings.
+
+| Fixation MAE H / V | Re-centred | Not re-centred | Change H / V | Subjects improved H / V |
+| :--- | :---: | :---: | :---: | :---: |
+| Dataset 1, nested real-time | 1.43 / 1.89 | **1.40 / 1.74** | −0.02 / −0.15 | 5 / 3 of 6 |
+| Dataset 3, nested real-time | 3.96 / 3.77 | **3.94 / 3.70** | −0.01 / −0.07 | 4 / 6 of 8 |
+| Dataset 4, nested real-time | 0.92 / 1.34 | **0.91 / 1.24** | −0.01 / −0.10 | 9 / 11 of 14 |
+| Dataset 3 stress test, right only | 12.45 / 5.56 | 9.01 / 5.65 | −3.44 / +0.09 | 7 / 2 of 8 |
+| Dataset 3 stress test, top only | 6.04 / 7.79 | 5.81 / 6.39 | −0.23 / −1.40 | 6 / 7 of 8 |
+| *Dataset 2, nested real-time (development)* | *4.49 / 3.81* | ***4.31 / 3.75*** | *−0.18 / −0.06* | *7 / 4 of 10* |
+
+- **Adopted:** every criterion holds. Each confirmatory dataset improves on both axes, and the only
+  change significant after Holm is an improvement (Dataset 4 vertical, adjusted p = 0.024). The
+  stress-test gains (+1.68° right only, +0.81° top only, mean of H and V) are not significant after
+  Holm with 8 subjects.
+- **It is not a fix for one-sided gaze.** Shortened recordings with balanced gaze gain as well
+  (+0.77 / +0.99° on contiguous blocks of the same lengths), and one-sided error stays about twice
+  the full recording's. What the change removes is an arbitrary offset per recording, which hurts
+  most when recordings are short or gaze is one-sided.
+- **Knock-on effects:** the baseline-only reference of the significance tests gains more than the
+  headline model, so Dataset 3's horizontal gain over it is no longer significant after Holm
+  ([per-subject significance](#per-subject-significance)). The range features' margin over context
+  features shrinks. Dataset 3's all-window RMSE rises (6.38 / 5.52 → 6.80 / 5.79°) because its
+  nested selection now picks fixation-only training in every fold.
+- **Scope:** the real-time track only. The scale still comes from the first 10%, so the z-score is
+  still not causal. Results: `reports/experiments/recentring/` and the `realtime_no_recentre`
+  folders of `reports/experiments/nested_cv/`.
 
 #### Nested cross-validation (Dataset 2)
 
@@ -895,11 +964,14 @@ scores all 27 combinations:
 The combination with the best inner fixation MAE (or inner RMSE) is refit on the 8 subjects and
 scored once on the 2 held-out subjects. XGBoost runs on the GPU, so numbers differ slightly from
 the CPU tables above. The context and range settings themselves (baselines, lags, range windows,
-quantiles) keep their configured values and were not part of the selection.
+quantiles) keep their configured values and were not part of the selection. In this and the other
+nested tables, the row marked *adopted* comes from the run without re-centring; every other row
+uses the re-centred z-score.
 
 | Dataset 2, XGBoost | Real-time fixation MAE H / V | Real-time RMSE H / V | Offline fixation MAE H / V | Offline RMSE H / V |
 | :--- | :---: | :---: | :---: | :---: |
 | Nested, selected by fixation MAE | 4.49 ± 1.12 / 3.81 ± 1.03 | 7.49 / 5.75 | 3.13 ± 0.60 / 3.39 ± 0.75 | 6.72 / 5.37 |
+| **Nested, selected by fixation MAE, not re-centred (adopted)** | **4.31 ± 0.94 / 3.75 ± 0.85** | 7.29 / 5.73 | – | – |
 | Nested, selected by RMSE | 4.48 ± 1.11 / 3.83 ± 0.89 | 6.42 / 5.19 | 3.34 ± 0.77 / 3.37 ± 0.78 | 5.31 / 4.72 |
 | Best combination picked on the test folds (fixation MAE) | 4.43 / 3.72 | 7.46 / 5.66 | 3.11 / 3.25 | 6.80 / 5.19 |
 | 60 s baseline, engineered features, all windows | 5.65 / 4.57 | 7.67 / 6.06 | 3.76 / 3.50 | 5.60 / 4.77 |
@@ -911,10 +983,11 @@ quantiles) keep their configured values and were not part of the selection.
 - **Choosing on the test folds was only slightly optimistic.** Nested fixation MAE is 0.06 / 0.09°
   (real-time) and 0.02 / 0.14° (offline) worse than the best combination picked on the test folds,
   and 0.0–0.16° worse than the best CPU results in the comparison table. Real-time, it stays below
-  the paper's long-segment Kalman filter results (4.49 / 3.81° vs 5.23 / 6.59°).
+  the paper's long-segment Kalman filter results (4.49 / 3.81°, not re-centred 4.31 / 3.75°, vs
+  5.23 / 6.59°).
 - **Selecting by RMSE** gives nearly the same fixation MAE with a much lower all-window RMSE
   (real-time 6.42 / 5.19° vs 7.49 / 5.75°), the same trade-off as weighted training.
-- Results: `reports/experiments/nested_cv/dataset2/{realtime,offline}/` (`nested_cv_results.json`
+- Results: `reports/experiments/nested_cv/dataset2/{realtime,realtime_no_recentre,offline}/` (`nested_cv_results.json`
   with each fold's inner scores and choice, and `fixed_candidates.csv` with every combination scored
   on the test folds).
 - **The range-feature settings barely matter.** `scripts/nested_range_settings.py` (real-time track,
@@ -931,8 +1004,8 @@ quantiles) keep their configured values and were not part of the selection.
 
 #### Where the error sits on the screen
 
-`scripts/peripheral_error.py` scores the nested-CV predictions by how far the target was from the
-centre, in bands of the dataset's own 98th-percentile target amplitude. No training: it reads the
+`scripts/peripheral_error.py` scores the nested-CV predictions (the re-centred runs) by how far the
+target was from the centre, in bands of the dataset's own 98th-percentile target amplitude. No training: it reads the
 saved predictions.
 
 | Real-time, fixation MAE H / V (deg) | Centre | Middle | Periphery | Windows at centre |
@@ -980,6 +1053,7 @@ The same 27-combination search on Dataset 1 (6 subjects, settings from
 | Dataset 1, XGBoost | Real-time fixation MAE H / V | Real-time RMSE H / V | Offline fixation MAE H / V | Offline RMSE H / V |
 | :--- | :---: | :---: | :---: | :---: |
 | Nested, selected by fixation MAE | 1.43 ± 0.27 / 1.89 ± 0.33 | 3.90 / 3.06 | 1.23 ± 0.22 / 1.50 ± 0.30 | 3.46 / 2.77 |
+| **Nested, selected by fixation MAE, not re-centred (adopted)** | **1.40 ± 0.28 / 1.74 ± 0.41** | 3.92 / 2.94 | – | – |
 | Nested, selected by RMSE | 1.78 ± 0.46 / 1.81 ± 0.28 | 2.53 / 2.18 | 1.48 ± 0.31 / 1.58 ± 0.29 | 2.37 / 2.04 |
 | Best combination picked on the test folds (fixation MAE) | 1.43 / 1.78 | 3.91 / 2.95 | 1.23 / 1.50 | 3.46 / 2.77 |
 | 60 s baseline, engineered features, all windows | 3.22 / 3.44 | 3.83 / 3.50 | 2.45 / 2.35 | 3.14 / 2.63 |
@@ -991,7 +1065,7 @@ The same 27-combination search on Dataset 1 (6 subjects, settings from
   nested and test-fold choices agree exactly.
 - **Caution:** with 6 subjects each outer fold trains on 4–5 people, so these numbers carry wide
   uncertainty.
-- Results: `reports/experiments/nested_cv/dataset1/{realtime,offline}/`.
+- Results: `reports/experiments/nested_cv/dataset1/{realtime,realtime_no_recentre,offline}/`.
 
 #### Nested cross-validation (Dataset 3, head-pose features included)
 
@@ -1003,6 +1077,7 @@ subjects, not chosen on the test folds.
 | Dataset 3, XGBoost | Real-time fixation MAE H / V | Real-time RMSE H / V | Offline fixation MAE H / V | Offline RMSE H / V |
 | :--- | :---: | :---: | :---: | :---: |
 | Nested, selected by fixation MAE | 3.96 ± 0.58 / 3.77 ± 1.14 | 6.38 / 5.52 | 3.73 ± 0.71 / 3.31 ± 1.00 | 6.69 / 5.39 |
+| **Nested, selected by fixation MAE, not re-centred (adopted)** | **3.94 ± 0.56 / 3.70 ± 1.11** | 6.80 / 5.79 | – | – |
 | Nested, selected by RMSE | 3.95 ± 0.58 / 3.88 ± 1.08 | 5.65 / 5.16 | 3.59 ± 0.59 / 3.43 ± 0.92 | 5.24 / 4.74 |
 | Best combination picked on the test folds (fixation MAE) | 3.97 / 3.70 | 6.77 / 5.66 | 3.60 / 3.28 | 6.63 / 5.29 |
 | 60 s baseline, engineered features, all windows | 4.65 / 4.67 | 6.35 / 6.11 | 3.77 / 4.16 | 5.49 / 5.56 |
@@ -1018,7 +1093,7 @@ subjects, not chosen on the test folds.
   screen centre they locate moves in the face frame when the head is free.
 - **Choosing on the test folds was barely optimistic** with the larger search: 0.07° vertically on
   the real-time track, 0.13 / 0.03° offline.
-- Results: `reports/experiments/nested_cv/dataset3/{realtime,offline}/`.
+- Results: `reports/experiments/nested_cv/dataset3/{realtime,realtime_no_recentre,offline}/`.
 
 #### Nested cross-validation (Dataset 4)
 
@@ -1027,7 +1102,8 @@ The same search on Dataset 4 (14 subjects, 18 channels, settings from
 
 | Dataset 4, XGBoost | Real-time fixation MAE H / V | Real-time RMSE H / V | Offline fixation MAE H / V | Offline RMSE H / V |
 | :--- | :---: | :---: | :---: | :---: |
-| Nested, selected by fixation MAE | **0.92 ± 0.43 / 1.34 ± 0.55** | 2.99 / 3.18 | **0.66 ± 0.30 / 1.02 ± 0.54** | 2.73 / 3.12 |
+| Nested, selected by fixation MAE | 0.92 ± 0.43 / 1.34 ± 0.55 | 2.99 / 3.18 | **0.66 ± 0.30 / 1.02 ± 0.54** | 2.73 / 3.12 |
+| **Nested, selected by fixation MAE, not re-centred (adopted)** | **0.91 ± 0.40 / 1.24 ± 0.53** | 2.93 / 3.18 | – | – |
 | Nested, selected by RMSE | 1.41 ± 0.54 / 1.62 ± 0.49 | 2.07 / 2.31 | 1.19 ± 0.39 / 1.42 ± 0.41 | 1.96 / 2.20 |
 | Best combination picked on the test folds (fixation MAE) | 0.91 / 1.32 | 2.99 / 3.21 | 0.69 / 0.95 | 2.71 / 3.11 |
 | 60 s baseline, engineered features, all windows | 1.90 / 2.26 | 2.48 / 2.75 | 1.56 / 1.83 | 2.25 / 2.47 |
@@ -1039,7 +1115,7 @@ The same search on Dataset 4 (14 subjects, 18 channels, settings from
   fixation-only training with context features in every fold, and adds the range features in 3.
   Selecting by RMSE picks all training windows, mostly without range features.
 - **Choosing on the test folds was barely optimistic with 14 subjects:** at most 0.07°.
-- Results: `reports/experiments/nested_cv/dataset4/{realtime,offline}/`.
+- Results: `reports/experiments/nested_cv/dataset4/{realtime,realtime_no_recentre,offline}/`.
 
 #### Per-subject significance
 
@@ -1051,28 +1127,31 @@ features, trained on all windows.
 
 **What is compared.** Every row is the dataset's **nested-selected** model against the baseline-only
 candidate of the same track (60 s baseline, engineered features, all windows), both taken from the
-saved nested predictions, so the tests always describe the headline models. The primary family is
+saved nested results of the headline run (real time: not re-centred; offline: re-centred), so the
+tests always describe the headline models. The primary family is
 the real-time comparison of each dataset on each axis — 8 tests, Holm-adjusted; the offline rows
 are secondary and reported raw.
 
 | Fixation MAE improvement over the reference | Subjects | Mean H / V (deg) | 95% CI H | 95% CI V | Subjects improved H / V | Wilcoxon p H / V | Holm p H / V |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| Dataset 1, real-time | 6 | 1.79 / 1.55 | 1.31 – 2.20 | 1.04 – 2.13 | 6 / 6 | 0.031 / 0.031 | 0.070 / 0.070 |
+| Dataset 1, real-time | 6 | 1.60 / 1.18 | 1.16 – 2.03 | 0.90 – 1.40 | 6 / 6 | 0.031 / 0.031 | 0.094 / 0.094 |
 | Dataset 1, offline | 6 | 1.22 / 0.85 | 0.75 – 1.66 | 0.71 – 0.96 | 6 / 6 | 0.031 / 0.031 | secondary |
-| Dataset 2, real-time | 10 | 1.17 / 0.76 | 0.51 – 2.00 | 0.52 – 1.01 | 9 / 10 | 0.010 / 0.002 | **0.039 / 0.012** |
+| Dataset 2, real-time | 10 | 0.85 / 0.48 | 0.56 – 1.18 | 0.27 – 0.77 | 10 / 10 | 0.002 / 0.002 | **0.012 / 0.012** |
 | Dataset 2, offline | 10 | 0.64 / 0.11 | 0.37 – 0.89 | −0.13 – 0.31 | 9 / 7 | 0.004 / 0.19 | secondary |
-| Dataset 3, real-time | 8 | 0.70 / 0.91 | 0.35 – 1.16 | 0.39 – 1.38 | 8 / 7 | 0.008 / 0.023 | **0.039** / 0.070 |
+| Dataset 3, real-time | 8 | 0.41 / 0.80 | 0.01 – 0.94 | 0.36 – 1.25 | 5 / 7 | 0.15 / 0.023 | 0.148 / 0.094 |
 | Dataset 3, offline | 8 | 0.04 / 0.85 | −0.19 – 0.28 | 0.39 – 1.28 | 4 / 7 | 0.95 / 0.016 | secondary |
-| Dataset 4, real-time | 14 | 0.98 / 0.93 | 0.82 – 1.18 | 0.81 – 1.04 | 14 / 14 | < 0.001 / < 0.001 | **0.001 / 0.001** |
+| Dataset 4, real-time | 14 | 0.93 / 0.88 | 0.76 – 1.13 | 0.75 – 1.01 | 14 / 14 | < 0.001 / < 0.001 | **0.001 / 0.001** |
 | Dataset 4, offline | 14 | 0.90 / 0.81 | 0.78 – 1.04 | 0.71 – 0.92 | 14 / 14 | < 0.001 / < 0.001 | secondary |
 
-- **Significant after correction:** Datasets 2 and 4 on both axes, Dataset 3 horizontally. On
-  Dataset 4 all 14 subjects improve on both axes; on Dataset 3 all 8 improve horizontally.
-- **Dataset 1 does not survive the correction,** despite the largest effect of all (1.79 / 1.55°)
+- **Significant after correction:** Datasets 2 and 4 on both axes, with every subject improving on
+  both axes. Before the re-centring change Dataset 3 was significant horizontally too (0.039
+  adjusted, 8 of 8); without re-centring its baseline-only reference improves by 0.29 / 0.18° while
+  the headline barely moves, and 5 of 8 subjects improve horizontally.
+- **Dataset 1 does not survive the correction,** despite the largest effect of all (1.60 / 1.18°)
   and all 6 subjects improving on both axes. With 6 subjects the smallest p-value a Wilcoxon test
-  can give is 0.031, and Holm raises it to 0.070. Too few subjects, not a weak effect.
-- **Dataset 3 vertical misses by a hair** (0.070 adjusted, 0.023 raw), with 7 of 8 subjects
-  improving. The head-pose features are what moved this dataset: against the previous
+  can give is 0.031, and Holm raises it to 0.094. Too few subjects, not a weak effect.
+- **Dataset 3 misses on both axes** (0.148 / 0.094 adjusted, 0.15 / 0.023 raw), with 5 and 7 of 8
+  subjects improving. The head-pose features are what moved this dataset: against the previous
   fixed-setting model the same test gave 0.20 / 0.38.
 - **Offline, the gain is axis-specific:** horizontal only on Dataset 2 (vertical CI includes 0),
   and vertical only on Dataset 3, where just 4 of 8 subjects improve horizontally.
@@ -1159,7 +1238,9 @@ model, a `master_results_table.csv` (or `known_start_table.csv`), and loss curve
 | `scripts/nested_cv.py` with `dataset2_range_{causal,centred}_weighted.yaml` | `reports/experiments/nested_cv/dataset2/{realtime,offline}/` | Nested cross-subject selection of baseline window, features and training windows |
 | `scripts/nested_range_settings.py` with `dataset2_range_causal_weighted.yaml` | `reports/experiments/nested_cv/dataset2/realtime_range_settings/` | Nested selection of the rolling-range windows and quantiles |
 | `scripts/nested_cv.py` with `dataset{1,4}_range_causal_weighted.yaml` and `dataset3_range_head_causal_weighted.yaml` | `reports/experiments/nested_cv/dataset{1,3,4}/{realtime,offline}/` | Nested selection on Datasets 1, 3 and 4; the Dataset 3 search includes the head-pose features |
-| `scripts/range_stress_test.py` with `dataset2_range_causal_weighted.yaml` | `reports/experiments/range_stress_test/dataset2/` | Range features when test gaze covers only part of the screen |
+| `scripts/range_stress_test.py` with `dataset{2,3}_range_causal_weighted.yaml` | `reports/experiments/range_stress_test/dataset{2,3}/` | Range features when test gaze covers only part of the screen |
+| `scripts/nested_cv.py --track realtime --no-recentre`, `scripts/range_stress_test.py --no-recentre`, same configs | `reports/experiments/nested_cv/dataset{1,2,3,4}/realtime_no_recentre/`, `range_stress_test_no_recentre.json` | The adopted real-time pipeline: z-score without re-centring |
+| `scripts/recentring_validation.py` | `reports/experiments/recentring/` | The pre-registered re-centring test ([docs/recentring_plan.md](docs/recentring_plan.md)) |
 | `scripts/gaze_aware_drift.py --gaze {oracle,model,none}` | `reports/experiments/gaze_aware/dataset2/` | Gaze-aware drift baseline (exploratory, not adopted) and the no-re-centring control |
 | `scripts/subject_statistics.py` | `reports/experiments/statistics/` | Per-subject Wilcoxon tests and bootstrap confidence intervals |
 | `scripts/known_start_fusion.py --dataset datasetN` | `reports/experiments/known_start_fusion/datasetN/` | Known start fused with cross-subject XGBoost |
@@ -1232,6 +1313,7 @@ Key parameters (starting points — verify against real `fs` from Phase 0):
 | `preprocessing.baseline_window_sec` / `baseline_causal` | 30.0 / false | Window and past-only mode for `robust_mean` / `robust_line` |
 | `preprocessing.context_baselines` / `context_lags_sec` | [] / [] | Context features for classical regressors (empty = off) |
 | `preprocessing.context_range_windows_sec` / `context_range_quantiles` | [] / [[0.1, 0.9], [0.05, 0.95]] | Rolling-range features (empty windows = off) |
+| `preprocessing.zscore_recentre` | true | false: z-score by the first-10% scale only, keeping the drift baseline's zero (the adopted real-time pipeline, `--no-recentre`) |
 | `segmentation.fixation_settle_ms` | 400 | Settle time after a cue before windows count as fixation windows |
 | `cv.regression_train_windows` | `all` | `fixation`: fixation windows only; `weighted`: all windows, others weighted by `cv.regression_nonfixation_weight` (0.2) |
 | `known_start.*` | see `KnownStartConfig` | Ground-truth label thresholds, subject-mistake rules, window counts and eye-movement detector of the separate known-start evaluation |

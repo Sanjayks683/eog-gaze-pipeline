@@ -8,7 +8,9 @@ results, on fixation MAE: two-sided Wilcoxon signed-rank tests paired by subject
 - Every dataset, both tracks: the nested-selected model from scripts/nested_cv.py
   (selected by fixation MAE) against the baseline-only candidate of the same track
   (60 s baseline, engineered features, all windows). Both sides come from the saved
-  nested predictions, so these tests always describe the current headline models.
+  nested results of the headline run (nested_cv.HEADLINE_RUNS: the real-time track
+  without re-centring, docs/recentring_plan.md), so these tests always describe the
+  current headline models.
 - With --refit: the older fixed-setting comparisons for Datasets 1, 3 and 4 as well
   (context + range, weighted and fixation-only training, refit on the GPU from the
   dataset{1,3,4}_range_causal_weighted configs), stored under "<dataset>_fixed".
@@ -40,7 +42,7 @@ from scipy.stats import wilcoxon
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from scripts.nested_cv import evaluate  # noqa: E402
+from scripts.nested_cv import HEADLINE_RUNS, evaluate  # noqa: E402
 from src.config import CFG, load_config_from_yaml  # noqa: E402
 from src.data.datasets import load_processed  # noqa: E402
 from src.features.engineered import extract_features_batch  # noqa: E402
@@ -97,7 +99,8 @@ def nested_dataset(root: str, dataset: str) -> dict:
     """The nested-selected model against the baseline-only candidate, per track."""
     out = {}
     for track in ("realtime", "offline"):
-        path = os.path.join(root, "reports", "experiments", "nested_cv", dataset, track, "nested_cv_results.json")
+        path = os.path.join(root, "reports", "experiments", "nested_cv", dataset, HEADLINE_RUNS[track],
+                            "nested_cv_results.json")
         if not os.path.isfile(path):
             print(f"missing {path}; skipping {dataset} {track}")
             continue

@@ -72,7 +72,8 @@ and a biased one to re-inject.
   to gaze: the first 10% of the cleaned signal averages −9.5° (S4, H), +11.5° (S10, V) and +73.8°
   (S5, V, a start-up transient). Removing the re-centring also removes one non-causal step. It
   would change every dataset's headline numbers, so it is a candidate for its own pre-registered
-  test, not adopted here.
+  test, not adopted here. It was then tested under `docs/recentring_plan.md` and adopted for the real-time
+  track (Datasets 1, 3 and 4 confirmatory).
 
 Results: `reports/experiments/gaze_aware/dataset2/` — `gaze_aware_v1_{oracle,model}.json` (the
 under-estimated gains), `gaze_aware_v2_{none,oracle,model}.json`.

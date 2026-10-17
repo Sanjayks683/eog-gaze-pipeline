@@ -3328,6 +3328,3283 @@
     },
     "adopt": true
   },
-  "development": {},
+  "development": {
+    "dataset2": {
+      "model": "z-score without re-centring",
+      "reference": "current z-score",
+      "n_subjects": 10,
+      "model_mean_deg": [
+        4.308,
+        3.752
+      ],
+      "reference_mean_deg": [
+        4.485,
+        3.809
+      ],
+      "model_ci95_deg": {
+        "h": [
+          3.734,
+          4.906
+        ],
+        "v": [
+          3.229,
+          4.29
+        ]
+      },
+      "improvement_deg": [
+        0.177,
+        0.057
+      ],
+      "improvement_ci95_deg": {
+        "h": [
+          -0.069,
+          0.461
+        ],
+        "v": [
+          -0.107,
+          0.323
+        ]
+      },
+      "subjects_improved": {
+        "h": 7,
+        "v": 4
+      },
+      "per_subject_deg": {
+        "S1": {
+          "model": [
+            3.4743,
+            2.6905
+          ],
+          "reference": [
+            3.32,
+            2.7366
+          ]
+        },
+        "S10": {
+          "model": [
+            4.5087,
+            4.5508
+          ],
+          "reference": [
+            4.0135,
+            4.4865
+          ]
+        },
+        "S2": {
+          "model": [
+            2.9463,
+            2.9231
+          ],
+          "reference": [
+            2.9758,
+            2.9409
+          ]
+        },
+        "S3": {
+          "model": [
+            2.9816,
+            3.1068
+          ],
+          "reference": [
+            2.9685,
+            2.9881
+          ]
+        },
+        "S4": {
+          "model": [
+            4.5326,
+            3.9064
+          ],
+          "reference": [
+            5.141,
+            3.8221
+          ]
+        },
+        "S5": {
+          "model": [
+            4.4612,
+            4.7792
+          ],
+          "reference": [
+            5.6556,
+            5.9722
+          ]
+        },
+        "S6": {
+          "model": [
+            3.9899,
+            2.5686
+          ],
+          "reference": [
+            4.0555,
+            2.5338
+          ]
+        },
+        "S7": {
+          "model": [
+            5.5768,
+            3.9059
+          ],
+          "reference": [
+            5.6823,
+            3.906
+          ]
+        },
+        "S8": {
+          "model": [
+            4.694,
+            3.9774
+          ],
+          "reference": [
+            4.8743,
+            3.7857
+          ]
+        },
+        "S9": {
+          "model": [
+            5.9153,
+            5.1119
+          ],
+          "reference": [
+            6.1664,
+            4.923
+          ]
+        }
+      },
+      "wilcoxon_p": {
+        "h": 0.193359375,
+        "v": 0.322265625,
+        "mean_hv": 0.6953125
+      },
+      "worse_by_deg": [
+        -0.17722204147672166,
+        -0.05742771923853307
+      ],
+      "reference_run": {
+        "fixation_mae_deg": [
+          4.485,
+          3.809
+        ],
+        "rmse_deg": [
+          7.493,
+          5.75
+        ],
+        "selected_per_fold": [
+          "window=30s features=range train=fixation",
+          "window=30s features=range train=fixation",
+          "window=60s features=range train=fixation",
+          "window=30s features=range train=fixation",
+          "window=30s features=range train=fixation"
+        ],
+        "rmse_criterion_fixation_mae_deg": [
+          4.476,
+          3.834
+        ]
+      },
+      "candidate_run": {
+        "fixation_mae_deg": [
+          4.308,
+          3.752
+        ],
+        "rmse_deg": [
+          7.294,
+          5.73
+        ],
+        "selected_per_fold": [
+          "window=30s features=range train=fixation",
+          "window=30s features=range train=fixation",
+          "window=30s features=range train=fixation",
+          "window=30s features=range train=fixation",
+          "window=30s features=range train=fixation"
+        ],
+        "rmse_criterion_fixation_mae_deg": [
+          4.529,
+          3.912
+        ]
+      }
+    },
+    "dataset2_stress": {
+      "full": {
+        "range": {
+          "model": "z-score without re-centring (range)",
+          "reference": "current z-score (range)",
+          "n_subjects": 10,
+          "model_mean_deg": [
+            4.487,
+            3.853
+          ],
+          "reference_mean_deg": [
+            4.385,
+            3.876
+          ],
+          "model_ci95_deg": {
+            "h": [
+              3.718,
+              5.266
+            ],
+            "v": [
+              3.265,
+              4.475
+            ]
+          },
+          "improvement_deg": [
+            -0.102,
+            0.023
+          ],
+          "improvement_ci95_deg": {
+            "h": [
+              -0.289,
+              0.018
+            ],
+            "v": [
+              -0.041,
+              0.104
+            ]
+          },
+          "subjects_improved": {
+            "h": 3,
+            "v": 4
+          },
+          "per_subject_deg": {
+            "S1": {
+              "model": [
+                3.0003,
+                2.8417
+              ],
+              "reference": [
+                2.9855,
+                2.9452
+              ]
+            },
+            "S10": {
+              "model": [
+                4.2427,
+                4.6405
+              ],
+              "reference": [
+                4.1703,
+                4.5471
+              ]
+            },
+            "S2": {
+              "model": [
+                3.0321,
+                2.9381
+              ],
+              "reference": [
+                3.0609,
+                2.9354
+              ]
+            },
+            "S3": {
+              "model": [
+                2.7873,
+                2.9627
+              ],
+              "reference": [
+                2.7692,
+                2.8544
+              ]
+            },
+            "S4": {
+              "model": [
+                6.0465,
+                4.1297
+              ],
+              "reference": [
+                5.1751,
+                4.1663
+              ]
+            },
+            "S5": {
+              "model": [
+                5.9089,
+                5.3949
+              ],
+              "reference": [
+                5.9396,
+                5.7339
+              ]
+            },
+            "S6": {
+              "model": [
+                3.7675,
+                2.671
+              ],
+              "reference": [
+                3.6989,
+                2.6155
+              ]
+            },
+            "S7": {
+              "model": [
+                5.7283,
+                3.6765
+              ],
+              "reference": [
+                5.6377,
+                3.6999
+              ]
+            },
+            "S8": {
+              "model": [
+                4.5934,
+                3.9169
+              ],
+              "reference": [
+                4.7293,
+                3.904
+              ]
+            },
+            "S9": {
+              "model": [
+                5.7673,
+                5.3595
+              ],
+              "reference": [
+                5.6865,
+                5.3589
+              ]
+            }
+          },
+          "wilcoxon_p": {
+            "h": 0.275390625,
+            "v": 1.0,
+            "mean_hv": 0.431640625
+          },
+          "worse_by_deg": [
+            0.10215021545411403,
+            -0.022927416979655568
+          ],
+          "improvement_mean_hv_deg": -0.03961139923722923
+        },
+        "context": {
+          "model": "z-score without re-centring (context)",
+          "reference": "current z-score (context)",
+          "n_subjects": 10,
+          "model_mean_deg": [
+            4.471,
+            3.978
+          ],
+          "reference_mean_deg": [
+            4.816,
+            4.116
+          ],
+          "model_ci95_deg": {
+            "h": [
+              3.705,
+              5.248
+            ],
+            "v": [
+              3.324,
+              4.695
+            ]
+          },
+          "improvement_deg": [
+            0.345,
+            0.139
+          ],
+          "improvement_ci95_deg": {
+            "h": [
+              0.009,
+              0.741
+            ],
+            "v": [
+              0.017,
+              0.264
+            ]
+          },
+          "subjects_improved": {
+            "h": 5,
+            "v": 7
+          },
+          "per_subject_deg": {
+            "S1": {
+              "model": [
+                2.8664,
+                2.8052
+              ],
+              "reference": [
+                2.8598,
+                3.0485
+              ]
+            },
+            "S10": {
+              "model": [
+                4.528,
+                4.6788
+              ],
+              "reference": [
+                4.3338,
+                4.9745
+              ]
+            },
+            "S2": {
+              "model": [
+                3.2481,
+                3.0859
+              ],
+              "reference": [
+                3.7838,
+                3.0013
+              ]
+            },
+            "S3": {
+              "model": [
+                2.8928,
+                3.0674
+              ],
+              "reference": [
+                2.8621,
+                2.9424
+              ]
+            },
+            "S4": {
+              "model": [
+                5.9118,
+                4.1909
+              ],
+              "reference": [
+                7.6209,
+                4.1926
+              ]
+            },
+            "S5": {
+              "model": [
+                5.1326,
+                6.1206
+              ],
+              "reference": [
+                5.032,
+                6.6779
+              ]
+            },
+            "S6": {
+              "model": [
+                3.5999,
+                2.6549
+              ],
+              "reference": [
+                3.6643,
+                2.8478
+              ]
+            },
+            "S7": {
+              "model": [
+                6.3164,
+                3.654
+              ],
+              "reference": [
+                6.1019,
+                3.8899
+              ]
+            },
+            "S8": {
+              "model": [
+                4.2929,
+                4.083
+              ],
+              "reference": [
+                5.2253,
+                4.1911
+              ]
+            },
+            "S9": {
+              "model": [
+                5.92,
+                5.4344
+              ],
+              "reference": [
+                6.6733,
+                5.3966
+              ]
+            }
+          },
+          "wilcoxon_p": {
+            "h": 0.375,
+            "v": 0.083984375,
+            "mean_hv": 0.009765625
+          },
+          "worse_by_deg": [
+            -0.3448283209469756,
+            -0.13876606992458868
+          ],
+          "improvement_mean_hv_deg": 0.24179719543578213
+        }
+      },
+      "right": {
+        "range": {
+          "model": "z-score without re-centring (range)",
+          "reference": "current z-score (range)",
+          "n_subjects": 10,
+          "model_mean_deg": [
+            13.306,
+            5.434
+          ],
+          "reference_mean_deg": [
+            15.535,
+            5.677
+          ],
+          "model_ci95_deg": {
+            "h": [
+              11.901,
+              14.597
+            ],
+            "v": [
+              4.703,
+              6.124
+            ]
+          },
+          "improvement_deg": [
+            2.229,
+            0.243
+          ],
+          "improvement_ci95_deg": {
+            "h": [
+              -0.683,
+              4.685
+            ],
+            "v": [
+              -0.214,
+              0.713
+            ]
+          },
+          "subjects_improved": {
+            "h": 7,
+            "v": 5
+          },
+          "per_subject_deg": {
+            "S1": {
+              "model": [
+                11.9316,
+                3.5213
+              ],
+              "reference": [
+                19.3479,
+                4.0277
+              ]
+            },
+            "S10": {
+              "model": [
+                16.2634,
+                6.1636
+              ],
+              "reference": [
+                15.7074,
+                5.7405
+              ]
+            },
+            "S2": {
+              "model": [
+                12.9892,
+                5.125
+              ],
+              "reference": [
+                15.9596,
+                4.151
+              ]
+            },
+            "S3": {
+              "model": [
+                12.1523,
+                4.0593
+              ],
+              "reference": [
+                18.5788,
+                3.6503
+              ]
+            },
+            "S4": {
+              "model": [
+                13.7565,
+                5.849
+              ],
+              "reference": [
+                6.2361,
+                5.9042
+              ]
+            },
+            "S5": {
+              "model": [
+                8.3219,
+                7.3116
+              ],
+              "reference": [
+                10.8198,
+                8.5033
+              ]
+            },
+            "S6": {
+              "model": [
+                12.5863,
+                4.1157
+              ],
+              "reference": [
+                16.6331,
+                4.079
+              ]
+            },
+            "S7": {
+              "model": [
+                14.1488,
+                5.8823
+              ],
+              "reference": [
+                20.942,
+                7.2474
+              ]
+            },
+            "S8": {
+              "model": [
+                14.7525,
+                5.86
+              ],
+              "reference": [
+                15.4435,
+                7.0151
+              ]
+            },
+            "S9": {
+              "model": [
+                16.159,
+                6.4523
+              ],
+              "reference": [
+                15.6784,
+                6.452
+              ]
+            }
+          },
+          "wilcoxon_p": {
+            "h": 0.16015625,
+            "v": 0.431640625,
+            "mean_hv": 0.10546875
+          },
+          "worse_by_deg": [
+            -2.228511727240334,
+            -0.2430252272165639
+          ],
+          "improvement_mean_hv_deg": 1.235768477228449
+        },
+        "context": {
+          "model": "z-score without re-centring (context)",
+          "reference": "current z-score (context)",
+          "n_subjects": 10,
+          "model_mean_deg": [
+            13.294,
+            5.642
+          ],
+          "reference_mean_deg": [
+            19.288,
+            6.491
+          ],
+          "model_ci95_deg": {
+            "h": [
+              11.952,
+              14.47
+            ],
+            "v": [
+              4.858,
+              6.383
+            ]
+          },
+          "improvement_deg": [
+            5.994,
+            0.85
+          ],
+          "improvement_ci95_deg": {
+            "h": [
+              1.459,
+              10.529
+            ],
+            "v": [
+              0.088,
+              1.661
+            ]
+          },
+          "subjects_improved": {
+            "h": 9,
+            "v": 7
+          },
+          "per_subject_deg": {
+            "S1": {
+              "model": [
+                12.4292,
+                3.7074
+              ],
+              "reference": [
+                25.7716,
+                4.1535
+              ]
+            },
+            "S10": {
+              "model": [
+                15.7353,
+                6.2365
+              ],
+              "reference": [
+                16.0811,
+                6.1301
+              ]
+            },
+            "S2": {
+              "model": [
+                12.0219,
+                5.4492
+              ],
+              "reference": [
+                19.8749,
+                4.8239
+              ]
+            },
+            "S3": {
+              "model": [
+                12.1324,
+                4.2414
+              ],
+              "reference": [
+                28.9459,
+                4.5456
+              ]
+            },
+            "S4": {
+              "model": [
+                15.4238,
+                6.0513
+              ],
+              "reference": [
+                8.2613,
+                6.1529
+              ]
+            },
+            "S5": {
+              "model": [
+                8.443,
+                7.4538
+              ],
+              "reference": [
+                9.7497,
+                9.7059
+              ]
+            },
+            "S6": {
+              "model": [
+                13.2927,
+                3.9715
+              ],
+              "reference": [
+                21.8133,
+                6.5083
+              ]
+            },
+            "S7": {
+              "model": [
+                13.6787,
+                6.1162
+              ],
+              "reference": [
+                29.0745,
+                8.8658
+              ]
+            },
+            "S8": {
+              "model": [
+                14.8993,
+                5.9538
+              ],
+              "reference": [
+                16.7194,
+                7.7003
+              ]
+            },
+            "S9": {
+              "model": [
+                14.8828,
+                7.234
+              ],
+              "reference": [
+                16.5888,
+                6.3253
+              ]
+            }
+          },
+          "wilcoxon_p": {
+            "h": 0.01953125,
+            "v": 0.16015625,
+            "mean_hv": 0.01953125
+          },
+          "worse_by_deg": [
+            -5.99412629042434,
+            -0.8496479633612743
+          ],
+          "improvement_mean_hv_deg": 3.4218871268928073
+        }
+      },
+      "top": {
+        "range": {
+          "model": "z-score without re-centring (range)",
+          "reference": "current z-score (range)",
+          "n_subjects": 10,
+          "model_mean_deg": [
+            7.034,
+            6.683
+          ],
+          "reference_mean_deg": [
+            7.362,
+            9.746
+          ],
+          "model_ci95_deg": {
+            "h": [
+              5.605,
+              8.492
+            ],
+            "v": [
+              5.978,
+              7.54
+            ]
+          },
+          "improvement_deg": [
+            0.328,
+            3.062
+          ],
+          "improvement_ci95_deg": {
+            "h": [
+              -0.204,
+              0.844
+            ],
+            "v": [
+              0.809,
+              5.039
+            ]
+          },
+          "subjects_improved": {
+            "h": 6,
+            "v": 7
+          },
+          "per_subject_deg": {
+            "S1": {
+              "model": [
+                4.328,
+                6.8397
+              ],
+              "reference": [
+                5.3375,
+                11.6165
+              ]
+            },
+            "S10": {
+              "model": [
+                8.2367,
+                6.0194
+              ],
+              "reference": [
+                7.4307,
+                9.7565
+              ]
+            },
+            "S2": {
+              "model": [
+                6.6733,
+                5.0672
+              ],
+              "reference": [
+                6.5036,
+                10.7569
+              ]
+            },
+            "S3": {
+              "model": [
+                3.8241,
+                6.049
+              ],
+              "reference": [
+                3.6775,
+                12.5414
+              ]
+            },
+            "S4": {
+              "model": [
+                4.8089,
+                7.8749
+              ],
+              "reference": [
+                5.7164,
+                6.1221
+              ]
+            },
+            "S5": {
+              "model": [
+                5.5411,
+                5.9
+              ],
+              "reference": [
+                7.2264,
+                12.081
+              ]
+            },
+            "S6": {
+              "model": [
+                7.6649,
+                6.6457
+              ],
+              "reference": [
+                8.9613,
+                4.138
+              ]
+            },
+            "S7": {
+              "model": [
+                10.4364,
+                6.976
+              ],
+              "reference": [
+                10.9178,
+                12.6824
+              ]
+            },
+            "S8": {
+              "model": [
+                7.9032,
+                5.6902
+              ],
+              "reference": [
+                7.9198,
+                9.7318
+              ]
+            },
+            "S9": {
+              "model": [
+                10.9248,
+                9.7715
+              ],
+              "reference": [
+                9.928,
+                8.0309
+              ]
+            }
+          },
+          "wilcoxon_p": {
+            "h": 0.322265625,
+            "v": 0.02734375,
+            "mean_hv": 0.02734375
+          },
+          "worse_by_deg": [
+            -0.3277509990764093,
+            -3.0623838123688842
+          ],
+          "improvement_mean_hv_deg": 1.6950674057226467
+        },
+        "context": {
+          "model": "z-score without re-centring (context)",
+          "reference": "current z-score (context)",
+          "n_subjects": 10,
+          "model_mean_deg": [
+            7.389,
+            7.347
+          ],
+          "reference_mean_deg": [
+            9.472,
+            10.841
+          ],
+          "model_ci95_deg": {
+            "h": [
+              6.149,
+              8.647
+            ],
+            "v": [
+              6.316,
+              8.632
+            ]
+          },
+          "improvement_deg": [
+            2.082,
+            3.493
+          ],
+          "improvement_ci95_deg": {
+            "h": [
+              0.659,
+              3.414
+            ],
+            "v": [
+              0.605,
+              6.006
+            ]
+          },
+          "subjects_improved": {
+            "h": 8,
+            "v": 7
+          },
+          "per_subject_deg": {
+            "S1": {
+              "model": [
+                4.8073,
+                7.2438
+              ],
+              "reference": [
+                8.5228,
+                12.2336
+              ]
+            },
+            "S10": {
+              "model": [
+                8.7633,
+                6.6908
+              ],
+              "reference": [
+                9.663,
+                12.0564
+              ]
+            },
+            "S2": {
+              "model": [
+                7.2901,
+                5.9725
+              ],
+              "reference": [
+                11.7646,
+                12.5552
+              ]
+            },
+            "S3": {
+              "model": [
+                5.3151,
+                6.4535
+              ],
+              "reference": [
+                4.1784,
+                14.152
+              ]
+            },
+            "S4": {
+              "model": [
+                5.0543,
+                8.7882
+              ],
+              "reference": [
+                6.5859,
+                5.6904
+              ]
+            },
+            "S5": {
+              "model": [
+                6.6,
+                6.3599
+              ],
+              "reference": [
+                12.0767,
+                13.0846
+              ]
+            },
+            "S6": {
+              "model": [
+                6.7155,
+                6.81
+              ],
+              "reference": [
+                10.3142,
+                4.1545
+              ]
+            },
+            "S7": {
+              "model": [
+                10.2944,
+                8.1228
+              ],
+              "reference": [
+                13.7149,
+                15.4004
+              ]
+            },
+            "S8": {
+              "model": [
+                8.189,
+                4.9235
+              ],
+              "reference": [
+                8.2463,
+                10.3939
+              ]
+            },
+            "S9": {
+              "model": [
+                10.8654,
+                12.106
+              ],
+              "reference": [
+                9.6504,
+                8.6842
+              ]
+            }
+          },
+          "wilcoxon_p": {
+            "h": 0.037109375,
+            "v": 0.02734375,
+            "mean_hv": 0.01953125
+          },
+          "worse_by_deg": [
+            -2.0822733112650473,
+            -3.493412464835143
+          ],
+          "improvement_mean_hv_deg": 2.787842888050095
+        }
+      },
+      "centre": {
+        "range": {
+          "model": "z-score without re-centring (range)",
+          "reference": "current z-score (range)",
+          "n_subjects": 10,
+          "model_mean_deg": [
+            8.552,
+            5.172
+          ],
+          "reference_mean_deg": [
+            9.315,
+            5.162
+          ],
+          "model_ci95_deg": {
+            "h": [
+              7.812,
+              9.239
+            ],
+            "v": [
+              4.694,
+              5.712
+            ]
+          },
+          "improvement_deg": [
+            0.763,
+            -0.011
+          ],
+          "improvement_ci95_deg": {
+            "h": [
+              0.276,
+              1.342
+            ],
+            "v": [
+              -0.275,
+              0.265
+            ]
+          },
+          "subjects_improved": {
+            "h": 8,
+            "v": 6
+          },
+          "per_subject_deg": {
+            "S1": {
+              "model": [
+                7.1687,
+                3.8051
+              ],
+              "reference": [
+                8.2269,
+                3.9157
+              ]
+            },
+            "S10": {
+              "model": [
+                9.0112,
+                5.7994
+              ],
+              "reference": [
+                8.9684,
+                5.3786
+              ]
+            },
+            "S2": {
+              "model": [
+                8.9533,
+                5.2902
+              ],
+              "reference": [
+                9.0359,
+                5.4266
+              ]
+            },
+            "S3": {
+              "model": [
+                6.6528,
+                4.9422
+              ],
+              "reference": [
+                7.3888,
+                5.3587
+              ]
+            },
+            "S4": {
+              "model": [
+                7.118,
+                4.6199
+              ],
+              "reference": [
+                7.2325,
+                5.3615
+              ]
+            },
+            "S5": {
+              "model": [
+                9.3166,
+                5.2034
+              ],
+              "reference": [
+                11.093,
+                4.7568
+              ]
+            },
+            "S6": {
+              "model": [
+                10.4924,
+                4.7457
+              ],
+              "reference": [
+                10.9089,
+                5.0813
+              ]
+            },
+            "S7": {
+              "model": [
+                8.4254,
+                4.8285
+              ],
+              "reference": [
+                9.1336,
+                4.1465
+              ]
+            },
+            "S8": {
+              "model": [
+                9.1649,
+                5.3989
+              ],
+              "reference": [
+                11.9836,
+                5.4881
+              ]
+            },
+            "S9": {
+              "model": [
+                9.2165,
+                7.0896
+              ],
+              "reference": [
+                9.1783,
+                6.702
+              ]
+            }
+          },
+          "wilcoxon_p": {
+            "h": 0.009765625,
+            "v": 0.921875,
+            "mean_hv": 0.037109375
+          },
+          "worse_by_deg": [
+            -0.7630080950473483,
+            0.010712539343009997
+          ],
+          "improvement_mean_hv_deg": 0.3761477778521692
+        },
+        "context": {
+          "model": "z-score without re-centring (context)",
+          "reference": "current z-score (context)",
+          "n_subjects": 10,
+          "model_mean_deg": [
+            9.68,
+            5.514
+          ],
+          "reference_mean_deg": [
+            10.969,
+            5.442
+          ],
+          "model_ci95_deg": {
+            "h": [
+              8.653,
+              10.743
+            ],
+            "v": [
+              4.923,
+              6.26
+            ]
+          },
+          "improvement_deg": [
+            1.289,
+            -0.072
+          ],
+          "improvement_ci95_deg": {
+            "h": [
+              0.016,
+              2.803
+            ],
+            "v": [
+              -0.488,
+              0.375
+            ]
+          },
+          "subjects_improved": {
+            "h": 7,
+            "v": 4
+          },
+          "per_subject_deg": {
+            "S1": {
+              "model": [
+                8.7493,
+                4.117
+              ],
+              "reference": [
+                9.5076,
+                3.758
+              ]
+            },
+            "S10": {
+              "model": [
+                12.1836,
+                6.0212
+              ],
+              "reference": [
+                13.979,
+                5.6978
+              ]
+            },
+            "S2": {
+              "model": [
+                8.4593,
+                5.8137
+              ],
+              "reference": [
+                9.4947,
+                4.816
+              ]
+            },
+            "S3": {
+              "model": [
+                7.1956,
+                5.1118
+              ],
+              "reference": [
+                7.071,
+                6.1757
+              ]
+            },
+            "S4": {
+              "model": [
+                8.7789,
+                5.9338
+              ],
+              "reference": [
+                7.7122,
+                5.1051
+              ]
+            },
+            "S5": {
+              "model": [
+                10.5865,
+                5.003
+              ],
+              "reference": [
+                17.0779,
+                6.1127
+              ]
+            },
+            "S6": {
+              "model": [
+                11.2992,
+                4.7332
+              ],
+              "reference": [
+                11.5648,
+                5.2438
+              ]
+            },
+            "S7": {
+              "model": [
+                8.3062,
+                4.9003
+              ],
+              "reference": [
+                8.4917,
+                4.6517
+              ]
+            },
+            "S8": {
+              "model": [
+                8.9286,
+                5.1461
+              ],
+              "reference": [
+                13.4034,
+                5.1989
+              ]
+            },
+            "S9": {
+              "model": [
+                12.312,
+                8.3557
+              ],
+              "reference": [
+                11.3899,
+                7.6598
+              ]
+            }
+          },
+          "wilcoxon_p": {
+            "h": 0.16015625,
+            "v": 0.845703125,
+            "mean_hv": 0.322265625
+          },
+          "worse_by_deg": [
+            -1.289284051232448,
+            0.07164817329747626
+          ],
+          "improvement_mean_hv_deg": 0.6088179389674858
+        }
+      },
+      "random_right": {
+        "range": {
+          "model": "z-score without re-centring (range)",
+          "reference": "current z-score (range)",
+          "n_subjects": 10,
+          "model_mean_deg": [
+            7.189,
+            5.286
+          ],
+          "reference_mean_deg": [
+            8.059,
+            6.012
+          ],
+          "model_ci95_deg": {
+            "h": [
+              5.887,
+              8.607
+            ],
+            "v": [
+              4.498,
+              6.037
+            ]
+          },
+          "improvement_deg": [
+            0.87,
+            0.726
+          ],
+          "improvement_ci95_deg": {
+            "h": [
+              0.215,
+              1.511
+            ],
+            "v": [
+              0.298,
+              1.17
+            ]
+          },
+          "subjects_improved": {
+            "h": 7,
+            "v": 8
+          },
+          "per_subject_deg": {
+            "S1": {
+              "model": [
+                4.4132,
+                2.7851
+              ],
+              "reference": [
+                4.2263,
+                4.9093
+              ]
+            },
+            "S10": {
+              "model": [
+                6.2369,
+                6.3276
+              ],
+              "reference": [
+                7.5105,
+                6.2654
+              ]
+            },
+            "S2": {
+              "model": [
+                6.8753,
+                4.6296
+              ],
+              "reference": [
+                6.4782,
+                6.1671
+              ]
+            },
+            "S3": {
+              "model": [
+                4.6012,
+                4.6404
+              ],
+              "reference": [
+                5.2929,
+                5.8333
+              ]
+            },
+            "S4": {
+              "model": [
+                6.2495,
+                5.4285
+              ],
+              "reference": [
+                6.3596,
+                5.9488
+              ]
+            },
+            "S5": {
+              "model": [
+                6.7154,
+                6.9627
+              ],
+              "reference": [
+                8.2619,
+                7.7158
+              ]
+            },
+            "S6": {
+              "model": [
+                6.3941,
+                4.3612
+              ],
+              "reference": [
+                8.576,
+                5.3531
+              ]
+            },
+            "S7": {
+              "model": [
+                11.0198,
+                4.6914
+              ],
+              "reference": [
+                12.6549,
+                4.5116
+              ]
+            },
+            "S8": {
+              "model": [
+                8.2046,
+                6.2661
+              ],
+              "reference": [
+                10.7221,
+                6.3178
+              ]
+            },
+            "S9": {
+              "model": [
+                11.1794,
+                6.7651
+              ],
+              "reference": [
+                10.508,
+                7.0986
+              ]
+            }
+          },
+          "wilcoxon_p": {
+            "h": 0.064453125,
+            "v": 0.01953125,
+            "mean_hv": 0.00390625
+          },
+          "worse_by_deg": [
+            -0.8700893152558045,
+            -0.7262931665663589
+          ],
+          "improvement_mean_hv_deg": 0.7981912409110816
+        },
+        "context": {
+          "model": "z-score without re-centring (context)",
+          "reference": "current z-score (context)",
+          "n_subjects": 10,
+          "model_mean_deg": [
+            6.901,
+            5.654
+          ],
+          "reference_mean_deg": [
+            9.914,
+            6.629
+          ],
+          "model_ci95_deg": {
+            "h": [
+              5.715,
+              8.235
+            ],
+            "v": [
+              4.822,
+              6.444
+            ]
+          },
+          "improvement_deg": [
+            3.013,
+            0.975
+          ],
+          "improvement_ci95_deg": {
+            "h": [
+              1.582,
+              4.461
+            ],
+            "v": [
+              0.259,
+              1.755
+            ]
+          },
+          "subjects_improved": {
+            "h": 8,
+            "v": 9
+          },
+          "per_subject_deg": {
+            "S1": {
+              "model": [
+                4.8061,
+                3.1423
+              ],
+              "reference": [
+                4.7637,
+                6.3664
+              ]
+            },
+            "S10": {
+              "model": [
+                5.8255,
+                6.1217
+              ],
+              "reference": [
+                10.8515,
+                6.494
+              ]
+            },
+            "S2": {
+              "model": [
+                6.2702,
+                5.5825
+              ],
+              "reference": [
+                6.2028,
+                6.0098
+              ]
+            },
+            "S3": {
+              "model": [
+                4.5494,
+                4.9015
+              ],
+              "reference": [
+                8.3507,
+                6.1192
+              ]
+            },
+            "S4": {
+              "model": [
+                6.3755,
+                5.9405
+              ],
+              "reference": [
+                7.8476,
+                6.2377
+              ]
+            },
+            "S5": {
+              "model": [
+                6.8574,
+                7.2715
+              ],
+              "reference": [
+                12.2286,
+                9.2878
+              ]
+            },
+            "S6": {
+              "model": [
+                5.2563,
+                4.2265
+              ],
+              "reference": [
+                7.8673,
+                6.9898
+              ]
+            },
+            "S7": {
+              "model": [
+                10.6285,
+                5.1135
+              ],
+              "reference": [
+                14.8938,
+                5.1774
+              ]
+            },
+            "S8": {
+              "model": [
+                8.1612,
+                6.4843
+              ],
+              "reference": [
+                15.2155,
+                6.6805
+              ]
+            },
+            "S9": {
+              "model": [
+                10.2837,
+                7.76
+              ],
+              "reference": [
+                10.9177,
+                6.929
+              ]
+            }
+          },
+          "wilcoxon_p": {
+            "h": 0.009765625,
+            "v": 0.02734375,
+            "mean_hv": 0.00390625
+          },
+          "worse_by_deg": [
+            -3.0125354338071695,
+            -0.97472552065931
+          ],
+          "improvement_mean_hv_deg": 1.9936304772332396
+        }
+      },
+      "random_top": {
+        "range": {
+          "model": "z-score without re-centring (range)",
+          "reference": "current z-score (range)",
+          "n_subjects": 10,
+          "model_mean_deg": [
+            7.081,
+            5.56
+          ],
+          "reference_mean_deg": [
+            7.548,
+            5.864
+          ],
+          "model_ci95_deg": {
+            "h": [
+              6.093,
+              8.124
+            ],
+            "v": [
+              4.878,
+              6.281
+            ]
+          },
+          "improvement_deg": [
+            0.466,
+            0.304
+          ],
+          "improvement_ci95_deg": {
+            "h": [
+              -0.249,
+              1.334
+            ],
+            "v": [
+              -0.069,
+              0.684
+            ]
+          },
+          "subjects_improved": {
+            "h": 5,
+            "v": 6
+          },
+          "per_subject_deg": {
+            "S1": {
+              "model": [
+                5.1015,
+                4.6598
+              ],
+              "reference": [
+                5.5123,
+                5.5144
+              ]
+            },
+            "S10": {
+              "model": [
+                7.0945,
+                6.8632
+              ],
+              "reference": [
+                6.6695,
+                7.7404
+              ]
+            },
+            "S2": {
+              "model": [
+                5.4277,
+                4.0959
+              ],
+              "reference": [
+                5.4247,
+                3.334
+              ]
+            },
+            "S3": {
+              "model": [
+                5.134,
+                4.5586
+              ],
+              "reference": [
+                4.8411,
+                4.5868
+              ]
+            },
+            "S4": {
+              "model": [
+                6.3033,
+                5.1628
+              ],
+              "reference": [
+                9.1569,
+                5.0978
+              ]
+            },
+            "S5": {
+              "model": [
+                6.1374,
+                7.2802
+              ],
+              "reference": [
+                5.0895,
+                8.7287
+              ]
+            },
+            "S6": {
+              "model": [
+                9.1802,
+                4.4489
+              ],
+              "reference": [
+                9.4026,
+                4.9105
+              ]
+            },
+            "S7": {
+              "model": [
+                10.0025,
+                5.2062
+              ],
+              "reference": [
+                10.7199,
+                4.9764
+              ]
+            },
+            "S8": {
+              "model": [
+                8.3074,
+                6.6246
+              ],
+              "reference": [
+                11.1651,
+                7.0777
+              ]
+            },
+            "S9": {
+              "model": [
+                8.124,
+                6.6954
+              ],
+              "reference": [
+                7.495,
+                6.6686
+              ]
+            }
+          },
+          "wilcoxon_p": {
+            "h": 0.6953125,
+            "v": 0.232421875,
+            "mean_hv": 0.16015625
+          },
+          "worse_by_deg": [
+            -0.46641202136537707,
+            -0.3039492454370812
+          ],
+          "improvement_mean_hv_deg": 0.3851806334012291
+        },
+        "context": {
+          "model": "z-score without re-centring (context)",
+          "reference": "current z-score (context)",
+          "n_subjects": 10,
+          "model_mean_deg": [
+            7.109,
+            5.675
+          ],
+          "reference_mean_deg": [
+            9.219,
+            6.325
+          ],
+          "model_ci95_deg": {
+            "h": [
+              6.234,
+              8.006
+            ],
+            "v": [
+              4.889,
+              6.475
+            ]
+          },
+          "improvement_deg": [
+            2.109,
+            0.65
+          ],
+          "improvement_ci95_deg": {
+            "h": [
+              0.611,
+              3.928
+            ],
+            "v": [
+              -0.008,
+              1.316
+            ]
+          },
+          "subjects_improved": {
+            "h": 7,
+            "v": 7
+          },
+          "per_subject_deg": {
+            "S1": {
+              "model": [
+                5.6794,
+                5.2471
+              ],
+              "reference": [
+                6.2843,
+                6.4868
+              ]
+            },
+            "S10": {
+              "model": [
+                7.4017,
+                6.7009
+              ],
+              "reference": [
+                8.6308,
+                8.7307
+              ]
+            },
+            "S2": {
+              "model": [
+                5.578,
+                4.14
+              ],
+              "reference": [
+                5.4065,
+                4.1759
+              ]
+            },
+            "S3": {
+              "model": [
+                4.7746,
+                4.9332
+              ],
+              "reference": [
+                6.7698,
+                4.4933
+              ]
+            },
+            "S4": {
+              "model": [
+                6.6355,
+                5.6018
+              ],
+              "reference": [
+                12.0691,
+                5.3706
+              ]
+            },
+            "S5": {
+              "model": [
+                6.9763,
+                7.2804
+              ],
+              "reference": [
+                6.5312,
+                9.2084
+              ]
+            },
+            "S6": {
+              "model": [
+                8.9148,
+                3.8815
+              ],
+              "reference": [
+                9.9784,
+                6.156
+              ]
+            },
+            "S7": {
+              "model": [
+                9.6048,
+                4.606
+              ],
+              "reference": [
+                13.1363,
+                4.6887
+              ]
+            },
+            "S8": {
+              "model": [
+                7.7891,
+                6.7962
+              ],
+              "reference": [
+                16.048,
+                7.2134
+              ]
+            },
+            "S9": {
+              "model": [
+                7.7375,
+                7.5675
+              ],
+              "reference": [
+                7.3322,
+                6.7273
+              ]
+            }
+          },
+          "wilcoxon_p": {
+            "h": 0.02734375,
+            "v": 0.193359375,
+            "mean_hv": 0.009765625
+          },
+          "worse_by_deg": [
+            -2.1094904603198943,
+            -0.6496452977517825
+          ],
+          "improvement_mean_hv_deg": 1.3795678790358383
+        }
+      },
+      "random_centre": {
+        "range": {
+          "model": "z-score without re-centring (range)",
+          "reference": "current z-score (range)",
+          "n_subjects": 10,
+          "model_mean_deg": [
+            7.881,
+            5.99
+          ],
+          "reference_mean_deg": [
+            8.56,
+            6.118
+          ],
+          "model_ci95_deg": {
+            "h": [
+              6.409,
+              9.391
+            ],
+            "v": [
+              5.002,
+              6.982
+            ]
+          },
+          "improvement_deg": [
+            0.679,
+            0.128
+          ],
+          "improvement_ci95_deg": {
+            "h": [
+              -0.309,
+              1.897
+            ],
+            "v": [
+              -0.541,
+              0.81
+            ]
+          },
+          "subjects_improved": {
+            "h": 3,
+            "v": 6
+          },
+          "per_subject_deg": {
+            "S1": {
+              "model": [
+                5.5306,
+                3.5758
+              ],
+              "reference": [
+                5.2663,
+                3.6312
+              ]
+            },
+            "S10": {
+              "model": [
+                6.631,
+                6.6812
+              ],
+              "reference": [
+                8.8881,
+                5.6934
+              ]
+            },
+            "S2": {
+              "model": [
+                4.0631,
+                5.0271
+              ],
+              "reference": [
+                3.8384,
+                4.1183
+              ]
+            },
+            "S3": {
+              "model": [
+                5.214,
+                3.9066
+              ],
+              "reference": [
+                4.7359,
+                5.7191
+              ]
+            },
+            "S4": {
+              "model": [
+                8.0815,
+                6.5536
+              ],
+              "reference": [
+                10.1152,
+                6.7951
+              ]
+            },
+            "S5": {
+              "model": [
+                8.2335,
+                7.3285
+              ],
+              "reference": [
+                8.1603,
+                8.1231
+              ]
+            },
+            "S6": {
+              "model": [
+                8.1371,
+                4.6704
+              ],
+              "reference": [
+                6.9227,
+                4.8424
+              ]
+            },
+            "S7": {
+              "model": [
+                10.7615,
+                6.0494
+              ],
+              "reference": [
+                15.9422,
+                7.8666
+              ]
+            },
+            "S8": {
+              "model": [
+                10.4101,
+                7.2862
+              ],
+              "reference": [
+                10.3578,
+                7.2096
+              ]
+            },
+            "S9": {
+              "model": [
+                11.7428,
+                8.8205
+              ],
+              "reference": [
+                11.3714,
+                7.1763
+              ]
+            }
+          },
+          "wilcoxon_p": {
+            "h": 1.0,
+            "v": 0.6953125,
+            "mean_hv": 0.4921875
+          },
+          "worse_by_deg": [
+            -0.6793143040746646,
+            -0.12759422699260653
+          ],
+          "improvement_mean_hv_deg": 0.4034542655336356
+        },
+        "context": {
+          "model": "z-score without re-centring (context)",
+          "reference": "current z-score (context)",
+          "n_subjects": 10,
+          "model_mean_deg": [
+            8.295,
+            6.402
+          ],
+          "reference_mean_deg": [
+            10.115,
+            6.676
+          ],
+          "model_ci95_deg": {
+            "h": [
+              6.98,
+              9.518
+            ],
+            "v": [
+              5.266,
+              7.637
+            ]
+          },
+          "improvement_deg": [
+            1.821,
+            0.274
+          ],
+          "improvement_ci95_deg": {
+            "h": [
+              0.052,
+              4.099
+            ],
+            "v": [
+              -0.537,
+              1.056
+            ]
+          },
+          "subjects_improved": {
+            "h": 5,
+            "v": 7
+          },
+          "per_subject_deg": {
+            "S1": {
+              "model": [
+                5.6761,
+                3.9381
+              ],
+              "reference": [
+                5.4023,
+                4.2444
+              ]
+            },
+            "S10": {
+              "model": [
+                8.5522,
+                6.2005
+              ],
+              "reference": [
+                12.6956,
+                6.4847
+              ]
+            },
+            "S2": {
+              "model": [
+                5.557,
+                4.7788
+              ],
+              "reference": [
+                4.8541,
+                4.9542
+              ]
+            },
+            "S3": {
+              "model": [
+                5.0391,
+                3.9516
+              ],
+              "reference": [
+                6.4242,
+                5.5631
+              ]
+            },
+            "S4": {
+              "model": [
+                9.7372,
+                7.4911
+              ],
+              "reference": [
+                13.8591,
+                6.623
+              ]
+            },
+            "S5": {
+              "model": [
+                10.3466,
+                7.1351
+              ],
+              "reference": [
+                11.1587,
+                8.1713
+              ]
+            },
+            "S6": {
+              "model": [
+                7.6156,
+                5.2267
+              ],
+              "reference": [
+                6.7146,
+                5.4986
+              ]
+            },
+            "S7": {
+              "model": [
+                9.5414,
+                7.3584
+              ],
+              "reference": [
+                19.8616,
+                9.9756
+              ]
+            },
+            "S8": {
+              "model": [
+                10.2834,
+                7.5201
+              ],
+              "reference": [
+                10.1961,
+                7.1945
+              ]
+            },
+            "S9": {
+              "model": [
+                10.5965,
+                10.4208
+              ],
+              "reference": [
+                9.9855,
+                8.0516
+              ]
+            }
+          },
+          "wilcoxon_p": {
+            "h": 0.275390625,
+            "v": 0.4921875,
+            "mean_hv": 0.232421875
+          },
+          "worse_by_deg": [
+            -1.8206777252379325,
+            -0.2739746704802509
+          ],
+          "improvement_mean_hv_deg": 1.0473261978590918
+        }
+      },
+      "block_right": {
+        "range": {
+          "model": "z-score without re-centring (range)",
+          "reference": "current z-score (range)",
+          "n_subjects": 10,
+          "model_mean_deg": [
+            4.892,
+            3.694
+          ],
+          "reference_mean_deg": [
+            6.032,
+            4.539
+          ],
+          "model_ci95_deg": {
+            "h": [
+              4.251,
+              5.418
+            ],
+            "v": [
+              3.183,
+              4.228
+            ]
+          },
+          "improvement_deg": [
+            1.14,
+            0.845
+          ],
+          "improvement_ci95_deg": {
+            "h": [
+              0.128,
+              2.374
+            ],
+            "v": [
+              0.198,
+              1.614
+            ]
+          },
+          "subjects_improved": {
+            "h": 7,
+            "v": 8
+          },
+          "per_subject_deg": {
+            "S1": {
+              "model": [
+                5.7059,
+                2.8755
+              ],
+              "reference": [
+                9.1743,
+                2.7341
+              ]
+            },
+            "S10": {
+              "model": [
+                4.3615,
+                3.9807
+              ],
+              "reference": [
+                4.3904,
+                5.8718
+              ]
+            },
+            "S2": {
+              "model": [
+                5.5217,
+                2.9045
+              ],
+              "reference": [
+                6.2229,
+                4.904
+              ]
+            },
+            "S3": {
+              "model": [
+                2.6461,
+                3.6854
+              ],
+              "reference": [
+                2.9161,
+                3.8758
+              ]
+            },
+            "S4": {
+              "model": [
+                5.7645,
+                4.2614
+              ],
+              "reference": [
+                8.3021,
+                4.6354
+              ]
+            },
+            "S5": {
+              "model": [
+                5.4299,
+                3.5408
+              ],
+              "reference": [
+                5.2908,
+                7.1452
+              ]
+            },
+            "S6": {
+              "model": [
+                4.5195,
+                2.4462
+              ],
+              "reference": [
+                9.7018,
+                2.4643
+              ]
+            },
+            "S7": {
+              "model": [
+                5.3006,
+                3.1691
+              ],
+              "reference": [
+                5.0315,
+                3.5179
+              ]
+            },
+            "S8": {
+              "model": [
+                4.0533,
+                5.1798
+              ],
+              "reference": [
+                4.0882,
+                5.1786
+              ]
+            },
+            "S9": {
+              "model": [
+                5.6183,
+                4.8979
+              ],
+              "reference": [
+                5.2047,
+                5.0593
+              ]
+            }
+          },
+          "wilcoxon_p": {
+            "h": 0.16015625,
+            "v": 0.013671875,
+            "mean_hv": 0.009765625
+          },
+          "worse_by_deg": [
+            -1.1401577806143914,
+            -0.8445071547854448
+          ],
+          "improvement_mean_hv_deg": 0.9923324676999181
+        },
+        "context": {
+          "model": "z-score without re-centring (context)",
+          "reference": "current z-score (context)",
+          "n_subjects": 10,
+          "model_mean_deg": [
+            5.259,
+            3.951
+          ],
+          "reference_mean_deg": [
+            9.285,
+            5.271
+          ],
+          "model_ci95_deg": {
+            "h": [
+              4.526,
+              5.878
+            ],
+            "v": [
+              3.387,
+              4.523
+            ]
+          },
+          "improvement_deg": [
+            4.026,
+            1.32
+          ],
+          "improvement_ci95_deg": {
+            "h": [
+              1.833,
+              6.667
+            ],
+            "v": [
+              0.395,
+              2.399
+            ]
+          },
+          "subjects_improved": {
+            "h": 9,
+            "v": 9
+          },
+          "per_subject_deg": {
+            "S1": {
+              "model": [
+                5.9459,
+                3.0058
+              ],
+              "reference": [
+                10.7707,
+                3.2169
+              ]
+            },
+            "S10": {
+              "model": [
+                5.7052,
+                4.3277
+              ],
+              "reference": [
+                6.582,
+                6.7929
+              ]
+            },
+            "S2": {
+              "model": [
+                6.3922,
+                2.973
+              ],
+              "reference": [
+                11.7111,
+                6.8482
+              ]
+            },
+            "S3": {
+              "model": [
+                2.8901,
+                4.0138
+              ],
+              "reference": [
+                5.7255,
+                3.9849
+              ]
+            },
+            "S4": {
+              "model": [
+                6.3788,
+                4.8844
+              ],
+              "reference": [
+                14.2796,
+                5.7508
+              ]
+            },
+            "S5": {
+              "model": [
+                5.4568,
+                3.7706
+              ],
+              "reference": [
+                9.0964,
+                8.4712
+              ]
+            },
+            "S6": {
+              "model": [
+                4.3714,
+                2.6023
+              ],
+              "reference": [
+                17.8511,
+                2.6955
+              ]
+            },
+            "S7": {
+              "model": [
+                5.8897,
+                3.3983
+              ],
+              "reference": [
+                6.5179,
+                3.8439
+              ]
+            },
+            "S8": {
+              "model": [
+                3.929,
+                5.2669
+              ],
+              "reference": [
+                3.6865,
+                5.56
+              ]
+            },
+            "S9": {
+              "model": [
+                5.6275,
+                5.2671
+              ],
+              "reference": [
+                6.626,
+                5.5484
+              ]
+            }
+          },
+          "wilcoxon_p": {
+            "h": 0.00390625,
+            "v": 0.00390625,
+            "mean_hv": 0.001953125
+          },
+          "worse_by_deg": [
+            -4.026006867776088,
+            -1.3202712646559138
+          ],
+          "improvement_mean_hv_deg": 2.673139066216001
+        }
+      },
+      "block_top": {
+        "range": {
+          "model": "z-score without re-centring (range)",
+          "reference": "current z-score (range)",
+          "n_subjects": 10,
+          "model_mean_deg": [
+            5.283,
+            4.009
+          ],
+          "reference_mean_deg": [
+            6.783,
+            4.421
+          ],
+          "model_ci95_deg": {
+            "h": [
+              4.71,
+              5.956
+            ],
+            "v": [
+              3.338,
+              4.742
+            ]
+          },
+          "improvement_deg": [
+            1.5,
+            0.412
+          ],
+          "improvement_ci95_deg": {
+            "h": [
+              0.464,
+              2.59
+            ],
+            "v": [
+              -0.197,
+              1.091
+            ]
+          },
+          "subjects_improved": {
+            "h": 8,
+            "v": 6
+          },
+          "per_subject_deg": {
+            "S1": {
+              "model": [
+                4.8438,
+                2.5944
+              ],
+              "reference": [
+                4.6679,
+                3.4399
+              ]
+            },
+            "S10": {
+              "model": [
+                3.9237,
+                4.1875
+              ],
+              "reference": [
+                4.5267,
+                4.2127
+              ]
+            },
+            "S2": {
+              "model": [
+                4.8053,
+                2.6654
+              ],
+              "reference": [
+                7.7566,
+                2.5765
+              ]
+            },
+            "S3": {
+              "model": [
+                4.5792,
+                3.3978
+              ],
+              "reference": [
+                8.2348,
+                3.4152
+              ]
+            },
+            "S4": {
+              "model": [
+                5.4954,
+                3.4694
+              ],
+              "reference": [
+                7.3843,
+                4.7349
+              ]
+            },
+            "S5": {
+              "model": [
+                4.9609,
+                4.8212
+              ],
+              "reference": [
+                5.1729,
+                4.4801
+              ]
+            },
+            "S6": {
+              "model": [
+                4.5525,
+                3.273
+              ],
+              "reference": [
+                9.042,
+                5.8817
+              ]
+            },
+            "S7": {
+              "model": [
+                7.5664,
+                3.8075
+              ],
+              "reference": [
+                8.7032,
+                5.2005
+              ]
+            },
+            "S8": {
+              "model": [
+                5.5987,
+                5.7446
+              ],
+              "reference": [
+                4.2469,
+                4.6702
+              ]
+            },
+            "S9": {
+              "model": [
+                6.5063,
+                6.1252
+              ],
+              "reference": [
+                8.0989,
+                5.5958
+              ]
+            }
+          },
+          "wilcoxon_p": {
+            "h": 0.02734375,
+            "v": 0.431640625,
+            "mean_hv": 0.02734375
+          },
+          "worse_by_deg": [
+            -1.5002093396321416,
+            -0.41213905978196863
+          ],
+          "improvement_mean_hv_deg": 0.9561741997070552
+        },
+        "context": {
+          "model": "z-score without re-centring (context)",
+          "reference": "current z-score (context)",
+          "n_subjects": 10,
+          "model_mean_deg": [
+            5.629,
+            3.992
+          ],
+          "reference_mean_deg": [
+            10.318,
+            4.744
+          ],
+          "model_ci95_deg": {
+            "h": [
+              4.856,
+              6.48
+            ],
+            "v": [
+              3.262,
+              4.818
+            ]
+          },
+          "improvement_deg": [
+            4.689,
+            0.751
+          ],
+          "improvement_ci95_deg": {
+            "h": [
+              2.453,
+              7.182
+            ],
+            "v": [
+              -0.112,
+              1.643
+            ]
+          },
+          "subjects_improved": {
+            "h": 9,
+            "v": 6
+          },
+          "per_subject_deg": {
+            "S1": {
+              "model": [
+                4.2992,
+                2.853
+              ],
+              "reference": [
+                7.8171,
+                4.3406
+              ]
+            },
+            "S10": {
+              "model": [
+                3.8695,
+                4.0506
+              ],
+              "reference": [
+                5.575,
+                4.2767
+              ]
+            },
+            "S2": {
+              "model": [
+                5.6057,
+                2.5197
+              ],
+              "reference": [
+                15.5596,
+                2.3121
+              ]
+            },
+            "S3": {
+              "model": [
+                5.7594,
+                3.0985
+              ],
+              "reference": [
+                17.3108,
+                3.7857
+              ]
+            },
+            "S4": {
+              "model": [
+                5.9544,
+                3.6431
+              ],
+              "reference": [
+                9.8807,
+                6.1305
+              ]
+            },
+            "S5": {
+              "model": [
+                5.459,
+                4.7413
+              ],
+              "reference": [
+                5.6552,
+                4.3501
+              ]
+            },
+            "S6": {
+              "model": [
+                4.0963,
+                3.1747
+              ],
+              "reference": [
+                12.4359,
+                5.3465
+              ]
+            },
+            "S7": {
+              "model": [
+                8.1361,
+                3.4159
+              ],
+              "reference": [
+                11.718,
+                6.5099
+              ]
+            },
+            "S8": {
+              "model": [
+                5.5406,
+                5.8691
+              ],
+              "reference": [
+                5.5035,
+                4.4418
+              ]
+            },
+            "S9": {
+              "model": [
+                7.5668,
+                6.5562
+              ],
+              "reference": [
+                11.7194,
+                5.942
+              ]
+            }
+          },
+          "wilcoxon_p": {
+            "h": 0.00390625,
+            "v": 0.193359375,
+            "mean_hv": 0.009765625
+          },
+          "worse_by_deg": [
+            -4.68881824435372,
+            -0.7513754033972482
+          ],
+          "improvement_mean_hv_deg": 2.720096823875484
+        }
+      },
+      "block_centre": {
+        "range": {
+          "model": "z-score without re-centring (range)",
+          "reference": "current z-score (range)",
+          "n_subjects": 10,
+          "model_mean_deg": [
+            5.435,
+            4.107
+          ],
+          "reference_mean_deg": [
+            6.02,
+            4.203
+          ],
+          "model_ci95_deg": {
+            "h": [
+              4.663,
+              6.611
+            ],
+            "v": [
+              3.718,
+              4.565
+            ]
+          },
+          "improvement_deg": [
+            0.585,
+            0.096
+          ],
+          "improvement_ci95_deg": {
+            "h": [
+              0.017,
+              1.203
+            ],
+            "v": [
+              -0.409,
+              0.661
+            ]
+          },
+          "subjects_improved": {
+            "h": 7,
+            "v": 3
+          },
+          "per_subject_deg": {
+            "S1": {
+              "model": [
+                4.0747,
+                3.5337
+              ],
+              "reference": [
+                4.805,
+                3.1965
+              ]
+            },
+            "S10": {
+              "model": [
+                4.7338,
+                4.3939
+              ],
+              "reference": [
+                4.9327,
+                5.5961
+              ]
+            },
+            "S2": {
+              "model": [
+                5.5281,
+                3.4297
+              ],
+              "reference": [
+                5.0772,
+                3.3373
+              ]
+            },
+            "S3": {
+              "model": [
+                5.3011,
+                3.5968
+              ],
+              "reference": [
+                6.7481,
+                3.4299
+              ]
+            },
+            "S4": {
+              "model": [
+                5.3597,
+                4.2882
+              ],
+              "reference": [
+                4.9344,
+                3.6542
+              ]
+            },
+            "S5": {
+              "model": [
+                5.3074,
+                3.6297
+              ],
+              "reference": [
+                5.5001,
+                4.4495
+              ]
+            },
+            "S6": {
+              "model": [
+                4.5921,
+                3.477
+              ],
+              "reference": [
+                6.795,
+                2.4045
+              ]
+            },
+            "S7": {
+              "model": [
+                10.2507,
+                4.1594
+              ],
+              "reference": [
+                9.7364,
+                3.8654
+              ]
+            },
+            "S8": {
+              "model": [
+                4.2788,
+                5.6746
+              ],
+              "reference": [
+                6.3445,
+                7.5717
+              ]
+            },
+            "S9": {
+              "model": [
+                4.9204,
+                4.8827
+              ],
+              "reference": [
+                5.3228,
+                4.5219
+              ]
+            }
+          },
+          "wilcoxon_p": {
+            "h": 0.232421875,
+            "v": 0.921875,
+            "mean_hv": 0.16015625
+          },
+          "worse_by_deg": [
+            -0.5849679583817112,
+            -0.09613999248561353
+          ],
+          "improvement_mean_hv_deg": 0.3405539754336624
+        },
+        "context": {
+          "model": "z-score without re-centring (context)",
+          "reference": "current z-score (context)",
+          "n_subjects": 10,
+          "model_mean_deg": [
+            6.354,
+            4.082
+          ],
+          "reference_mean_deg": [
+            7.659,
+            5.017
+          ],
+          "model_ci95_deg": {
+            "h": [
+              5.266,
+              7.511
+            ],
+            "v": [
+              3.815,
+              4.332
+            ]
+          },
+          "improvement_deg": [
+            1.305,
+            0.935
+          ],
+          "improvement_ci95_deg": {
+            "h": [
+              -0.424,
+              3.186
+            ],
+            "v": [
+              0.039,
+              1.953
+            ]
+          },
+          "subjects_improved": {
+            "h": 6,
+            "v": 7
+          },
+          "per_subject_deg": {
+            "S1": {
+              "model": [
+                5.0072,
+                4.0371
+              ],
+              "reference": [
+                5.2432,
+                4.3906
+              ]
+            },
+            "S10": {
+              "model": [
+                6.5974,
+                4.2838
+              ],
+              "reference": [
+                9.2652,
+                5.9782
+              ]
+            },
+            "S2": {
+              "model": [
+                7.4297,
+                3.2382
+              ],
+              "reference": [
+                8.7264,
+                3.5689
+              ]
+            },
+            "S3": {
+              "model": [
+                3.9653,
+                3.7091
+              ],
+              "reference": [
+                6.1688,
+                7.2706
+              ]
+            },
+            "S4": {
+              "model": [
+                7.5083,
+                4.4741
+              ],
+              "reference": [
+                6.7146,
+                3.3238
+              ]
+            },
+            "S5": {
+              "model": [
+                6.4059,
+                4.1125
+              ],
+              "reference": [
+                4.0619,
+                5.1155
+              ]
+            },
+            "S6": {
+              "model": [
+                3.6272,
+                4.0572
+              ],
+              "reference": [
+                10.2979,
+                3.5591
+              ]
+            },
+            "S7": {
+              "model": [
+                10.2404,
+                3.765
+              ],
+              "reference": [
+                9.468,
+                4.486
+              ]
+            },
+            "S8": {
+              "model": [
+                6.2229,
+                4.3822
+              ],
+              "reference": [
+                12.1061,
+                7.9882
+              ]
+            },
+            "S9": {
+              "model": [
+                6.5403,
+                4.7575
+              ],
+              "reference": [
+                4.5424,
+                4.4872
+              ]
+            }
+          },
+          "wilcoxon_p": {
+            "h": 0.322265625,
+            "v": 0.130859375,
+            "mean_hv": 0.232421875
+          },
+          "worse_by_deg": [
+            -1.3049963581753783,
+            -0.9351523189655158
+          ],
+          "improvement_mean_hv_deg": 1.120074338570447
+        }
+      }
+    }
+  },
   "development_note": "Dataset 2 is development data already seen; never part of the decision."
 }

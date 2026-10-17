@@ -178,4 +178,119 @@ rule is covered by `tests/test_robustness_scripts.py`).
 
 ## Result
 
-To be written after the run.
+`reports/experiments/recentring/validation.json` (analysis), runs in
+`reports/experiments/nested_cv/<dataset>/realtime_no_recentre/` and
+`reports/experiments/range_stress_test/dataset3/`. Run once on 2026-10-17, as planned; the run itself
+changed no existing result.
+
+**Normal recordings (confirmatory).** Nested real-time fixation MAE H / V, mean over subjects:
+
+| Dataset | Current | No re-centring | Change H / V | 95% CI of improvement H; V | Subjects improved H / V | Wilcoxon p H / V (Holm) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| 1 (6 subjects) | 1.43 / 1.89 | **1.40 / 1.74** | −0.02 / −0.15 | −0.02 – 0.06; −0.04 – 0.47 | 5 / 3 | 0.22 / 0.84 (1.0 / 1.0) |
+| 3 (8) | 3.96 / 3.77 | **3.94 / 3.70** | −0.01 / −0.07 | −0.10 – 0.12; −0.07 – 0.21 | 4 / 6 | 0.84 / 0.38 (1.0 / 1.0) |
+| 4 (14) | 0.92 / 1.34 | **0.91 / 1.24** | −0.01 / −0.10 | −0.01 – 0.04; 0.04 – 0.15 | 9 / 11 | 0.54 / 0.004 (1.0 / **0.024**) |
+
+**Dataset 3 stress test (confirmatory).** Range features, fixation MAE H / V:
+
+| Test recording | Current | No re-centring | Improvement, mean of H and V | Subjects improved H / V | Wilcoxon p, mean (Holm) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| Right only | 12.45 / 5.56 | 9.01 / 5.65 | **+1.68°** | 7 / 2 | 0.039 (0.078) |
+| Top only | 6.04 / 7.79 | 5.81 / 6.39 | **+0.81°** | 6 / 7 | 0.15 (0.15) |
+| Full recording | 4.42 / 4.46 | 4.23 / 4.51 | +0.08° | 7 / 5 | 0.31 |
+| Random trials, right count | 7.53 / 5.25 | 6.40 / 5.55 | +0.41° | 5 / 2 | 0.64 |
+| Random trials, top count | 7.18 / 4.94 | 6.43 / 5.22 | +0.23° | 7 / 2 | 0.078 |
+| Contiguous block, right count | 6.58 / 4.63 | 5.25 / 4.41 | +0.77° | 7 / 6 | 0.016 |
+| Contiguous block, top count | 5.91 / 5.14 | 4.77 / 4.30 | +0.99° | 6 / 7 | 0.078 |
+
+| Criterion | Result | Met |
+| :--- | :--- | :---: |
+| 1. No harm, Dataset 1 (each axis ≤ +0.10°) | −0.02 / −0.15° | yes |
+| 1. No harm, Dataset 3 | −0.01 / −0.07° | yes |
+| 1. No harm, Dataset 4 | −0.01 / −0.10° | yes |
+| 2. Dataset 3 stress, right only (> 0.10°) | +1.68° | yes |
+| 2. Dataset 3 stress, top only (> 0.10°) | +0.81° | yes |
+| 3. Dataset 2 stress (development) | +1.24 / +1.70° | met before the plan |
+
+All criteria hold. **Decision: adopt** the z-score without re-centring for the real-time track.
+
+Read with its limits:
+- **On normal recordings the change is neutral to slightly better:** every confirmatory dataset's
+  mean improves on both axes, by 0.01–0.15°. The only change significant after Holm is an
+  improvement, Dataset 4 vertical (−0.10°, 11 of 14 subjects). Dataset 1's vertical gain is S1
+  alone (−0.92°); the other five move by −0.12 to +0.09°. The largest single-subject losses are 0.28° (Dataset 3, S4, H) and 0.24°
+  (Dataset 3, S6, V).
+- **The stress-test gain is real in size but not established by test:** right only +1.68° with 7 of
+  8 subjects better horizontally (S2 is 2.4° worse), top only +0.81° with 7 of 8 better vertically.
+  After Holm neither p-value is below 0.05, as the plan anticipated for 8 subjects.
+- **Part of the gain is not about one-sided gaze.** The candidate also helps the shortened controls
+  whose gaze is balanced: +0.77° and +0.99° on contiguous blocks of the same lengths, +0.23–0.41° on
+  random trials. On top-only recordings the gain is no larger than on the matching block. A shorter
+  recording has a shorter first 10%, so its mean is probably dominated by the drift baseline's
+  start-up, which the re-centring then subtracts from the whole recording. The defensible reading
+  is that dropping the re-centring removes an arbitrary per-recording offset, most harmful when
+  recordings are short or gaze is one-sided, not that it solves one-sided gaze: right-only horizontal error is still
+  9.0° against 4.2° on the full recording.
+- **All-window RMSE is not part of the rule and moved little, except on Dataset 3:** 3.90 / 3.06 →
+  3.92 / 2.94 (Dataset 1), 6.38 / 5.52 → 6.80 / 5.79 (Dataset 3), 2.99 / 3.18 → 2.93 / 3.18
+  (Dataset 4). On Dataset 3 the cause is the selection: every fold now picks fixation-only training,
+  where the current pipeline picked weighted training in 2 of 5. Over all 36 fixed candidates,
+  Dataset 3's RMSE changes by −1.01 to +0.31° (median −0.15 / +0.08°).
+- **The weaker candidates gain most.** Over every fixed candidate, fixation MAE falls on median by
+  0.09 / 0.28° (Dataset 1), 0.13 / 0.03° (Dataset 3) and 0.06 / 0.11° (Dataset 4), by up to 1.1°,
+  and rises by at most 0.18°. Engineered features alone gain most (mean of H and V −0.49, −0.33 and
+  −0.27° on Datasets 1, 3 and 4), the context and range candidates −0.04 to −0.18°, presumably
+  because context features already absorb part of the offset. The baseline-only reference of the
+  significance tests is one of these candidates, so the headline's gain over it shrinks.
+- **Nested selection barely moved:** every fold of the candidate picks a 30 s baseline with
+  fixation-only training, as the current pipeline did apart from weighted training in 2 of Dataset
+  3's folds; Dataset 1 picks context instead of range features in one more fold, Dataset 4 in two.
+- **Scope:** the real-time track only. The scale still comes from each recording's first 10%, so
+  the z-score is still not causal.
+
+### After adoption, as the plan requires
+
+**Dataset 2 (development, not part of the decision): its headline changes.** Rerun with the switch
+off, so that every headline row comes from one pipeline:
+
+| Dataset 2 | Current | No re-centring | Change H / V | Subjects improved H / V | Wilcoxon p H / V |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| Nested real-time fixation MAE | 4.49 / 3.81 | **4.31 / 3.75** | −0.18 / −0.06 | 7 / 4 | 0.19 / 0.32 |
+| Nested real-time RMSE | 7.49 / 5.75 | 7.29 / 5.73 | −0.20 / −0.02 | – | – |
+| Stress test, right only (range) | 15.53 / 5.68 | 13.31 / 5.43 | −2.23 / −0.24 | 7 / 5 | – |
+| Stress test, top only (range) | 7.36 / 9.75 | 7.03 / 6.68 | −0.33 / −3.06 | 6 / 7 | – |
+
+- Most of the nested gain is S5 (−1.19° on both axes), whose first 10% held the +73.8° vertical
+  start-up transient. S4 gains 0.61° horizontally; S10 loses 0.50°.
+- The stress test, run through `scripts/range_stress_test.py --no-recentre`, reproduces the
+  development control exactly, as the unit test of the switch implies.
+- `validation.json` was regenerated with these runs, which adds its development section; its
+  confirmatory part and decision are unchanged.
+
+**The significance tests change** (`scripts/subject_statistics.py`, now reading the adopted run;
+the nested-selected model against the 60 s engineered-features-only candidate of the same run).
+That candidate gains more from the change than the headline model does, so the headline's margin
+over it shrinks:
+
+| Real-time, improvement over engineered features only | Before | After | Holm p before → after |
+| :--- | :---: | :---: | :---: |
+| Dataset 1 | 1.79 / 1.55 | 1.60 / 1.18 | 0.070 / 0.070 → 0.094 / 0.094 |
+| Dataset 2 | 1.17 / 0.76 | 0.85 / 0.48 | **0.039 / 0.012 → 0.012 / 0.012** |
+| Dataset 3 | 0.70 / 0.91 | 0.41 / 0.80 | **0.039** / 0.070 → 0.148 / 0.094 |
+| Dataset 4 | 0.98 / 0.93 | 0.93 / 0.88 | **0.001 / 0.001 → 0.001 / 0.001** |
+
+**Dataset 3's horizontal gain is no longer significant** (5 of 8 subjects improve, against 8 of 8).
+Datasets 2 and 4 stay significant on both axes; Dataset 1 still cannot be with 6 subjects.
+
+**The range features matter less.** In the stress test their gain over context features was largely
+the re-centring offset they compensated: on full Dataset 2 recordings it falls from 0.43 / 0.24° to
+−0.02 / 0.12°, and on one-sided recordings from 3.75° (right only, H) to −0.01°. In the nested runs
+the selection still picks them on Datasets 1, 2 and 3 (3, 5 and 5 of 5 folds, Dataset 3 with head
+pose) but in only 1 of 5 Dataset 4 folds, and their margin over context features alone is smaller
+(Dataset 2, 60 s, fixation windows: 0.45 / 0.21° → 0.07 / 0.15°).
+
+Also updated: the README and `docs/manuscript_draft.md` (headline rows, the real-time note, the
+methods' scaling step, the significance results, the stress-test text), and the per-subject and
+nested-candidate figures. Labelled as obtained with re-centring and not rerun: the offline track,
+the deep models, known-start tracking, the within-subject protocol, the peripheral-error and
+balanced-training analyses, and the CPU comparison tables.

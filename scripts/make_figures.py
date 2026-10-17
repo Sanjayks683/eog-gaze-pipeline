@@ -31,6 +31,7 @@ import numpy as np  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
+from scripts.nested_cv import HEADLINE_RUNS  # noqa: E402
 from src.evaluation.known_start import PAPER_KNOWN_START  # noqa: E402
 
 EXPERIMENTS = os.path.join(ROOT, "reports", "experiments")
@@ -220,7 +221,7 @@ def nested_cv_candidates() -> None:
 
 
 def _nested_cv_figure(dataset: str) -> bool:
-    tracks = [(t, _load("nested_cv", dataset, t, "nested_cv_results.json")) for t in ("realtime", "offline")]
+    tracks = [(t, _load("nested_cv", dataset, HEADLINE_RUNS[t], "nested_cv_results.json")) for t in ("realtime", "offline")]
     tracks = [(t, r) for t, r in tracks if r]
     if not tracks:
         return False
