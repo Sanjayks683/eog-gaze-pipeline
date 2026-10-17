@@ -205,3 +205,46 @@ def test_run_nested_picks_the_candidate_that_wins_on_inner_folds():
     assert all(fold["selected"] == {"fixation": "0.1", "rmse": "0.1"} for fold in folds)
     assert np.allclose(selected["fixation"], y + 0.1)
     assert np.allclose(fixed[1.0], y + 1.0)
+
+
+def _nested(per_subject: dict) -> dict:
+    """A minimal nested_cv_results.json with the given nested-selected per-subject fixation MAE."""
+    mean = np.mean(list(per_subject.values()), axis=0)
+    row = {"fixation_mae_per_subject": per_subject, "fixation_mae_h_deg": mean[0], "fixation_mae_v_deg": mean[1],
+           "rmse_h_deg": mean[0], "rmse_v_deg": mean[1]}
+    return {"nested_selected": {"fixation": row, "rmse": row},
+            "folds": [{"selected": {"fixation": "window=30s features=range train=fixation"}}]}
+
+
+def _stress(per_scenario: dict) -> dict:
+    return {"scenarios": {sc: {"range": {"fixation_mae_per_subject": ps}, "context": {"fixation_mae_per_subject": ps}}
+                          for sc, ps in per_scenario.items()}}
+
+
+def test_the_recentring_rule_needs_no_harm_everywhere_and_a_stress_gain_beyond_the_margin():
+    from scripts.recentring_validation import decide, normal_comparison, stress_comparison
+
+    rng = np.random.RandomState(0)
+    subjects = [f"S{i}" for i in range(1, 9)]
+    ref = {s: [2.0 + rng.rand(), 2.0 + rng.rand()] for s in subjects}
+    shifted = lambda d, dh, dv: {s: [v[0] + dh, v[1] + dv] for s, v in d.items()}
+    normal = {d: normal_comparison(_nested(ref), _nested(shifted(ref, 0.05, -0.2)))
+              for d in ("dataset1", "dataset3", "dataset4")}
+    assert np.allclose(normal["dataset1"]["worse_by_deg"], [0.05, -0.2])
+    stress_ref = _stress({"full": ref, "right": shifted(ref, 5, 0), "top": shifted(ref, 0, 5)})
+    good = {"dataset3": stress_comparison(stress_ref, _stress({"full": ref, "right": shifted(ref, 3, 0.1),
+                                                                "top": shifted(ref, -0.1, 2)}))}
+    assert np.isclose(good["dataset3"]["right"]["range"]["improvement_mean_hv_deg"], (2 - 0.1) / 2)
+    assert decide(normal, good)["adopt"]
+
+    # 0.11 deg worse on one axis of one dataset is beyond the margin
+    harmed = dict(normal, dataset4=normal_comparison(_nested(ref), _nested(shifted(ref, 0.11, -1.0))))
+    result = decide(harmed, good)
+    assert not result["adopt"] and not result["criteria"]["no_harm_dataset4"]["met"]
+    # a stress gain no larger than the margin is not an improvement
+    small = {"dataset3": stress_comparison(stress_ref, _stress({"full": ref, "right": shifted(ref, 4.9, 0.0),
+                                                                 "top": shifted(ref, 0, 3)}))}
+    result = decide(normal, small)
+    assert not result["adopt"] and not result["criteria"]["stress_dataset3_right"]["met"]
+    with pytest.raises(ValueError, match="dataset3"):
+        decide({k: v for k, v in normal.items() if k != "dataset3"}, good)

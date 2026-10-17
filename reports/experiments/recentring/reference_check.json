@@ -1,0 +1,78 @@
+{
+  "dataset1": {
+    "config": "configs/dataset1_range_causal_weighted.yaml",
+    "fingerprints_match": {
+      "30s": false,
+      "60s": true,
+      "120s": false
+    },
+    "rebuild": {
+      "window_sec": 30.0,
+      "max_abs_diff_from_cache": 0.0
+    },
+    "refit": {
+      "candidate": "window=30s features=range train=fixation",
+      "fold": 0,
+      "rows": 8498,
+      "max_abs_diff_deg": 0.0
+    },
+    "reproduces": true
+  },
+  "dataset3": {
+    "config": "configs/dataset3_range_head_causal_weighted.yaml",
+    "fingerprints_match": {
+      "30s": false,
+      "60s": false,
+      "120s": false
+    },
+    "rebuild": {
+      "window_sec": 30.0,
+      "max_abs_diff_from_cache": 0.0
+    },
+    "refit": {
+      "candidate": "window=30s features=range+head train=fixation",
+      "fold": 0,
+      "rows": 5417,
+      "max_abs_diff_deg": 0.0
+    },
+    "reproduces": true
+  },
+  "dataset4": {
+    "config": "configs/dataset4_range_causal_weighted.yaml",
+    "fingerprints_match": {
+      "30s": true,
+      "60s": true,
+      "120s": true
+    },
+    "rebuild": {
+      "window_sec": 30.0,
+      "max_abs_diff_from_cache": 0.0
+    },
+    "refit": {
+      "candidate": "window=30s features=range train=fixation",
+      "fold": 0,
+      "rows": 23667,
+      "max_abs_diff_deg": 0.0
+    },
+    "reproduces": true
+  },
+  "dataset2": {
+    "config": "configs/dataset2_range_causal_weighted.yaml",
+    "fingerprints_match": {
+      "30s": true,
+      "60s": true,
+      "120s": true
+    },
+    "rebuild": {
+      "window_sec": 30.0,
+      "max_abs_diff_from_cache": 0.0
+    },
+    "refit": {
+      "candidate": "window=30s features=range train=fixation",
+      "fold": 0,
+      "rows": 11079,
+      "max_abs_diff_deg": 0.0
+    },
+    "reproduces": true
+  }
+}
