@@ -1,0 +1,162 @@
+{
+  "description": "the selected real-time setting with and without inverse-density weighting of training-window target positions",
+  "dataset": "dataset1",
+  "track": "realtime",
+  "window_sec": 30.0,
+  "config": "C:\\Users\\Slegion\\.gemini\\antigravity-ide\\scratch\\eog-gaze-pipeline\\configs\\dataset1_range_causal_weighted.yaml",
+  "bins": 6,
+  "clip": 10.0,
+  "xgb_device": "cuda",
+  "results": {
+    "as_selected": {
+      "rmse_h_deg": 2.2834678720712533,
+      "rmse_v_deg": 2.6951697388022877,
+      "fixation_mae_h_deg": 1.4346773211268158,
+      "fixation_mae_v_deg": 1.7789457407347269,
+      "fixation_mae_h_sd_deg": 0.2575285172567035,
+      "fixation_mae_v_sd_deg": 0.38428191929945477,
+      "n_fixation_windows": 8048,
+      "fixation_mae_per_subject": {
+        "S1": [
+          1.0580689545457989,
+          1.3369309471697302
+        ],
+        "S2": [
+          1.389756093702136,
+          1.577968168976798
+        ],
+        "S3": [
+          1.2923842964830021,
+          1.703164781360672
+        ],
+        "S4": [
+          1.8789839954917087,
+          2.263525744305828
+        ],
+        "S5": [
+          1.6154230788796111,
+          2.3332395590127017
+        ],
+        "S6": [
+          1.3734475076586377,
+          1.4588452435826316
+        ]
+      },
+      "score_fixation": 1.6068115309307713,
+      "score_rmse": 2.4893188054367705,
+      "bands": {
+        "h": {
+          "centre": 0.889,
+          "middle": 2.576,
+          "periphery": 2.307
+        },
+        "v": {
+          "centre": 1.16,
+          "middle": 2.902,
+          "periphery": 2.984
+        }
+      },
+      "runtime_sec": 6
+    },
+    "balanced_sqrt": {
+      "rmse_h_deg": 2.3567710768361,
+      "rmse_v_deg": 2.815539614413305,
+      "fixation_mae_h_deg": 1.5824149246247898,
+      "fixation_mae_v_deg": 2.065977792832364,
+      "fixation_mae_h_sd_deg": 0.27522219243141843,
+      "fixation_mae_v_sd_deg": 0.3945883985608463,
+      "n_fixation_windows": 8048,
+      "fixation_mae_per_subject": {
+        "S1": [
+          1.148745342220631,
+          1.6016068622395625
+        ],
+        "S2": [
+          1.5503290185421912,
+          1.9065237723117867
+        ],
+        "S3": [
+          1.437610581854645,
+          2.008573566165108
+        ],
+        "S4": [
+          1.9931686701282985,
+          2.7064084237143566
+        ],
+        "S5": [
+          1.8492558992104011,
+          2.459777107060596
+        ],
+        "S6": [
+          1.5153800357925713,
+          1.7129770255027728
+        ]
+      },
+      "score_fixation": 1.8241963587285768,
+      "score_rmse": 2.5861553456247024,
+      "bands": {
+        "h": {
+          "centre": 1.164,
+          "middle": 2.4,
+          "periphery": 2.286
+        },
+        "v": {
+          "centre": 1.717,
+          "middle": 2.661,
+          "periphery": 2.683
+        }
+      },
+      "runtime_sec": 6
+    },
+    "balanced_full": {
+      "rmse_h_deg": 2.556828986854441,
+      "rmse_v_deg": 3.3728593938883686,
+      "fixation_mae_h_deg": 1.8432137250520142,
+      "fixation_mae_v_deg": 2.632715594061104,
+      "fixation_mae_h_sd_deg": 0.2833367719899021,
+      "fixation_mae_v_sd_deg": 0.3930958285118366,
+      "n_fixation_windows": 8048,
+      "fixation_mae_per_subject": {
+        "S1": [
+          1.407622040786489,
+          2.1671891005629775
+        ],
+        "S2": [
+          1.897245204175263,
+          2.482215924096224
+        ],
+        "S3": [
+          1.6279916577549796,
+          2.605402118850213
+        ],
+        "S4": [
+          2.2592183203189173,
+          3.328227000050218
+        ],
+        "S5": [
+          2.0968480784551784,
+          2.9243857702283234
+        ],
+        "S6": [
+          1.7703570488212592,
+          2.2888736505786693
+        ]
+      },
+      "score_fixation": 2.237964659556559,
+      "score_rmse": 2.964844190371405,
+      "bands": {
+        "h": {
+          "centre": 1.587,
+          "middle": 2.334,
+          "periphery": 2.24
+        },
+        "v": {
+          "centre": 2.605,
+          "middle": 2.708,
+          "periphery": 2.464
+        }
+      },
+      "runtime_sec": 6
+    }
+  }
+}

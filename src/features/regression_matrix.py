@@ -114,16 +114,21 @@ def save_matrix(path: str, matrix: Dict[str, np.ndarray], fingerprint: str) -> N
     np.savez(path, fingerprint=np.array(fingerprint), **matrix)
 
 
-def load_matrix(path: str, fingerprint: str) -> Optional[Dict[str, np.ndarray]]:
+def load_matrix(path: str, fingerprint: Optional[str]) -> Optional[Dict[str, np.ndarray]]:
     """
     The cached matrix at `path`, or None when it is missing or was built from other settings
     or data (the caller rebuilds). A cache written before fingerprinting is used, with a warning.
+
+    `fingerprint=None` means "whatever is cached", for read-only consumers that score a matrix
+    someone else built and never rebuild it themselves.
     """
     if not os.path.isfile(path):
         return None
     with np.load(path) as f:
         found = str(f["fingerprint"]) if "fingerprint" in f.files else None
         matrix = {k: f[k] for k in f.files if k != "fingerprint"}
+    if fingerprint is None:
+        return matrix
     if found is None:
         warnings.warn(f"{path} predates cache fingerprinting; delete it to rebuild and be sure it matches "
                       "the current settings and data.")

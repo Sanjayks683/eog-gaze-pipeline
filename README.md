@@ -804,6 +804,49 @@ quantiles) keep their configured values and were not part of the selection.
   slightly worse. Nested selection gives 4.37 / 3.88°.
   Results: `reports/experiments/nested_cv/dataset2/realtime_range_settings/`.
 
+#### Where the error sits on the screen
+
+`scripts/peripheral_error.py` scores the nested-CV predictions by how far the target was from the
+centre, in bands of the dataset's own 98th-percentile target amplitude. No training: it reads the
+saved predictions.
+
+| Real-time, fixation MAE H / V (deg) | Centre | Middle | Periphery | Windows at centre |
+| :--- | :---: | :---: | :---: | :---: |
+| Dataset 1 | 0.89 / 1.16 | 2.58 / 2.90 | 2.31 / 2.98 | 66% |
+| Dataset 2 | 4.78 / 3.57 | 4.15 / 3.46 | 4.30 / 4.33 | 34% |
+| Dataset 3 | 3.92 / 3.30 | 3.64 / 3.32 | 4.21 / 5.68 | 42% |
+| Dataset 4 | 0.55 / 0.89 | 1.65 / 1.90 | 1.29 / 2.03 | 58% |
+
+- **Datasets 1 and 4 are centre-heavy by protocol.** Their second cue returns to the centre, so two
+  thirds (Dataset 1) and 58% (Dataset 4) of fixation windows sit in the central band, where error is
+  two to three times lower. Every subject shows the gap: 6 of 6 and 14 of 14 on both axes, mean
+  periphery − centre 1.62 / 2.11° and 0.92 / 1.14°. **Their headline means are therefore
+  centre-weighted**; away from the centre, Dataset 4 is nearer 1.3 / 2.0° than 0.92 / 1.34°.
+- **Dataset 2 is flat** (−0.51 / +0.30° gap), because its cues are spread over the screen. Its error
+  is not an eccentricity effect.
+- **Dataset 3 degrades vertically at the edges** (3.30 → 5.68°, 7 of 8 subjects), the hardest
+  condition in the project: free head, vertical, peripheral.
+
+**Can weighting fix it?** `scripts/balanced_training.py` reruns each dataset's selected setting with
+training windows weighted by the inverse density of their target position (full, and a square-root
+compromise):
+
+| Dataset 4, real-time | Overall | Centre | Periphery |
+| :--- | :---: | :---: | :---: |
+| As selected | **0.91 / 1.32** | 0.56 / 0.89 | 1.27 / 1.94 |
+| Balanced, square root | 0.96 / 1.45 | 0.75 / 1.26 | 1.15 / 1.68 |
+| Balanced, full | 1.09 / 1.66 | 1.03 / 1.72 | **1.04 / 1.49** |
+
+- **It redistributes error, it does not reduce it.** Full balancing cuts Dataset 4's peripheral error
+  by 18% horizontally and 23% vertically, and roughly doubles the central error; the overall mean
+  gets worse. The square-root variant lands in between, monotonically.
+- **On Dataset 1 the trade is clearly bad:** peripheral horizontal error improves 3% (2.31 → 2.24°)
+  while central error rises 78% (0.89 → 1.59°).
+- **Reading:** the central advantage is a property of where the targets are, not a modelling trick,
+  and the choice of weighting is an application decision — uniform accuracy across the screen, or
+  the best average. Results: `reports/experiments/peripheral/` and
+  `reports/experiments/balanced_training/`.
+
 #### Nested cross-validation (Dataset 1)
 
 The same 27-combination search on Dataset 1 (6 subjects, settings from

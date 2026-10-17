@@ -1,0 +1,954 @@
+{
+  "description": "fixation MAE by target eccentricity, from the nested-CV predictions selected by fixation MAE",
+  "bands": [
+    "centre",
+    "middle",
+    "periphery"
+  ],
+  "results": {
+    "dataset1": {
+      "realtime": {
+        "axes": {
+          "h": {
+            "scale_deg": 22.04,
+            "bands": [
+              {
+                "band": "centre",
+                "limits_deg": [
+                  0.0,
+                  7.35
+                ],
+                "mae_deg": 0.882,
+                "share_of_windows": 0.658
+              },
+              {
+                "band": "middle",
+                "limits_deg": [
+                  7.35,
+                  14.69
+                ],
+                "mae_deg": 2.566,
+                "share_of_windows": 0.152
+              },
+              {
+                "band": "periphery",
+                "limits_deg": [
+                  14.69,
+                  22.04
+                ],
+                "mae_deg": 2.285,
+                "share_of_windows": 0.17
+              }
+            ]
+          },
+          "v": {
+            "scale_deg": 12.65,
+            "bands": [
+              {
+                "band": "centre",
+                "limits_deg": [
+                  0.0,
+                  4.22
+                ],
+                "mae_deg": 1.29,
+                "share_of_windows": 0.672
+              },
+              {
+                "band": "middle",
+                "limits_deg": [
+                  4.22,
+                  8.43
+                ],
+                "mae_deg": 3.054,
+                "share_of_windows": 0.157
+              },
+              {
+                "band": "periphery",
+                "limits_deg": [
+                  8.43,
+                  12.65
+                ],
+                "mae_deg": 2.995,
+                "share_of_windows": 0.152
+              }
+            ]
+          }
+        },
+        "per_subject_gap_deg": {
+          "S1": [
+            1.212,
+            1.315
+          ],
+          "S2": [
+            1.53,
+            1.907
+          ],
+          "S3": [
+            1.88,
+            2.019
+          ],
+          "S4": [
+            2.518,
+            1.97
+          ],
+          "S5": [
+            1.105,
+            3.051
+          ],
+          "S6": [
+            1.498,
+            2.397
+          ]
+        },
+        "subjects_worse_at_periphery": {
+          "h": 6,
+          "v": 6,
+          "of": 6
+        },
+        "mean_gap_deg": [
+          1.624,
+          2.11
+        ]
+      },
+      "offline": {
+        "axes": {
+          "h": {
+            "scale_deg": 22.04,
+            "bands": [
+              {
+                "band": "centre",
+                "limits_deg": [
+                  0.0,
+                  7.35
+                ],
+                "mae_deg": 0.74,
+                "share_of_windows": 0.658
+              },
+              {
+                "band": "middle",
+                "limits_deg": [
+                  7.35,
+                  14.69
+                ],
+                "mae_deg": 2.179,
+                "share_of_windows": 0.152
+              },
+              {
+                "band": "periphery",
+                "limits_deg": [
+                  14.69,
+                  22.04
+                ],
+                "mae_deg": 2.089,
+                "share_of_windows": 0.17
+              }
+            ]
+          },
+          "v": {
+            "scale_deg": 12.65,
+            "bands": [
+              {
+                "band": "centre",
+                "limits_deg": [
+                  0.0,
+                  4.22
+                ],
+                "mae_deg": 0.918,
+                "share_of_windows": 0.672
+              },
+              {
+                "band": "middle",
+                "limits_deg": [
+                  4.22,
+                  8.43
+                ],
+                "mae_deg": 2.755,
+                "share_of_windows": 0.157
+              },
+              {
+                "band": "periphery",
+                "limits_deg": [
+                  8.43,
+                  12.65
+                ],
+                "mae_deg": 2.536,
+                "share_of_windows": 0.152
+              }
+            ]
+          }
+        },
+        "per_subject_gap_deg": {
+          "S1": [
+            1.322,
+            1.137
+          ],
+          "S2": [
+            1.808,
+            1.967
+          ],
+          "S3": [
+            1.696,
+            1.892
+          ],
+          "S4": [
+            2.074,
+            2.495
+          ],
+          "S5": [
+            0.944,
+            2.557
+          ],
+          "S6": [
+            1.324,
+            2.413
+          ]
+        },
+        "subjects_worse_at_periphery": {
+          "h": 6,
+          "v": 6,
+          "of": 6
+        },
+        "mean_gap_deg": [
+          1.528,
+          2.077
+        ]
+      }
+    },
+    "dataset2": {
+      "realtime": {
+        "axes": {
+          "h": {
+            "scale_deg": 25.56,
+            "bands": [
+              {
+                "band": "centre",
+                "limits_deg": [
+                  0.0,
+                  8.52
+                ],
+                "mae_deg": 4.782,
+                "share_of_windows": 0.336
+              },
+              {
+                "band": "middle",
+                "limits_deg": [
+                  8.52,
+                  17.04
+                ],
+                "mae_deg": 4.154,
+                "share_of_windows": 0.338
+              },
+              {
+                "band": "periphery",
+                "limits_deg": [
+                  17.04,
+                  25.56
+                ],
+                "mae_deg": 4.304,
+                "share_of_windows": 0.306
+              }
+            ]
+          },
+          "v": {
+            "scale_deg": 14.93,
+            "bands": [
+              {
+                "band": "centre",
+                "limits_deg": [
+                  0.0,
+                  4.98
+                ],
+                "mae_deg": 3.569,
+                "share_of_windows": 0.361
+              },
+              {
+                "band": "middle",
+                "limits_deg": [
+                  4.98,
+                  9.95
+                ],
+                "mae_deg": 3.456,
+                "share_of_windows": 0.347
+              },
+              {
+                "band": "periphery",
+                "limits_deg": [
+                  9.95,
+                  14.93
+                ],
+                "mae_deg": 4.327,
+                "share_of_windows": 0.271
+              }
+            ]
+          }
+        },
+        "per_subject_gap_deg": {
+          "S1": [
+            -0.629,
+            -0.963
+          ],
+          "S10": [
+            -0.001,
+            1.889
+          ],
+          "S2": [
+            -0.738,
+            -0.3
+          ],
+          "S3": [
+            -1.226,
+            -0.83
+          ],
+          "S4": [
+            -0.06,
+            -0.13
+          ],
+          "S5": [
+            -2.109,
+            3.736
+          ],
+          "S6": [
+            -0.65,
+            -0.805
+          ],
+          "S7": [
+            0.202,
+            0.385
+          ],
+          "S8": [
+            0.106,
+            0.468
+          ],
+          "S9": [
+            -0.031,
+            -0.449
+          ]
+        },
+        "subjects_worse_at_periphery": {
+          "h": 2,
+          "v": 4,
+          "of": 10
+        },
+        "mean_gap_deg": [
+          -0.514,
+          0.3
+        ]
+      },
+      "offline": {
+        "axes": {
+          "h": {
+            "scale_deg": 25.56,
+            "bands": [
+              {
+                "band": "centre",
+                "limits_deg": [
+                  0.0,
+                  8.52
+                ],
+                "mae_deg": 3.176,
+                "share_of_windows": 0.336
+              },
+              {
+                "band": "middle",
+                "limits_deg": [
+                  8.52,
+                  17.04
+                ],
+                "mae_deg": 3.116,
+                "share_of_windows": 0.338
+              },
+              {
+                "band": "periphery",
+                "limits_deg": [
+                  17.04,
+                  25.56
+                ],
+                "mae_deg": 2.935,
+                "share_of_windows": 0.306
+              }
+            ]
+          },
+          "v": {
+            "scale_deg": 14.93,
+            "bands": [
+              {
+                "band": "centre",
+                "limits_deg": [
+                  0.0,
+                  4.98
+                ],
+                "mae_deg": 3.293,
+                "share_of_windows": 0.361
+              },
+              {
+                "band": "middle",
+                "limits_deg": [
+                  4.98,
+                  9.95
+                ],
+                "mae_deg": 3.142,
+                "share_of_windows": 0.347
+              },
+              {
+                "band": "periphery",
+                "limits_deg": [
+                  9.95,
+                  14.93
+                ],
+                "mae_deg": 3.605,
+                "share_of_windows": 0.271
+              }
+            ]
+          }
+        },
+        "per_subject_gap_deg": {
+          "S1": [
+            -0.715,
+            -1.192
+          ],
+          "S10": [
+            0.325,
+            1.753
+          ],
+          "S2": [
+            -0.831,
+            -0.593
+          ],
+          "S3": [
+            -1.256,
+            -1.093
+          ],
+          "S4": [
+            -1.22,
+            0.216
+          ],
+          "S5": [
+            -0.624,
+            3.226
+          ],
+          "S6": [
+            0.877,
+            -0.611
+          ],
+          "S7": [
+            0.741,
+            -0.241
+          ],
+          "S8": [
+            0.185,
+            0.531
+          ],
+          "S9": [
+            -0.62,
+            0.411
+          ]
+        },
+        "subjects_worse_at_periphery": {
+          "h": 4,
+          "v": 5,
+          "of": 10
+        },
+        "mean_gap_deg": [
+          -0.314,
+          0.241
+        ]
+      }
+    },
+    "dataset3": {
+      "realtime": {
+        "axes": {
+          "h": {
+            "scale_deg": 20.63,
+            "bands": [
+              {
+                "band": "centre",
+                "limits_deg": [
+                  0.0,
+                  6.88
+                ],
+                "mae_deg": 3.919,
+                "share_of_windows": 0.42
+              },
+              {
+                "band": "middle",
+                "limits_deg": [
+                  6.88,
+                  13.75
+                ],
+                "mae_deg": 3.638,
+                "share_of_windows": 0.358
+              },
+              {
+                "band": "periphery",
+                "limits_deg": [
+                  13.75,
+                  20.63
+                ],
+                "mae_deg": 4.206,
+                "share_of_windows": 0.201
+              }
+            ]
+          },
+          "v": {
+            "scale_deg": 15.8,
+            "bands": [
+              {
+                "band": "centre",
+                "limits_deg": [
+                  0.0,
+                  5.27
+                ],
+                "mae_deg": 3.297,
+                "share_of_windows": 0.451
+              },
+              {
+                "band": "middle",
+                "limits_deg": [
+                  5.27,
+                  10.53
+                ],
+                "mae_deg": 3.323,
+                "share_of_windows": 0.395
+              },
+              {
+                "band": "periphery",
+                "limits_deg": [
+                  10.53,
+                  15.8
+                ],
+                "mae_deg": 5.685,
+                "share_of_windows": 0.134
+              }
+            ]
+          }
+        },
+        "per_subject_gap_deg": {
+          "S1": [
+            2.428,
+            0.556
+          ],
+          "S2": [
+            -0.977,
+            0.609
+          ],
+          "S3": [
+            0.443,
+            2.899
+          ],
+          "S4": [
+            0.988,
+            1.886
+          ],
+          "S5": [
+            2.199,
+            1.944
+          ],
+          "S6": [
+            -1.54,
+            0.571
+          ],
+          "S7": [
+            -0.975,
+            0.908
+          ],
+          "S8": [
+            -1.985,
+            -0.234
+          ]
+        },
+        "subjects_worse_at_periphery": {
+          "h": 4,
+          "v": 7,
+          "of": 8
+        },
+        "mean_gap_deg": [
+          0.073,
+          1.142
+        ]
+      },
+      "offline": {
+        "axes": {
+          "h": {
+            "scale_deg": 20.63,
+            "bands": [
+              {
+                "band": "centre",
+                "limits_deg": [
+                  0.0,
+                  6.88
+                ],
+                "mae_deg": 3.567,
+                "share_of_windows": 0.42
+              },
+              {
+                "band": "middle",
+                "limits_deg": [
+                  6.88,
+                  13.75
+                ],
+                "mae_deg": 3.466,
+                "share_of_windows": 0.358
+              },
+              {
+                "band": "periphery",
+                "limits_deg": [
+                  13.75,
+                  20.63
+                ],
+                "mae_deg": 4.086,
+                "share_of_windows": 0.201
+              }
+            ]
+          },
+          "v": {
+            "scale_deg": 15.8,
+            "bands": [
+              {
+                "band": "centre",
+                "limits_deg": [
+                  0.0,
+                  5.27
+                ],
+                "mae_deg": 3.046,
+                "share_of_windows": 0.451
+              },
+              {
+                "band": "middle",
+                "limits_deg": [
+                  5.27,
+                  10.53
+                ],
+                "mae_deg": 2.904,
+                "share_of_windows": 0.395
+              },
+              {
+                "band": "periphery",
+                "limits_deg": [
+                  10.53,
+                  15.8
+                ],
+                "mae_deg": 4.699,
+                "share_of_windows": 0.134
+              }
+            ]
+          }
+        },
+        "per_subject_gap_deg": {
+          "S1": [
+            2.738,
+            0.986
+          ],
+          "S2": [
+            -0.615,
+            0.471
+          ],
+          "S3": [
+            1.148,
+            1.233
+          ],
+          "S4": [
+            0.318,
+            2.266
+          ],
+          "S5": [
+            3.468,
+            1.826
+          ],
+          "S6": [
+            -1.6,
+            -0.713
+          ],
+          "S7": [
+            -1.334,
+            0.714
+          ],
+          "S8": [
+            -0.87,
+            -0.713
+          ]
+        },
+        "subjects_worse_at_periphery": {
+          "h": 4,
+          "v": 6,
+          "of": 8
+        },
+        "mean_gap_deg": [
+          0.407,
+          0.759
+        ]
+      }
+    },
+    "dataset4": {
+      "realtime": {
+        "axes": {
+          "h": {
+            "scale_deg": 12.0,
+            "bands": [
+              {
+                "band": "centre",
+                "limits_deg": [
+                  0.0,
+                  4.0
+                ],
+                "mae_deg": 0.553,
+                "share_of_windows": 0.584
+              },
+              {
+                "band": "middle",
+                "limits_deg": [
+                  4.0,
+                  8.0
+                ],
+                "mae_deg": 1.646,
+                "share_of_windows": 0.166
+              },
+              {
+                "band": "periphery",
+                "limits_deg": [
+                  8.0,
+                  12.0
+                ],
+                "mae_deg": 1.294,
+                "share_of_windows": 0.25
+              }
+            ]
+          },
+          "v": {
+            "scale_deg": 12.0,
+            "bands": [
+              {
+                "band": "centre",
+                "limits_deg": [
+                  0.0,
+                  4.0
+                ],
+                "mae_deg": 0.884,
+                "share_of_windows": 0.584
+              },
+              {
+                "band": "middle",
+                "limits_deg": [
+                  4.0,
+                  8.0
+                ],
+                "mae_deg": 1.899,
+                "share_of_windows": 0.166
+              },
+              {
+                "band": "periphery",
+                "limits_deg": [
+                  8.0,
+                  12.0
+                ],
+                "mae_deg": 2.026,
+                "share_of_windows": 0.25
+              }
+            ]
+          }
+        },
+        "per_subject_gap_deg": {
+          "S1": [
+            0.705,
+            0.73
+          ],
+          "S10": [
+            0.943,
+            1.833
+          ],
+          "S11": [
+            0.5,
+            0.619
+          ],
+          "S12": [
+            0.509,
+            0.312
+          ],
+          "S13": [
+            0.688,
+            0.725
+          ],
+          "S14": [
+            1.203,
+            2.66
+          ],
+          "S2": [
+            0.449,
+            0.586
+          ],
+          "S3": [
+            1.418,
+            2.467
+          ],
+          "S4": [
+            1.731,
+            1.111
+          ],
+          "S5": [
+            0.578,
+            0.257
+          ],
+          "S6": [
+            0.52,
+            0.802
+          ],
+          "S7": [
+            2.466,
+            1.919
+          ],
+          "S8": [
+            0.549,
+            1.158
+          ],
+          "S9": [
+            0.678,
+            0.796
+          ]
+        },
+        "subjects_worse_at_periphery": {
+          "h": 14,
+          "v": 14,
+          "of": 14
+        },
+        "mean_gap_deg": [
+          0.924,
+          1.141
+        ]
+      },
+      "offline": {
+        "axes": {
+          "h": {
+            "scale_deg": 12.0,
+            "bands": [
+              {
+                "band": "centre",
+                "limits_deg": [
+                  0.0,
+                  4.0
+                ],
+                "mae_deg": 0.389,
+                "share_of_windows": 0.584
+              },
+              {
+                "band": "middle",
+                "limits_deg": [
+                  4.0,
+                  8.0
+                ],
+                "mae_deg": 1.332,
+                "share_of_windows": 0.166
+              },
+              {
+                "band": "periphery",
+                "limits_deg": [
+                  8.0,
+                  12.0
+                ],
+                "mae_deg": 0.846,
+                "share_of_windows": 0.25
+              }
+            ]
+          },
+          "v": {
+            "scale_deg": 12.0,
+            "bands": [
+              {
+                "band": "centre",
+                "limits_deg": [
+                  0.0,
+                  4.0
+                ],
+                "mae_deg": 0.653,
+                "share_of_windows": 0.584
+              },
+              {
+                "band": "middle",
+                "limits_deg": [
+                  4.0,
+                  8.0
+                ],
+                "mae_deg": 1.591,
+                "share_of_windows": 0.166
+              },
+              {
+                "band": "periphery",
+                "limits_deg": [
+                  8.0,
+                  12.0
+                ],
+                "mae_deg": 1.489,
+                "share_of_windows": 0.25
+              }
+            ]
+          }
+        },
+        "per_subject_gap_deg": {
+          "S1": [
+            0.722,
+            0.594
+          ],
+          "S10": [
+            0.871,
+            1.809
+          ],
+          "S11": [
+            0.545,
+            0.777
+          ],
+          "S12": [
+            0.438,
+            0.585
+          ],
+          "S13": [
+            0.77,
+            0.767
+          ],
+          "S14": [
+            1.19,
+            2.777
+          ],
+          "S2": [
+            0.425,
+            0.582
+          ],
+          "S3": [
+            0.955,
+            1.889
+          ],
+          "S4": [
+            1.155,
+            0.348
+          ],
+          "S5": [
+            0.557,
+            -0.195
+          ],
+          "S6": [
+            0.488,
+            0.562
+          ],
+          "S7": [
+            1.296,
+            1.523
+          ],
+          "S8": [
+            0.613,
+            1.055
+          ],
+          "S9": [
+            0.665,
+            0.959
+          ]
+        },
+        "subjects_worse_at_periphery": {
+          "h": 14,
+          "v": 13,
+          "of": 14
+        },
+        "mean_gap_deg": [
+          0.764,
+          1.002
+        ]
+      }
+    }
+  }
+}
