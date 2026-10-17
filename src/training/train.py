@@ -21,7 +21,7 @@ import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader, TensorDataset
 
-from src.config import CFG, get_device
+from src.config import CFG, get_device, preprocessing_fingerprint_settings
 from src.evaluation.metrics import compute_fixation_metrics
 from src.models.deep_multitask import MultiTaskLoss, build_model, build_loss
 from src.training.cv_splits import FoldList
@@ -78,7 +78,7 @@ def config_fingerprint(input_shape: Tuple[int, ...], data: Optional[str] = None,
     # Context features and the evaluation-only fixation definition never reach a deep
     # model without model.context_features, so they must not invalidate its checkpoints
     # (nor must the context switches themselves, which older checkpoints predate).
-    preprocessing_cfg = dataclasses.asdict(CFG.preprocessing)
+    preprocessing_cfg = preprocessing_fingerprint_settings()
     if not CFG.model.context_features:
         for key in ("context_features", "context_dim"):
             model_cfg.pop(key, None)

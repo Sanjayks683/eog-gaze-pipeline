@@ -210,3 +210,75 @@ def test_zscore_per_subject_no_leakage():
     assert abs(std_A - std_B) > 10, \
         "Different subjects should have different stds before normalization"
 
+
+
+def _offset_start_trial(n=2560, fs=256.0, seed=0):
+    """A recording whose first 10% holds a large offset, as Dataset 2's start-up transients do."""
+    from src.data.schema import Trial
+
+    rng = np.random.RandomState(seed)
+    h = rng.randn(n) * 3.0
+    h[: n // 10] += 40.0
+    v = rng.randn(n) * 2.0 - 5.0
+    return Trial("S1", "S1_trial", "dataset2", "bipolar", fs, channels={"H": h, "V": v})
+
+
+def test_zscore_without_recentring_keeps_the_zero_and_the_scale(monkeypatch):
+    """zscore_recentre off: divide by the rest-segment std only; the mean is not subtracted."""
+    from src.config import CFG
+    from src.preprocessing.normalize import zscore_per_subject
+
+    trial = _offset_start_trial()
+    recentred, stats = zscore_per_subject([trial], inplace=False)
+    monkeypatch.setattr(CFG.preprocessing, "zscore_recentre", False)
+    kept, stats_kept = zscore_per_subject([trial], inplace=False)
+
+    assert stats_kept == stats  # the same scale (and the same rest mean, merely not applied)
+    for ch in ("H", "V"):
+        mean, std = stats[ch][("dataset2", "S1")]
+        assert abs(mean) > 1.0
+        x = trial.channels[ch]
+        assert np.allclose(recentred[0].channels[ch], (x - mean) / std)
+        assert np.allclose(kept[0].channels[ch], x / std)
+
+
+def test_no_recentring_matches_the_drift_free_hook_with_the_standard_baseline(monkeypatch):
+    """
+    The development evidence (scripts/gaze_aware_drift.py --gaze none) passed the configured
+    baseline through the drift-free hook; the switch must give the same signal.
+    """
+    import copy
+
+    from src.config import CFG
+    from src.preprocessing.filtering import remove_baseline_drift
+    from src.preprocessing.normalize import preprocess_trials
+
+    trial = _offset_start_trial()
+    hooked = copy.deepcopy(trial)
+    hooked.metadata["drift_free"] = {ch: remove_baseline_drift(np.asarray(trial.channels[ch], dtype=np.float64),
+                                                               trial.fs) for ch in ("H", "V")}
+    via_hook = preprocess_trials([hooked])[0]
+    default = preprocess_trials([copy.deepcopy(trial)])[0]
+    monkeypatch.setattr(CFG.preprocessing, "zscore_recentre", False)
+    via_switch = preprocess_trials([copy.deepcopy(trial)])[0]
+
+    for ch in ("H", "V"):
+        assert np.allclose(via_switch.channels[ch], via_hook.channels[ch])
+        assert not np.allclose(via_switch.channels[ch], default.channels[ch])
+    assert via_switch.metadata["zscore_std"] == default.metadata["zscore_std"]
+
+
+def test_the_recentring_switch_at_its_default_leaves_cache_fingerprints_alone(monkeypatch):
+    import dataclasses
+
+    from src.config import CFG, preprocessing_fingerprint_settings
+    from src.features.regression_matrix import matrix_fingerprint
+
+    trial = _offset_start_trial()
+    settings = preprocessing_fingerprint_settings()
+    assert "zscore_recentre" not in settings  # as the payload was before the switch existed
+    assert settings == {k: v for k, v in dataclasses.asdict(CFG.preprocessing).items() if k != "zscore_recentre"}
+    before = matrix_fingerprint([trial])
+    monkeypatch.setattr(CFG.preprocessing, "zscore_recentre", False)
+    assert preprocessing_fingerprint_settings()["zscore_recentre"] is False
+    assert matrix_fingerprint([trial]) != before

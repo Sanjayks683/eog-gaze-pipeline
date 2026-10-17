@@ -30,6 +30,10 @@ scored on the same windows (anchors and windows before the first anchor excluded
 
     python scripts/range_stress_test.py --config configs/dataset2_range_causal_weighted.yaml
 
+--no-recentre z-scores by scale only, keeping the drift baseline's zero
+(preprocessing.zscore_recentre, docs/recentring_plan.md), and writes
+range_stress_test_no_recentre.json.
+
 Results: reports/experiments/range_stress_test/<dataset>/.
 """
 
@@ -164,10 +168,15 @@ def main() -> None:
     parser.add_argument("--config", required=True)
     parser.add_argument("--xgb-device", default="cuda")
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--no-recentre", action="store_true",
+                        help="z-score by scale only, keeping the drift baseline's zero")
     args = parser.parse_args()
 
     load_config_from_yaml(args.config)
     CFG.cv.xgb_device = args.xgb_device
+    if args.no_recentre:
+        CFG.preprocessing.zscore_recentre = False
+    out_name = "range_stress_test" + ("" if CFG.preprocessing.zscore_recentre else "_no_recentre") + ".json"
     dataset = "_".join(CFG.data.datasets_to_load)
     root = CFG.paths.project_root
     out_dir = os.path.join(root, "reports", "experiments", "range_stress_test", dataset)
@@ -202,7 +211,8 @@ def main() -> None:
         for skew in SKEWS:
             scenario_masks[f"block_{skew}"][t.subject_id] = keep_mask(c, f"block_{skew}", block_rng, counts)
 
-    results = {"dataset": dataset, "config": args.config, "xgb_device": CFG.cv.xgb_device, "scenarios": {}}
+    results = {"dataset": dataset, "config": args.config, "xgb_device": CFG.cv.xgb_device,
+               "zscore_recentre": CFG.preprocessing.zscore_recentre, "scenarios": {}}
     for scenario, masks in scenario_masks.items():
         spliced = [splice(t, cues[t.subject_id], masks[t.subject_id]) for t in trials]
         matrix = full if scenario == "full" else build_feature_matrix(spliced)
@@ -241,9 +251,9 @@ def main() -> None:
             print(f"{'':15s} {name:7s} anchored every 60 s {a['anchored']['fixation_mae_h_deg']:.2f} / "
                   f"{a['anchored']['fixation_mae_v_deg']:.2f} vs plain {a['plain_same_windows']['fixation_mae_h_deg']:.2f} / "
                   f"{a['plain_same_windows']['fixation_mae_v_deg']:.2f}", flush=True)
-        with open(os.path.join(out_dir, "range_stress_test.json"), "w") as f:
+        with open(os.path.join(out_dir, out_name), "w") as f:
             json.dump(results, f, indent=2)
-    print(f"Saved {os.path.join(out_dir, 'range_stress_test.json')}")
+    print(f"Saved {os.path.join(out_dir, out_name)}")
 
 
 if __name__ == "__main__":

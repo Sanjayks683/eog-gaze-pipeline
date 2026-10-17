@@ -22,6 +22,9 @@ and mean of horizontal and vertical RMSE.
 
 The config supplies the dataset, channels and context/range settings; the track sets
 the baseline method (realtime: past-only robust line, offline: centred robust mean).
+--no-recentre z-scores by scale only, keeping the drift baseline's zero
+(preprocessing.zscore_recentre, docs/recentring_plan.md); its results and caches carry
+the suffix _no_recentre after the track name.
 Results: reports/experiments/nested_cv/<dataset>/<track>/; feature caches and
 predictions: data/processed_nested/<dataset>/ (git-ignored). run_nested() and
 save_results() are shared with scripts/nested_range_settings.py.
@@ -92,11 +95,16 @@ def select_feature_sets(matrix: dict) -> dict:
     return {name: blocks for name, blocks in FEATURE_SETS.items() if "head" not in blocks}
 
 
+def run_label(track: str) -> str:
+    """The track name, plus _no_recentre when the z-score keeps the drift baseline's zero."""
+    return track + ("" if CFG.preprocessing.zscore_recentre else "_no_recentre")
+
+
 def load_matrices(track: str, trials, cache_dir: str) -> dict:
     method, causal = TRACKS[track]
     matrices = {}
     for window in WINDOWS_SEC:
-        path = os.path.join(cache_dir, f"{track}_{window:g}s.npz")
+        path = os.path.join(cache_dir, f"{run_label(track)}_{window:g}s.npz")
         # The fingerprint covers the preprocessing settings, so set them before computing it.
         CFG.preprocessing.drift_removal_method = method
         CFG.preprocessing.baseline_window_sec = window
@@ -191,13 +199,17 @@ def main() -> None:
     parser.add_argument("--config", required=True)
     parser.add_argument("--track", choices=sorted(TRACKS), required=True)
     parser.add_argument("--xgb-device", default="cuda")
+    parser.add_argument("--no-recentre", action="store_true",
+                        help="z-score by scale only, keeping the drift baseline's zero")
     args = parser.parse_args()
 
     load_config_from_yaml(args.config)
     CFG.cv.xgb_device = args.xgb_device
+    if args.no_recentre:
+        CFG.preprocessing.zscore_recentre = False
     dataset = "_".join(CFG.data.datasets_to_load)
     root = CFG.paths.project_root
-    out_dir = os.path.join(root, "reports", "experiments", "nested_cv", dataset, args.track)
+    out_dir = os.path.join(root, "reports", "experiments", "nested_cv", dataset, run_label(args.track))
     cache_dir = os.path.join(root, "data", "processed_nested", dataset)
     os.makedirs(cache_dir, exist_ok=True)
 
@@ -221,10 +233,11 @@ def main() -> None:
                        "windows for XGBoost; outer 5-fold GroupKFold, inner 4-fold GroupKFold on training subjects.",
         "dataset": dataset, "track": args.track, "config": args.config, "xgb_device": CFG.cv.xgb_device,
         "baseline_method": TRACKS[args.track][0], "baseline_causal": TRACKS[args.track][1],
+        "zscore_recentre": CFG.preprocessing.zscore_recentre,
     }
     save_results(out_dir, header, candidates, describe, y, subjects, fixation, selected_pred, fixed_pred,
                  folds_report, runtime)
-    np.savez(os.path.join(cache_dir, f"{args.track}_predictions.npz"), y=y, subject=subjects, fixation=fixation,
+    np.savez(os.path.join(cache_dir, f"{run_label(args.track)}_predictions.npz"), y=y, subject=subjects, fixation=fixation,
              **{f"selected_{crit}": p for crit, p in selected_pred.items()},
              **{f"fixed_{i}": fixed_pred[c] for i, c in enumerate(candidates)},
              candidate_names=np.array([describe(c) for c in candidates]))

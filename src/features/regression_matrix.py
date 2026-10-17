@@ -23,7 +23,7 @@ from typing import Dict, List, Optional
 
 import numpy as np
 
-from src.config import CFG
+from src.config import CFG, preprocessing_fingerprint_settings
 from src.data.datasets import make_regression_targets
 from src.data.loaders import load_all_datasets
 from src.data.schema import Trial
@@ -92,7 +92,7 @@ def matrix_fingerprint(trials: List[Trial]) -> str:
         return hashlib.sha256(np.array(a.shape).tobytes() + np.nan_to_num(sample).tobytes()).hexdigest()[:12]
 
     payload = {
-        "preprocessing": dataclasses.asdict(CFG.preprocessing),
+        "preprocessing": preprocessing_fingerprint_settings(),
         "segmentation": {k: getattr(CFG.segmentation, k) for k in ("window_ms", "stride_ms", "fixation_settle_ms")},
         "data": dataclasses.asdict(CFG.data),
         # Every channel, the targets and the head pose, not just H and V: a changed label stream,

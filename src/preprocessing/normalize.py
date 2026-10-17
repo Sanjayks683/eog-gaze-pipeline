@@ -21,6 +21,7 @@ from typing import Dict, List, Optional, Tuple
 
 import numpy as np
 
+from src.config import CFG
 from src.data.schema import Trial
 from src.preprocessing.blink import get_rest_segment
 
@@ -92,7 +93,9 @@ def zscore_per_subject(
 
     Mean and std are computed from each subject's rest segments only
     (pre-saccade periods), not the full trial, to avoid drift or blink
-    contamination.
+    contamination. With CFG.preprocessing.zscore_recentre off the mean is not
+    subtracted: the signal keeps the drift baseline's zero and is divided by
+    the std only.
 
     Parameters
     ----------
@@ -127,10 +130,10 @@ def zscore_per_subject(
                 )
                 continue
             mean, std = stats_dict[ch][subject_key(trial)]
-            if ch in trial.metadata.get("drift_free", {}):
-                # A supplied drift-free channel already has a meaningful zero (a gaze-aware
-                # baseline's zero is gaze at the screen centre). Re-centring it on the recording's
-                # first 10% would subtract whatever gaze offset that stretch happened to hold.
+            if not CFG.preprocessing.zscore_recentre or ch in trial.metadata.get("drift_free", {}):
+                # The drift baseline already sets the signal's zero (a gaze-aware baseline's zero
+                # is gaze at the screen centre). Re-centring on the recording's first 10% would
+                # subtract whatever gaze offset or start-up transient that stretch happened to hold.
                 mean = 0.0
             t.channels[ch] = zscore_trial(t.channels[ch], mean, std)
         normalized.append(t)
@@ -175,7 +178,7 @@ def apply_saved_stats(
                 )
                 continue
             mean, std = stats_dict[ch][subject_key(trial)]
-            t.channels[ch] = zscore_trial(t.channels[ch], mean, std)
+            t.channels[ch] = zscore_trial(t.channels[ch], mean if CFG.preprocessing.zscore_recentre else 0.0, std)
         result.append(t)
     return result
 

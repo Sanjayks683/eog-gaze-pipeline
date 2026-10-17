@@ -42,6 +42,10 @@ class PreprocessingConfig:
     # Head-pose context features (window mean of yaw / pitch / roll and its difference from
     # their rolling mean over baseline_window_sec); needs head pose, i.e. Dataset 3.
     context_head_pose: bool = False
+    # Per-subject z-score: True subtracts the mean of each recording's rest segment (in
+    # practice its first 10%, since no recording marks a first saccade); False keeps the
+    # drift baseline's zero and divides by the scale only (docs/recentring_plan.md).
+    zscore_recentre: bool = True
     use_augmentation: bool = True
 
 @dataclass
@@ -249,6 +253,19 @@ def get_device():
     if CFG.device.auto_detect_cuda and torch.cuda.is_available():
         return torch.device("cuda")
     return torch.device("cpu")
+
+
+def preprocessing_fingerprint_settings() -> dict:
+    """
+    CFG.preprocessing as feature-cache and checkpoint fingerprints see it. zscore_recentre is
+    left out at its default (on), so everything written before the switch existed stays valid;
+    turned off, it is part of the fingerprint.
+    """
+    import dataclasses
+    settings = dataclasses.asdict(CFG.preprocessing)
+    if settings.get("zscore_recentre", True):
+        settings.pop("zscore_recentre", None)
+    return settings
 
 
 def window_samples(fs: float) -> int:
