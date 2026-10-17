@@ -146,8 +146,10 @@ def known_start() -> None:
     _save(fig, "known_start.png")
 
 
-PER_SUBJECT_PANELS = (("dataset2", "realtime"), ("dataset2", "offline"), ("dataset1", "range_weighted"),
-                      ("dataset3", "range_weighted"), ("dataset4", "range_weighted"))
+# The nested-selected model of each dataset against the baseline-only candidate: the comparisons
+# the primary significance family is built from, plus Dataset 2's offline track.
+PER_SUBJECT_PANELS = (("dataset1", "realtime"), ("dataset2", "realtime"), ("dataset2", "offline"),
+                      ("dataset3", "realtime"), ("dataset4", "realtime"))
 
 
 def per_subject_fixation_mae() -> None:
@@ -171,12 +173,12 @@ def per_subject_fixation_mae() -> None:
             ax.text(0.5, 0.98, _p(comparison["wilcoxon_p"][axis]), transform=ax.transAxes,
                     ha="center", va="top", fontsize=8)
             if i == 0:
-                track = {"realtime": "real-time, nested", "offline": "offline, nested"}.get(key, "real-time, weighted")
+                track = {"realtime": "real-time, nested", "offline": "offline, nested"}.get(key, key)
                 ax.set_title(f"{_label(dataset)}\n{track}", fontsize=9)
             if j == 0:
                 ax.set_ylabel(f"{name} fixation MAE (deg)")
-    fig.suptitle("Per-subject fixation MAE: engineered features only (reference) vs context + range features "
-                 "(model); green = improved, black = mean, Wilcoxon signed-rank p")
+    fig.suptitle("Per-subject fixation MAE: 60 s baseline with engineered features only (reference) vs the "
+                 "nested-selected model; green = improved, black = mean, Wilcoxon signed-rank p")
     fig.tight_layout()
     _save(fig, "per_subject_fixation_mae.png")
 

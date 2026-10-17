@@ -147,17 +147,18 @@ def test_holm_scales_each_p_value_by_its_rank_and_stays_monotone():
 
 def test_primary_family_correction_only_touches_the_primary_comparisons():
     results = {
-        "dataset1": {"range_weighted": {"wilcoxon_p": {"h": 0.03, "v": 0.03}},
-                     "range_fixation": {"wilcoxon_p": {"h": 0.03, "v": 0.03}}},
+        "dataset1": {"realtime": {"wilcoxon_p": {"h": 0.03, "v": 0.03}},
+                     "offline": {"wilcoxon_p": {"h": 0.03, "v": 0.03}}},
         "dataset2": {"realtime": {"wilcoxon_p": {"h": 0.01, "v": 0.002}},
                      "offline": {"wilcoxon_p": {"h": 0.004, "v": 0.19}}},
     }
     family = correct_primary_family(results)
 
     assert family["n_tests"] == 4  # two datasets x two axes; datasets 3 and 4 are absent here
-    assert results["dataset1"]["range_weighted"]["wilcoxon_p_holm"]["h"] == pytest.approx(0.06)  # 2 x 0.03
+    assert results["dataset1"]["realtime"]["wilcoxon_p_holm"]["h"] == pytest.approx(0.06)  # 2 x 0.03
     assert results["dataset2"]["realtime"]["wilcoxon_p_holm"]["v"] == pytest.approx(0.008)
-    assert "wilcoxon_p_holm" not in results["dataset1"]["range_fixation"]
+    # the offline tracks are secondary: raw p-values only
+    assert "wilcoxon_p_holm" not in results["dataset1"]["offline"]
     assert "wilcoxon_p_holm" not in results["dataset2"]["offline"]
 
 

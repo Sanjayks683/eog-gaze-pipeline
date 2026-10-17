@@ -78,9 +78,9 @@ numbers here, so the comparison supports "competitive", not "better":
   the paper's.
 - **Thresholds.** The label and detector thresholds here come from each whole recording, whereas
   the paper separates fitting, tuning and testing.
-- **Significance:** with Holm correction over the 8 primary tests, the context + range features
-  help significantly on Datasets 2 and 4 (Dataset 1's raw p = 0.031 becomes 0.125), but not
-  on Dataset 3 (8 subjects).
+- **Significance:** with Holm correction over the 8 primary tests, nested selection beats the
+  baseline-only model significantly on Datasets 2 and 4 (both axes) and on Dataset 3
+  horizontally; Dataset 1's raw p = 0.031, the smallest attainable with 6 subjects, becomes 0.070.
 - **Limitation:** a real-time drift baseline absorbs any gaze offset that lasts as long as its
   window, so gaze that stays on one side of the screen defeats it
   ([stress test](#range-features-when-test-gaze-covers-only-part-of-the-screen-dataset-2)).
@@ -873,33 +873,38 @@ improvement (10,000 resamples of subjects). With 8–14 subjects these tests hav
 reference is always a 60 s real-time (Dataset 2 offline: centred) baseline with engineered
 features, trained on all windows.
 
-**Multiple comparisons.** The primary family is one comparison per dataset — the real-time
-context + range model against engineered features only — on each axis, so 8 tests, Holm-adjusted.
-Every other row below is secondary and reported raw; read those as exploratory.
+**What is compared.** Every row is the dataset's **nested-selected** model against the baseline-only
+candidate of the same track (60 s baseline, engineered features, all windows), both taken from the
+saved nested predictions, so the tests always describe the headline models. The primary family is
+the real-time comparison of each dataset on each axis — 8 tests, Holm-adjusted; the offline rows
+are secondary and reported raw.
 
 | Fixation MAE improvement over the reference | Subjects | Mean H / V (deg) | 95% CI H | 95% CI V | Subjects improved H / V | Wilcoxon p H / V | Holm p H / V |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| Dataset 2 real-time, nested selection | 10 | 1.17 / 0.76 | 0.51 – 2.00 | 0.52 – 1.01 | 9 / 10 | 0.010 / 0.002 | **0.049 / 0.012** |
-| Dataset 2 offline, nested selection | 10 | 0.64 / 0.11 | 0.37 – 0.89 | −0.13 – 0.31 | 9 / 7 | 0.004 / 0.19 | secondary |
-| Dataset 1, + context + range, weighted | 6 | 1.52 / 1.26 | 1.24 – 1.75 | 0.78 – 1.83 | 6 / 6 | 0.031 / 0.031 | 0.125 / 0.125 |
-| Dataset 1, + context + range, fixation windows | 6 | 1.69 / 1.19 | 1.32 – 2.01 | 0.73 – 1.71 | 6 / 6 | 0.031 / 0.031 | secondary |
-| Dataset 3, + context + range, weighted | 8 | 0.23 / 0.22 | −0.04 – 0.50 | −0.48 – 0.81 | 6 / 5 | 0.20 / 0.38 | 0.39 / 0.39 |
-| Dataset 3, + context + range, fixation windows | 8 | 0.37 / 0.32 | 0.07 – 0.67 | −0.31 – 0.85 | 6 / 5 | 0.078 / 0.38 | secondary |
-| Dataset 4, + context + range, weighted | 14 | 0.58 / 0.70 | 0.49 – 0.66 | 0.59 – 0.81 | 14 / 14 | < 0.001 / < 0.001 | **0.001 / 0.001** |
-| Dataset 4, + context + range, fixation windows | 14 | 0.79 / 0.76 | 0.70 – 0.89 | 0.64 – 0.87 | 14 / 14 | < 0.001 / < 0.001 | secondary |
+| Dataset 1, real-time | 6 | 1.79 / 1.55 | 1.31 – 2.20 | 1.04 – 2.13 | 6 / 6 | 0.031 / 0.031 | 0.070 / 0.070 |
+| Dataset 1, offline | 6 | 1.22 / 0.85 | 0.75 – 1.66 | 0.71 – 0.96 | 6 / 6 | 0.031 / 0.031 | secondary |
+| Dataset 2, real-time | 10 | 1.17 / 0.76 | 0.51 – 2.00 | 0.52 – 1.01 | 9 / 10 | 0.010 / 0.002 | **0.039 / 0.012** |
+| Dataset 2, offline | 10 | 0.64 / 0.11 | 0.37 – 0.89 | −0.13 – 0.31 | 9 / 7 | 0.004 / 0.19 | secondary |
+| Dataset 3, real-time | 8 | 0.70 / 0.91 | 0.35 – 1.16 | 0.39 – 1.38 | 8 / 7 | 0.008 / 0.023 | **0.039** / 0.070 |
+| Dataset 3, offline | 8 | 0.04 / 0.85 | −0.19 – 0.28 | 0.39 – 1.28 | 4 / 7 | 0.95 / 0.016 | secondary |
+| Dataset 4, real-time | 14 | 0.98 / 0.93 | 0.82 – 1.18 | 0.81 – 1.04 | 14 / 14 | < 0.001 / < 0.001 | **0.001 / 0.001** |
+| Dataset 4, offline | 14 | 0.90 / 0.81 | 0.78 – 1.04 | 0.71 – 0.92 | 14 / 14 | < 0.001 / < 0.001 | secondary |
 
-- **Significant after correction: Datasets 2 and 4.** On Dataset 2 real-time 9–10 of the 10
-  subjects improve; on Dataset 4 all 14 subjects improve on both axes.
-- **Dataset 1 does not survive the correction.** All 6 subjects improve on both axes, but p = 0.031
-  is the smallest p-value a Wilcoxon test can give with 6 subjects, and Holm raises it to 0.125.
-  The effect is large (1.52 / 1.26°) and consistent; the sample is simply too small to establish it.
-- **Offline on Dataset 2, the gain is horizontal only.** Vertical error barely changes (7 of 10
-  subjects improve; the confidence interval includes 0).
-- **Dataset 3 is not significant,** before or after correction. 5–6 of 8 subjects improve, and only
-  the fixation-window model's horizontal confidence interval excludes 0.
-- **What is being compared:** each comparison changes the feature set and the training weighting
-  together, so it measures the combined pipeline change, not the isolated contribution of the
-  range features.
+- **Significant after correction:** Datasets 2 and 4 on both axes, Dataset 3 horizontally. On
+  Dataset 4 all 14 subjects improve on both axes; on Dataset 3 all 8 improve horizontally.
+- **Dataset 1 does not survive the correction,** despite the largest effect of all (1.79 / 1.55°)
+  and all 6 subjects improving on both axes. With 6 subjects the smallest p-value a Wilcoxon test
+  can give is 0.031, and Holm raises it to 0.070. Too few subjects, not a weak effect.
+- **Dataset 3 vertical misses by a hair** (0.070 adjusted, 0.023 raw), with 7 of 8 subjects
+  improving. The head-pose features are what moved this dataset: against the previous
+  fixed-setting model the same test gave 0.20 / 0.38.
+- **Offline, the gain is axis-specific:** horizontal only on Dataset 2 (vertical CI includes 0),
+  and vertical only on Dataset 3, where just 4 of 8 subjects improve horizontally.
+- **What each comparison changes:** nested selection changes the baseline window, feature set and
+  training-window choice together, so these test the combined pipeline, not the isolated
+  contribution of any one feature block.
+- The older fixed-setting comparisons for Datasets 1, 3 and 4 are kept in `statistics.json` under
+  `<dataset>_fixed` (rerun with `--refit`); they describe superseded models.
 - Results: `reports/experiments/statistics/statistics.json`.
 
 #### Within-subject protocol (Dataset 2)

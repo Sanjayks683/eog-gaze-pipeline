@@ -5,13 +5,14 @@ Per-subject significance tests and confidence intervals for the main regression
 results, on fixation MAE: two-sided Wilcoxon signed-rank tests paired by subject, and
 95% bootstrap confidence intervals of the mean over subjects (10,000 resamples).
 
-- Dataset 2: the nested-selected models from scripts/nested_cv.py (both tracks,
-  selected by fixation MAE) against the baseline-only candidate of the same track
-  (60 s baseline, engineered features, all windows).
-- Datasets 1, 3 and 4: XGBoost with context + range features, weighted and
-  fixation-only training, against the baseline-only model (engineered features, all
-  windows), refit on the GPU from the processed data of the
-  dataset{1,3,4}_range_causal_weighted configs.
+- Every dataset, both tracks: the nested-selected model from scripts/nested_cv.py
+  (selected by fixation MAE) against the baseline-only candidate of the same track
+  (60 s baseline, engineered features, all windows). Both sides come from the saved
+  nested predictions, so these tests always describe the current headline models.
+- With --refit: the older fixed-setting comparisons for Datasets 1, 3 and 4 as well
+  (context + range, weighted and fixation-only training, refit on the GPU from the
+  dataset{1,3,4}_range_causal_weighted configs), stored under "<dataset>_fixed".
+  Without it, any such entries already in statistics.json are carried forward.
 
 Each comparison also stores both models' per-subject values, for the figures.
 
@@ -50,8 +51,8 @@ REFERENCE = "window=60s features=engineered train=all"
 N_BOOT = 10_000
 # Primary comparisons (dataset, comparison key): the headline real-time model of each
 # dataset against engineered features only. Both axes of each count as one test.
-PRIMARY_FAMILY = (("dataset1", "range_weighted"), ("dataset2", "realtime"),
-                  ("dataset3", "range_weighted"), ("dataset4", "range_weighted"))
+PRIMARY_FAMILY = (("dataset1", "realtime"), ("dataset2", "realtime"),
+                  ("dataset3", "realtime"), ("dataset4", "realtime"))
 
 
 def holm(pvalues: dict) -> dict:
@@ -92,12 +93,13 @@ def compare(model: dict, reference: dict, model_name: str, reference_name: str, 
     return out
 
 
-def dataset2(root: str) -> dict:
+def nested_dataset(root: str, dataset: str) -> dict:
+    """The nested-selected model against the baseline-only candidate, per track."""
     out = {}
     for track in ("realtime", "offline"):
-        path = os.path.join(root, "reports", "experiments", "nested_cv", "dataset2", track, "nested_cv_results.json")
+        path = os.path.join(root, "reports", "experiments", "nested_cv", dataset, track, "nested_cv_results.json")
         if not os.path.isfile(path):
-            print(f"missing {path}; skipping Dataset 2 {track}")
+            print(f"missing {path}; skipping {dataset} {track}")
             continue
         r = json.load(open(path))
         out[track] = compare(r["nested_selected"]["fixation"]["fixation_mae_per_subject"],
@@ -190,24 +192,33 @@ def correct_primary_family(results: dict) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--from-existing", action="store_true",
-                        help="re-apply the multiple-comparison correction to the saved statistics.json "
-                             "instead of refitting (keeps the committed numbers exactly)")
+    parser.add_argument("--refit", action="store_true",
+                        help="also refit the older fixed-setting models of Datasets 1, 3 and 4 on the GPU "
+                             "(stored as <dataset>_fixed); without it those entries are carried forward")
     args = parser.parse_args()
 
     root = CFG.paths.project_root
     out_dir = os.path.join(root, "reports", "experiments", "statistics")
-    if args.from_existing:
-        with open(os.path.join(out_dir, "statistics.json"), encoding="utf-8") as f:
-            results = json.load(f)
-        results.pop("multiple_comparisons", None)
-        for comparisons in results.values():
-            for c in comparisons.values():
-                c.pop("wilcoxon_p_holm", None)
-    else:
-        results = {"dataset2": dataset2(root), "dataset2_within_subject": dataset2_within_subject(root)}
-        for dataset in ("dataset1", "dataset3", "dataset4"):
-            results[dataset] = refit_dataset(root, dataset)
+    path = os.path.join(out_dir, "statistics.json")
+    saved = {}
+    if os.path.isfile(path):
+        with open(path, encoding="utf-8") as f:
+            saved = json.load(f)
+
+    # The nested comparisons come from the saved nested predictions, so they always describe the
+    # current headline models and need no retraining.
+    results = {dataset: nested_dataset(root, dataset)
+               for dataset in ("dataset1", "dataset2", "dataset3", "dataset4")}
+    results["dataset2_within_subject"] = dataset2_within_subject(root)
+    for dataset in ("dataset1", "dataset3", "dataset4"):
+        key = f"{dataset}_fixed"
+        if args.refit:
+            results[key] = refit_dataset(root, dataset)
+        elif key in saved or dataset in saved:
+            carried = saved.get(key) or saved[dataset]
+            for c in carried.values():
+                c.pop("wilcoxon_p_holm", None)  # the family changed; only the primary tests carry one
+            results[key] = carried
     results["multiple_comparisons"] = correct_primary_family(results)
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, "statistics.json"), "w") as f:
