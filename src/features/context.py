@@ -16,10 +16,10 @@ predictions toward the centre of the screen. Three summaries let them correct it
   * rolling range — for each CFG.preprocessing.context_range_windows_sec and
     [low, high] pair in context_range_quantiles, the window level minus the
     rolling mid-range (low + high quantile) / 2, the range (high − low), and their
-    ratio. Cue positions are spread roughly uniformly over a bounded screen, and
-    for such data the mid-range locates the centre far more precisely than the
-    mean (error ~1/N rather than ~1/sqrt(N)); the range is a label-free estimate
-    of the subject's EOG gain.
+    ratio. Cue positions are spread roughly uniformly over a bounded screen, so
+    the mid-range locates the centre without labels and moves with drift only as
+    both quantiles do; its sampling error falls like 1/sqrt(N), as for any fixed
+    quantile. The range is a label-free estimate of the subject's EOG gain.
   * head pose — with CFG.preprocessing.context_head_pose (Dataset 3, free head), the
     window mean of the head's yaw, pitch and roll and its difference from their
     rolling mean over the main baseline window. Gaze angles are given in a face
@@ -149,7 +149,11 @@ def make_context_features(
             for ch in channel_names:
                 sig = np.asarray(raw[ch], dtype=np.float64)
                 if ch not in main:
-                    main[ch] = remove_baseline_drift(sig, trial.fs)
+                    # A supplied drift-free signal (e.g. a gaze-aware baseline, see
+                    # src/preprocessing/gaze_aware.py) is the main one; else the configured baseline.
+                    supplied = trial.metadata.get("drift_free", {}).get(ch)
+                    main[ch] = (np.asarray(supplied, dtype=np.float64) if supplied is not None
+                                else remove_baseline_drift(sig, trial.fs))
                 other = remove_baseline_drift(sig, trial.fs, method, float(window_sec), causal)
                 std = trial.metadata["zscore_std"][ch] or 1.0
                 feats.append(_window_means(other - main[ch], starts, win) / std)

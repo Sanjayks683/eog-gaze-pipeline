@@ -127,6 +127,11 @@ def zscore_per_subject(
                 )
                 continue
             mean, std = stats_dict[ch][subject_key(trial)]
+            if ch in trial.metadata.get("drift_free", {}):
+                # A supplied drift-free channel already has a meaningful zero (a gaze-aware
+                # baseline's zero is gaze at the screen centre). Re-centring it on the recording's
+                # first 10% would subtract whatever gaze offset that stretch happened to hold.
+                mean = 0.0
             t.channels[ch] = zscore_trial(t.channels[ch], mean, std)
         normalized.append(t)
 
@@ -205,13 +210,15 @@ def preprocess_trials(trials: List[Trial]) -> List[Trial]:
     print(f"Preprocessing channels: {signal_channels}")
 
     for trial in trials:
-        filtered = filter_trial_channels(
-            {k: v for k, v in trial.channels.items() if k in signal_channels},
-            trial.fs,
-            apply_drift=True,
-            apply_noise=True,
-            auto_notch=True,
-        )
+        # A recording can carry its own drift-free channels (trial.metadata["drift_free"], e.g.
+        # from a gaze-aware baseline); those skip the configured drift removal.
+        supplied = trial.metadata.get("drift_free", {})
+        own = {k: v for k, v in trial.channels.items() if k in signal_channels and k not in supplied}
+        filtered = filter_trial_channels(own, trial.fs, apply_drift=True, apply_noise=True, auto_notch=True)
+        if supplied:
+            filtered.update(filter_trial_channels(
+                {k: np.asarray(v) for k, v in supplied.items() if k in signal_channels},
+                trial.fs, apply_drift=False, apply_noise=True, auto_notch=True))
         trial.channels.update(filtered)
 
     trials, stats = zscore_per_subject(trials, channels_to_normalize=signal_channels, inplace=True)
