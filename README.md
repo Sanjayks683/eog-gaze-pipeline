@@ -921,19 +921,20 @@ The paper fits every parameter on the test subject's own data; the tables above 
 test subject. `scripts/within_subject.py` scores the real-time XGBoost setup (context + range
 features, weighted training) the paper's way. Each subject's recording is split in time into
 three parts, and for each of the 6 ordered (fit, test) pairs a model is trained and then scored
-on the test part. Test parts are never trained on.
+on the test part. Test parts are never trained on, and the windows at each cut that still share
+raw samples with the next part are dropped, so fit and test parts are temporally disjoint.
 
 | Dataset 2, real-time XGBoost | Training data | Fixation MAE H / V (deg) |
 | :--- | :--- | :---: |
-| Within subject | the fit part of the test subject only (~4.5 min) | 5.44 ± 1.21 / 4.30 ± 0.82 |
-| Adapted | all other subjects + the fit part of the test subject | **4.27 ± 0.97 / 3.78 ± 0.95** |
+| Within subject | the fit part of the test subject only (~4.5 min) | 5.46 ± 1.18 / 4.30 ± 0.82 |
+| Adapted | all other subjects + the fit part of the test subject | **4.28 ± 0.95 / 3.77 ± 0.97** |
 | Cross subject | all other subjects | 4.48 ± 1.14 / 3.95 ± 1.17 |
 
 - **One subject's data alone is too little.** Trained on a third of the test subject's own recording,
   XGBoost does worse than the cross-subject model for 9 of 10 subjects on each axis (Wilcoxon
   p = 0.02 / 0.06).
 - **Adding the subject's own data to the other subjects helps a little.** Horizontal gains are not
-  significant (7 of 10 subjects improve, p = 0.32); vertical gains are (9 of 10, p = 0.02).
+  significant (6 of 10 subjects improve, p = 0.32); vertical gains are (9 of 10, p = 0.014).
 - **The protocol does not explain the gap to the paper.** Under its within-subject protocol this
   model scores about the same as cross-subject or worse, so the cross-subject numbers in the
   [comparison](#comparison-with-barbara-et-al-2023-bspc-86) are not an artefact of the easier
