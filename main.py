@@ -56,7 +56,11 @@ def run_preprocess():
 
     print("[2/3] Unifying montages, filtering, and normalizing...")
     trials = [to_common_schema(t) for t in trials]
-    use_context = bool(CFG.preprocessing.context_baselines or CFG.preprocessing.context_lags_sec)
+    # Every context block, not just baselines and lags: a range-only or head-pose-only config
+    # would otherwise lose its features silently.
+    use_context = bool(CFG.preprocessing.context_baselines or CFG.preprocessing.context_lags_sec
+                       or CFG.preprocessing.context_range_windows_sec
+                       or getattr(CFG.preprocessing, "context_head_pose", False))
     raw_signals = [{k: v.copy() for k, v in t.channels.items()} for t in trials] if use_context else None
     trials = preprocess_trials(trials)
 
@@ -155,14 +159,14 @@ def run_train_classical():
     print("="*60)
 
     print("\nTrivial baselines: majority class / train-fold mean angle")
-    save_results(run_classification_cv(Xf_cls, y_cls, folds, model_name="majority"),
+    save_results(run_classification_cv(Xf_cls, y_cls, folds, model_name="majority", metadata=meta),
                  "baseline_clf_majority")
     save_results(run_regression_cv(Xf_reg, y_reg, folds, model_name="mean", metadata=meta),
                  "baseline_reg_mean")
 
     for clf in CFG.cv.classical_classifiers:
         print(f"\nTraining Classical Classifier: {clf.upper()}")
-        r = run_classification_cv(Xf_cls, y_cls, folds, model_name=clf)
+        r = run_classification_cv(Xf_cls, y_cls, folds, model_name=clf, metadata=meta)
         save_results(r, f"classical_clf_{clf}")
 
     for reg in CFG.cv.classical_regressors:

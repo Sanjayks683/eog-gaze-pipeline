@@ -38,7 +38,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from src.config import CFG, load_config_from_yaml  # noqa: E402
+from src.config import CFG, load_config_from_yaml, overlapping_windows  # noqa: E402
 from src.evaluation.metrics import compute_fixation_metrics  # noqa: E402
 from src.features.regression_matrix import (build_feature_matrix, load_matrix, load_unified_trials,  # noqa: E402
                                             matrix_fingerprint, save_matrix, stack_features)
@@ -67,12 +67,19 @@ def load_features(dataset: str) -> dict:
     return matrix
 
 
-def parts_by_subject(subjects: np.ndarray, window_start: np.ndarray) -> dict:
-    """subject -> list of N_PARTS index arrays, contiguous in time."""
+def parts_by_subject(subjects: np.ndarray, window_start: np.ndarray, fs: float = None) -> dict:
+    """
+    subject -> list of N_PARTS index arrays, contiguous in time and temporally disjoint:
+    the windows at each cut that still share raw samples with the next part are dropped, so
+    a part used for fitting shares no sample with a part used for testing.
+    """
+    drop = overlapping_windows(fs)
     out = {}
     for s in np.unique(subjects):
         idx = np.flatnonzero(subjects == s)
-        out[s] = np.array_split(idx[np.argsort(window_start[idx], kind="stable")], N_PARTS)
+        parts = np.array_split(idx[np.argsort(window_start[idx], kind="stable")], N_PARTS)
+        out[s] = [p[:-drop] if drop and i < len(parts) - 1 and len(p) > drop else p
+                  for i, p in enumerate(parts)]
     return out
 
 
@@ -89,7 +96,8 @@ def main() -> None:
     blocks = ["engineered", "context", "range"] + (["head"] if matrix.get("head", np.zeros((1, 0))).shape[1] else [])
     X = stack_features(matrix, blocks)
     y, subjects, fixation = matrix["y"].astype(np.float64), matrix["subject"], matrix["fixation"]
-    parts = parts_by_subject(subjects, matrix["window_start"])
+    fs = CFG.data.fs_hz_by_dataset.get(dataset, CFG.data.fs_fallback_hz)
+    parts = parts_by_subject(subjects, matrix["window_start"], fs)
     train_windows = CFG.cv.regression_train_windows
 
     per_subject = {v: {} for v in VARIANTS}

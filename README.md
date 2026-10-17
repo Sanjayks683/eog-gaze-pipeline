@@ -247,7 +247,10 @@ Evaluated under strict 5-fold cross-subject GroupKFold (zero test-subject leakag
 
 Few-shot calibration (per-subject least-squares gain/offset fitted on each test subject's first
 30 s) moves the deep model from 11.42° / 7.20° to 11.67° / 7.41° RMSE on the remaining windows
-(`reports/calibration_results.json`).
+(`reports/calibration_results.json`). The scored windows are temporally disjoint from the prompt —
+those still sharing raw samples with its tail are dropped — but the drift baselines and per-subject
+scaling are computed over whole recordings, so prompt and remainder are not statistically
+independent. It is a prompt-then-use split, not an isolation guarantee.
 
 > **Key takeaway for this high-pass pipeline**: on unseen subjects the deep model and XGBoost are roughly tied, explaining
 > only ~34% of horizontal and ~19% of vertical gaze-angle variance: 19% / 10% lower RMSE than
@@ -748,6 +751,11 @@ and one contiguous block, which is just as short but has no joins.
     probably with several anchors averaged (not tested here).
 - These recordings are shortened, so the absolute numbers are not comparable to the main tables.
   Results: `reports/experiments/range_stress_test/dataset2/range_stress_test.json`.
+- **Which datasets this test fits.** A skewed scenario keeps the trials whose *both* cues lie on
+  one side, which needs a protocol where the second cue is another target: Datasets 2 and 3. On
+  Datasets 1 and 4 the second cue returns to the centre, so no trial qualifies and the script stops
+  with that message instead of scoring an empty recording. Those datasets would need scenarios
+  defined on the first cue alone.
 
 #### Nested cross-validation (Dataset 2)
 

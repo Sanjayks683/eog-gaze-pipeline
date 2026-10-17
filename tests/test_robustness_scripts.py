@@ -53,6 +53,22 @@ def test_stress_test_splices_the_lead_in_and_the_selected_trials_only():
     assert len(trial.channels["H"]) == 100 + 60 * 4 * int(FS)  # the original is untouched
 
 
+def test_stress_test_splices_head_pose_along_its_sample_axis():
+    """Head pose is stored as (axes, samples), so splicing must cut columns, not rows."""
+    trial = _cued_trial(n_trials=20)
+    n = len(trial.channels["H"])
+    trial.head_pose = np.vstack([np.arange(n), np.arange(n) * 2.0, np.arange(n) * 3.0])
+    cues = trial_cues(trial)
+    mask = keep_mask(cues, "right", np.random.RandomState(0), {})
+
+    spliced = splice(trial, cues, mask)
+
+    assert spliced.head_pose.shape == (3, len(spliced.channels["H"]))
+    # the kept columns are the kept sample indices, in order
+    assert np.array_equal(spliced.head_pose[1], spliced.head_pose[0] * 2.0)
+    assert trial.head_pose.shape == (3, n)  # the original is untouched
+
+
 def test_nested_evaluate_scores_only_windows_with_a_prediction():
     y = np.zeros((4, 2))
     pred = np.array([[1.0, 1.0], [np.nan, np.nan], [3.0, 3.0], [1.0, 1.0]])

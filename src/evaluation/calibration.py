@@ -1,5 +1,11 @@
 """
-Zero-Leakage Few-Shot Subject Calibration Protocol for EOG Gaze Estimation.
+Few-shot subject calibration for EOG gaze estimation.
+
+The gains are fitted on a short prompt at the start of each subject's recording and scored
+on the rest of it. The scored windows are temporally disjoint from the prompt: the windows
+that still share raw samples with its tail are dropped. Preprocessing (drift baselines,
+per-subject scaling) is still computed over whole recordings, so the two sides are not
+statistically independent; this is a prompt-then-use split, not an isolation guarantee.
 
 In commercial eye-trackers (Tobii, EyeLink) and academic EOG literature
 (e.g., Barbara et al., 2023, BSPC vol. 86), eye-tracking systems perform a brief
@@ -21,7 +27,7 @@ import os
 from typing import Dict, List, Optional, Tuple
 import numpy as np
 
-from src.config import CFG
+from src.config import CFG, overlapping_windows
 
 
 def fit_affine_calibration(
@@ -91,7 +97,7 @@ def evaluate_subject_calibration(
     min_cal_windows: int = 15,
 ) -> Dict:
     """
-    Perform zero-leakage few-shot calibration per subject.
+    Fit the calibration on each subject's prompt and score the temporally disjoint remainder.
 
     Parameters
     ----------
@@ -135,7 +141,9 @@ def evaluate_subject_calibration(
         n_cal = min(n_cal, len(sorted_indices) // 4)
 
         cal_idx = sorted_indices[:n_cal]
-        eval_idx = sorted_indices[n_cal:]
+        # Drop the windows that still share raw samples with the calibration tail, so the
+        # evaluated windows are temporally disjoint from the ones the gains were fitted on.
+        eval_idx = sorted_indices[n_cal + overlapping_windows(fs):]
 
         if len(eval_idx) == 0:
             continue
@@ -208,7 +216,7 @@ def run_calibration_pipeline(
     results_dir: Optional[str] = None,
 ) -> Dict:
     """
-    Load test angle predictions and run the zero-leakage calibration evaluation.
+    Load test angle predictions and run the few-shot calibration evaluation.
     Saves calibration_results.json in reports/.
     """
     if results_dir is None:
@@ -244,8 +252,8 @@ def run_calibration_pipeline(
 
     print(f"\nFew-Shot Calibration Results ({prompt_sec}s prompt) saved to: {out_path}")
     print(f"  Uncalibrated (Zero-Shot) RMSE: H = {results['uncalibrated_rmse_h_deg']:.3f}°, V = {results['uncalibrated_rmse_v_deg']:.3f}°")
-    print(f"  Calibrated (Zero-Leakage) RMSE: H = {results['calibrated_rmse_h_deg']:.3f}°, V = {results['calibrated_rmse_v_deg']:.3f}°")
-    print(f"  Calibrated (Zero-Leakage) MAE:  H = {results['calibrated_mae_h_deg']:.3f}°, V = {results['calibrated_mae_v_deg']:.3f}°")
+    print(f"  Calibrated RMSE: H = {results['calibrated_rmse_h_deg']:.3f}°, V = {results['calibrated_rmse_v_deg']:.3f}°")
+    print(f"  Calibrated MAE:  H = {results['calibrated_mae_h_deg']:.3f}°, V = {results['calibrated_mae_v_deg']:.3f}°")
     return results
 
 

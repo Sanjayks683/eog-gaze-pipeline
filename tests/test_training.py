@@ -76,3 +76,27 @@ def test_trivial_baselines():
     err = np.vstack([y_reg[te] - y_reg[tr].mean(axis=0) for tr, te in folds])
     assert np.isclose(reg["pooled_rmse_h_deg"], np.sqrt(np.mean(err[:, 0] ** 2)))
     assert np.isclose(reg["pooled_rmse_v_deg"], np.sqrt(np.mean(err[:, 1] ** 2)))
+
+
+def test_grid_search_groups_its_inner_splits_by_subject():
+    """
+    A grid search scores hyperparameters on inner splits of the training fold. Those splits
+    must be grouped by subject, so the script refuses to run one without per-window metadata.
+    """
+    import numpy as np
+    import pytest
+
+    from src.models.classical_ml import run_regression_cv
+
+    rng = np.random.RandomState(0)
+    subjects = np.repeat([f"S{i}" for i in range(4)], 30)
+    X = rng.randn(len(subjects), 5)
+    y = np.stack([X[:, 0] * 2, X[:, 1] * 3], axis=1)
+    folds = [(np.flatnonzero(subjects != "S3"), np.flatnonzero(subjects == "S3"))]
+    meta = [{"subject_id": s, "is_fixation": True} for s in subjects]
+
+    with pytest.raises(ValueError, match="grouped by subject"):
+        run_regression_cv(X, y, folds, model_name="xgb", use_grid_search=True)
+
+    out = run_regression_cv(X, y, folds, model_name="xgb", use_grid_search=True, metadata=meta)
+    assert np.isfinite(out["pooled_mae_h_deg"])

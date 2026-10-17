@@ -255,6 +255,23 @@ def stride_samples(fs: float) -> int:
     return int(round(CFG.segmentation.stride_ms * fs / 1000.0))
 
 
+def overlapping_windows(fs: float = None) -> int:
+    """
+    How many consecutive windows share raw samples with a given one. When a recording is cut
+    into contiguous parts, that many windows at the cut overlap the other part and have to be
+    dropped for the parts to be temporally disjoint.
+
+    Pass `fs` to count in samples, which is what actually matters: at 256 Hz the configured
+    300 ms / 150 ms become 77 and 38 samples, so a window reaches two strides ahead, not one.
+    """
+    import math
+    if fs is None:
+        window, stride = CFG.segmentation.window_ms, CFG.segmentation.stride_ms
+    else:
+        window, stride = window_samples(fs), stride_samples(fs)
+    return max(0, int(math.ceil(window / stride)) - 1)
+
+
 def blink_min_samples(fs: float) -> int:
     """Convert blink_min_duration_ms to integer sample count given fs."""
     return int(round(CFG.preprocessing.blink_min_duration_ms * fs / 1000.0))

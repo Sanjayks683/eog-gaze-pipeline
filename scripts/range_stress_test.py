@@ -107,6 +107,12 @@ def trial_cues(trial):
 
 
 def keep_mask(cues, scenario, rng, counts):
+    """
+    Which trials a scenario keeps. The skewed scenarios need both cues of a trial on one side
+    of the screen, which only happens in datasets whose second cue is another target; where the
+    second cue returns to the centre (Datasets 1 and 4) no trial qualifies, and the caller is
+    told so rather than scoring an empty recording.
+    """
     p1 = np.array([c[2] for c in cues])
     p2 = np.array([c[3] for c in cues])
     if scenario == "full":
@@ -136,11 +142,19 @@ def splice(trial, cues, mask):
     """The recording rebuilt from its lead-in plus the kept trials, in order."""
     lead_in = np.arange(0, cues[0][0])
     idx = np.concatenate([lead_in] + [np.arange(s, e) for (s, e, _, _), keep in zip(cues, mask) if keep])
+    n_samples = len(np.asarray(trial.channels["H"]))
     out = copy.copy(trial)
     out.channels = {k: np.asarray(v)[idx] for k, v in trial.channels.items()}
     for name in ("target_angle", "target_angle_corrected", "head_pose"):
-        if getattr(trial, name) is not None:
-            setattr(out, name, np.asarray(getattr(trial, name))[idx])
+        value = getattr(trial, name, None)
+        if value is None:
+            continue
+        array = np.asarray(value)
+        # Head pose is stored as (axes, samples); targets and channels as (samples, ...).
+        if array.ndim == 2 and array.shape[0] != n_samples and array.shape[1] == n_samples:
+            setattr(out, name, array[:, idx])
+        else:
+            setattr(out, name, array[idx])
     out.metadata = dict(trial.metadata)
     return out
 
@@ -177,6 +191,12 @@ def main() -> None:
         for scenario in ("full",) + SKEWS:
             scenario_masks[scenario][t.subject_id] = keep_mask(c, scenario, rng, counts)
             counts[scenario] = int(scenario_masks[scenario][t.subject_id].sum())
+            if scenario != "full" and counts[scenario] == 0:
+                raise SystemExit(
+                    f"{dataset} {t.subject_id}: the {scenario!r} scenario keeps no trial, because both "
+                    "cues of a trial never fall on that side of the screen. Datasets whose second cue "
+                    "returns to the centre (1 and 4) need their own scenario definitions; this stress "
+                    "test applies to Datasets 2 and 3.")
         for skew in SKEWS:
             scenario_masks[f"random_{skew}"][t.subject_id] = keep_mask(c, f"random_{skew}", rng, counts)
         for skew in SKEWS:

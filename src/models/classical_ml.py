@@ -21,7 +21,7 @@ from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC, SVR
-from sklearn.model_selection import GridSearchCV
+from sklearn.model_selection import GridSearchCV, GroupKFold
 from sklearn.multioutput import MultiOutputRegressor
 from sklearn.dummy import DummyClassifier, DummyRegressor
 
@@ -43,7 +43,7 @@ def build_svc_pipeline(use_grid_search: bool = False) -> Pipeline:
     pipe = Pipeline([("scaler", StandardScaler()), ("clf", svc)])
     if use_grid_search:
         param_grid = {"clf__C": [0.1, 1.0, 10.0], "clf__gamma": ["scale", "auto"]}
-        return GridSearchCV(pipe, param_grid, cv=3, scoring="f1_weighted", n_jobs=-1, refit=True)
+        return GridSearchCV(pipe, param_grid, cv=GroupKFold(n_splits=3), scoring="f1_weighted", n_jobs=-1, refit=True)
     return pipe
 
 
@@ -55,7 +55,7 @@ def build_rf_classifier(use_grid_search: bool = False) -> RandomForestClassifier
     )
     if use_grid_search:
         param_grid = {"n_estimators": [100, 200], "max_depth": [None, 20]}
-        return GridSearchCV(rf, param_grid, cv=3, scoring="f1_weighted", n_jobs=-1, refit=True)
+        return GridSearchCV(rf, param_grid, cv=GroupKFold(n_splits=3), scoring="f1_weighted", n_jobs=-1, refit=True)
     return rf
 
 
@@ -68,7 +68,7 @@ def build_svr_pipeline(use_grid_search: bool = False):
             "reg__estimator__C": [0.1, 1.0, 10.0],
             "reg__estimator__epsilon": [0.01, 0.1],
         }
-        return GridSearchCV(pipe, param_grid, cv=3, scoring="neg_mean_squared_error",
+        return GridSearchCV(pipe, param_grid, cv=GroupKFold(n_splits=3), scoring="neg_mean_squared_error",
                             n_jobs=-1, refit=True)
     return pipe
 
@@ -91,7 +91,7 @@ def build_xgb_regressor(use_grid_search: bool = False):
             "estimator__n_estimators": [100, 200],
             "estimator__max_depth": [4, 6],
         }
-        return GridSearchCV(reg, param_grid, cv=3, scoring="neg_mean_squared_error",
+        return GridSearchCV(reg, param_grid, cv=GroupKFold(n_splits=3), scoring="neg_mean_squared_error",
                             n_jobs=-1, refit=True)
     return reg
 
@@ -103,11 +103,11 @@ def _subsample_train(X_tr: np.ndarray, y_tr: np.ndarray, model_label: str,
     The test set is never subsampled. Controlled by CFG.cv.svm_max_train_samples
     (0 disables). Prints a warning whenever it activates.
 
-    Returns (X, y, weights); weights stays None when none were given.
+    Returns (X, y, weights, kept_rows); weights stays None when none were given.
     """
     cap = getattr(CFG.cv, "svm_max_train_samples", 0)
     if not cap or len(X_tr) <= cap:
-        return X_tr, y_tr, weights
+        return X_tr, y_tr, weights, np.arange(len(X_tr))
     print(
         f"  [INFO] {model_label}: subsampling train set {len(X_tr)} -> {cap} "
         f"(kernel-SVM O(n²) fit cost; test set unchanged). "
@@ -115,7 +115,7 @@ def _subsample_train(X_tr: np.ndarray, y_tr: np.ndarray, model_label: str,
     )
     rng = np.random.RandomState(CFG.cv.random_seed)
     sub_idx = rng.choice(len(X_tr), cap, replace=False)
-    return X_tr[sub_idx], y_tr[sub_idx], (None if weights is None else weights[sub_idx])
+    return X_tr[sub_idx], y_tr[sub_idx], (None if weights is None else weights[sub_idx]), sub_idx
 
 
 def run_classification_cv(
@@ -124,14 +124,22 @@ def run_classification_cv(
     folds: List[Tuple[np.ndarray, np.ndarray]],
     model_name: str = "svc",
     use_grid_search: bool = None,
+    metadata: Optional[List[dict]] = None,
 ) -> Dict:
     """
     Run cross-validated classification and return results dict.
+
+    With a grid search, per-window metadata is required: its inner splits are grouped by
+    subject, so hyperparameters are not scored on windows of a subject they trained on.
     """
     from sklearn.metrics import classification_report, confusion_matrix, f1_score
 
     if use_grid_search is None:
         use_grid_search = getattr(CFG.cv, "use_grid_search", False)
+    subjects = (np.array([m.get("subject_id") for m in metadata]) if metadata is not None else None)
+    if use_grid_search and subjects is None:
+        raise ValueError("use_grid_search needs per-window metadata so its inner splits can be "
+                         "grouped by subject")
 
     results = {"model": model_name, "folds": []}
     all_preds, all_true = [], []
@@ -139,20 +147,24 @@ def run_classification_cv(
     for fold_i, (train_idx, test_idx) in enumerate(folds):
         X_tr, X_te = X[train_idx], X[test_idx]
         y_tr, y_te = y[train_idx], y[test_idx]
+        g_tr = None if subjects is None else subjects[train_idx]
+        grouped = lambda g: {} if not use_grid_search else {"groups": g}
 
         if model_name == "svc":
             model = build_svc_pipeline(use_grid_search)
-            X_fit, y_fit, _ = _subsample_train(X_tr, y_tr, "SVC")
+            X_fit, y_fit, _, kept = _subsample_train(X_tr, y_tr, "SVC")
+            g_fit = None if g_tr is None else g_tr[kept]
             max_samples = CFG.cv.grid_search_max_samples
             if use_grid_search and max_samples and len(X_fit) > max_samples:
                 sub_idx = np.random.RandomState(CFG.cv.random_seed).choice(
                     len(X_fit), max_samples, replace=False
                 )
                 X_fit, y_fit = X_fit[sub_idx], y_fit[sub_idx]
-            model.fit(X_fit, y_fit)
+                g_fit = None if g_fit is None else g_fit[sub_idx]
+            model.fit(X_fit, y_fit, **grouped(g_fit))
         elif model_name == "rf":
             model = build_rf_classifier(use_grid_search)
-            model.fit(X_tr, y_tr)
+            model.fit(X_tr, y_tr, **grouped(g_tr))
         elif model_name == "majority":
             model = DummyClassifier(strategy="most_frequent")
             model.fit(X_tr, y_tr)
@@ -195,10 +207,15 @@ def fit_predict_regression_fold(
     use_grid_search: bool = False,
     fixation: Optional[np.ndarray] = None,
     train_windows: str = "all",
+    groups: Optional[np.ndarray] = None,
 ) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
     """
     Fit one regressor on train_idx and predict test_idx, applying the training-window
     choice ("all", "fixation" or "weighted"; see run_regression_cv).
+
+    `groups` (one subject id per row of X) is required with a grid search, whose inner
+    splits are grouped by subject; without it the search would score hyperparameters on
+    windows of the same subject it trained them on.
 
     Returns (y_pred, y_true, test_idx) for the test windows with finite targets.
     """
@@ -209,10 +226,12 @@ def fit_predict_regression_fold(
     w_tr = (np.where(fixation[train_idx], 1.0, CFG.cv.regression_nonfixation_weight)
             if train_windows == "weighted" else None)
 
+    g_tr = None if groups is None else np.asarray(groups)[train_idx]
     valid_tr = ~np.isnan(y_tr).any(axis=1)
     if not valid_tr.all():
         X_tr, y_tr = X_tr[valid_tr], y_tr[valid_tr]
         w_tr = None if w_tr is None else w_tr[valid_tr]
+        g_tr = None if g_tr is None else g_tr[valid_tr]
     valid_te = ~np.isnan(y_te).any(axis=1)
     if not valid_te.all():
         X_te, y_te = X_te[valid_te], y_te[valid_te]
@@ -220,7 +239,7 @@ def fit_predict_regression_fold(
     weight_param = "sample_weight"
     if model_name == "svr":
         model = build_svr_pipeline(use_grid_search)
-        X_fit, y_fit, w_fit = _subsample_train(X_tr, y_tr, "SVR", w_tr)
+        X_fit, y_fit, w_fit, kept = _subsample_train(X_tr, y_tr, "SVR", w_tr)
         weight_param = "reg__sample_weight"
     elif model_name == "xgb":
         model = build_xgb_regressor(use_grid_search)
@@ -231,7 +250,12 @@ def fit_predict_regression_fold(
     else:
         raise ValueError(f"Unknown regressor: {model_name}")
 
-    model.fit(X_fit, y_fit, **({} if w_fit is None else {weight_param: w_fit}))
+    fit_kwargs = {} if w_fit is None else {weight_param: w_fit}
+    if isinstance(model, GridSearchCV):
+        if g_tr is None:
+            raise ValueError("A grid search needs `groups` so its inner splits stay subject-grouped.")
+        fit_kwargs["groups"] = g_tr[kept] if model_name == "svr" else g_tr
+    model.fit(X_fit, y_fit, **fit_kwargs)
     return model.predict(X_te), y_te, test_idx[valid_te]
 
 
@@ -263,6 +287,10 @@ def run_regression_cv(
         raise ValueError(f"regression_train_windows={train_windows!r} needs per-window metadata")
     fixation = (np.array([bool(m.get("is_fixation", False)) for m in metadata])
                 if metadata is not None else None)
+    subjects = (np.array([m.get("subject_id") for m in metadata]) if metadata is not None else None)
+    if use_grid_search and subjects is None:
+        raise ValueError("use_grid_search needs per-window metadata so its inner splits can be "
+                         "grouped by subject")
 
     results = {"model": model_name, "train_windows": train_windows, "folds": []}
     if train_windows == "weighted":
@@ -271,7 +299,7 @@ def run_regression_cv(
 
     for fold_i, (train_idx, test_idx) in enumerate(folds):
         y_pred, y_te, kept_idx = fit_predict_regression_fold(
-            X, y, train_idx, test_idx, model_name, use_grid_search, fixation, train_windows)
+            X, y, train_idx, test_idx, model_name, use_grid_search, fixation, train_windows, subjects)
         if metadata is not None:
             all_meta.extend(metadata[i] for i in kept_idx)
 
