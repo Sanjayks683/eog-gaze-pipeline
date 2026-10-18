@@ -191,14 +191,16 @@ def _entry(h: float, v: float, n: int, seed: int) -> dict:
             "saccade_windows_trimmed_mae_h_deg": h + 0.5, "saccade_windows_trimmed_mae_v_deg": v + 0.5}
 
 
-def _results(candidate: dict, ref: dict) -> dict:
-    """{dataset: results} with the given (dataset, length) -> (h, v) for the candidate and ref."""
+def _results(candidate: dict, ref: dict, anchor: dict = None) -> dict:
+    """{dataset: results} with the given (dataset, length) -> (h, v) for the candidate, the anchor and ref."""
     n = {"dataset1": 6, "dataset2": 10, "dataset3": 8, "dataset4": 14}
+    anchor = anchor or ref
     out = {}
     for d, subjects in n.items():
         same = {}
         for length in ("short", "long"):
             same[f"{length}_candidate"] = _entry(*candidate[(d, length)], subjects, 1)
+            same[f"{length}_anchor"] = _entry(*anchor[(d, length)], subjects, 3)
             same[f"{length}_ref"] = _entry(*ref[(d, length)], subjects, 2)
         out[d] = {"same_subject": same, "choices": {}, "anchor": {"mean_out_of_part_fixation_mae_deg": [4.0, 4.0]}}
     return out
@@ -210,20 +212,40 @@ def test_the_rule_needs_every_paper_row_beaten_and_no_harm_on_datasets_1_and_4()
     keys = [(d, length) for d in ("dataset1", "dataset2", "dataset3", "dataset4") for length in ("short", "long")]
     good = {k: (1.0, 1.2) for k in keys}
     good[("dataset2", "long")], good[("dataset3", "long")] = (4.0, 5.0), (4.0, 5.0)
-    ref = {k: (1.0, 1.2) for k in keys}
+    ref = {k: (1.0, 1.2) for k in keys}   # ref's long rows (1.0 / 1.2) beat the paper too, but ref is not judged
     out = validate(_results(good, ref))
-    assert out["adopt"] and all(c["met"] for c in out["tier_one"].values())
-    assert set(out["welch_against_paper"]) == {f"{d}/{l}/{a}" for d in ("dataset2", "dataset3")
-                                               for l in ("short", "long") for a in "hv"}
+    candidate = out["decisions"]["candidate"]
+    assert out["adopted"] == "candidate" and all(c["met"] for c in candidate["tier_one"].values())
+    assert set(candidate["welch_against_paper"]) == {f"{d}/{l}/{a}" for d in ("dataset2", "dataset3")
+                                                     for l in ("short", "long") for a in "hv"}
     # Tier 2 is reported, not decisive: saccade windows alone (here 1.50) against the paper's combined 1.51
-    assert out["tier_two"]["dataset2/short/h"] == {"saccade_windows": 1.5, "paper_combined_best": 1.51, "below": True}
+    assert candidate["tier_two"]["dataset2/short/h"] == {"saccade_windows": 1.5, "paper_combined_best": 1.51,
+                                                         "below": True}
     # Dataset 3 long vertical at the paper's 6.10 is not below it
     worse = dict(good)
     worse[("dataset3", "long")] = (4.0, 6.10)
-    out = validate(_results(worse, ref))
-    assert not out["adopt"] and not out["tier_one"]["dataset3/long/v"]["met"]
+    out = validate(_results(worse, ref, anchor=worse))
+    assert out["adopted"] is None and not out["decisions"]["candidate"]["tier_one"]["dataset3/long/v"]["met"]
     # 0.11 deg worse than ref on Dataset 4 breaks the no-harm check
     harm = dict(good)
     harm[("dataset4", "short")] = (1.11, 1.2)
-    out = validate(_results(harm, ref))
-    assert not out["adopt"] and not out["no_harm"]["dataset4/short/h"]["met"]
+    out = validate(_results(harm, ref, anchor=harm))
+    assert out["adopted"] is None and not out["decisions"]["candidate"]["no_harm"]["dataset4/short/h"]["met"]
+
+
+def test_the_within_subject_fusion_is_judged_only_when_the_candidate_fails():
+    """Amendment 1: the order is fixed in advance; the anchor alone is the fallback, never a second pick."""
+    from scripts.known_start_paper_validation import validate
+
+    keys = [(d, length) for d in ("dataset1", "dataset2", "dataset3", "dataset4") for length in ("short", "long")]
+    ref = {k: (1.0, 1.2) for k in keys}
+    passing = dict(ref)
+    passing[("dataset2", "long")], passing[("dataset3", "long")] = (4.0, 5.0), (4.0, 5.0)
+    failing = dict(passing)
+    failing[("dataset3", "long")] = (4.7, 5.0)   # above the paper's 4.64 horizontally
+    out = validate(_results(failing, ref, anchor=passing))
+    assert out["adopted"] == "anchor" and not out["decisions"]["candidate"]["passes"]
+    out = validate(_results(passing, ref, anchor=passing))
+    assert out["adopted"] == "candidate"            # both pass: the candidate, as first planned
+    out = validate(_results(failing, ref, anchor=failing))
+    assert out["adopted"] is None and not out["adopt"]

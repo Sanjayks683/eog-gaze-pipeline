@@ -1,17 +1,21 @@
 """
 scripts/known_start_paper_validation.py
 =======================================
-The decision of docs/known_start_paper_plan.md, exactly as pre-registered. Reads
-reports/experiments/known_start_paper/<dataset>/known_start_paper.json for Datasets 1-4.
+The decision of docs/known_start_paper_plan.md, exactly as pre-registered, with its Amendment 1.
+Reads reports/experiments/known_start_paper/<dataset>/known_start_paper.json for Datasets 1-4.
+
+Two estimators are judged by the same rule, in a fixed order: the candidate (blinks + electrodes +
+own-data anchor), then, only if the candidate fails, the within-subject fusion alone ("anchor":
+today's detected-saccade estimator + the own-data anchor).
 
   Tier 1 (decides)  on Datasets 2 and 3, for short and long segments and both axes, the
-                    candidate's mean error is below the paper's best published method on that axis,
+                    estimator's mean error is below the paper's best published method on that axis,
                     with Tukey's fence and with the paper's excluded share (8 comparisons x 2 rules)
-  No harm (decides) on Datasets 1 and 4, the candidate is not worse than ref by more than 0.10 deg on
+  No harm (decides) on Datasets 1 and 4, the estimator is not worse than ref by more than 0.10 deg on
                     any length and axis (Tukey's fence)
   Reported          Tier 2: saccade windows alone (Tukey's fence per kind) against the paper's
                     combined best; Welch tests against the paper from summary statistics, Holm over
-                    the 8; paired Wilcoxon tests candidate vs ref per dataset, length and axis
+                    the 8; paired Wilcoxon tests against ref per dataset, length and axis
                     (scripts/subject_statistics.compare), Holm over the 16; every estimator's means
 
     python scripts/known_start_paper_validation.py
@@ -37,8 +41,10 @@ DATASETS = ("dataset1", "dataset2", "dataset3", "dataset4")
 PAPER_DATASETS = ("dataset2", "dataset3")
 CHECK_DATASETS = ("dataset1", "dataset4")
 LENGTHS = ("short", "long")
-AXES = (("h", 0), ("v", 1))
+AXES = ("h", "v")
 MARGIN_DEG = 0.10
+# Judged in this order (Amendment 1): the second only when the first fails.
+JUDGED = ("candidate", "anchor")
 # The best published method per row and axis (mean, SD across subjects, method), from Barbara et al.,
 # BSPC 86 (2023) and BSPC 90 (2024); the same subjects as the datasets here.
 PAPER_BEST = {
@@ -63,13 +69,13 @@ def trimmed(summary: dict, name: str) -> dict:
     return {s: v["trimmed"] for s, v in summary[name]["per_subject_deg"].items()}
 
 
-def tier_one(results: dict) -> dict:
+def tier_one(results: dict, name: str) -> dict:
     out = {}
     for dataset in PAPER_DATASETS:
         same = results[dataset]["same_subject"]
         for length in LENGTHS:
-            r = same[f"{length}_candidate"]
-            for axis, _ in AXES:
+            r = same[f"{length}_{name}"]
+            for axis in AXES:
                 best, _, method = PAPER_BEST[(dataset, length)][axis]
                 tukey, share = r[f"excluded_mae_{axis}_deg"], r[f"paper_share_mae_{axis}_deg"]
                 out[f"{dataset}/{length}/{axis}"] = {"paper_best": best, "paper_method": method,
@@ -78,23 +84,23 @@ def tier_one(results: dict) -> dict:
     return out
 
 
-def no_harm(results: dict, datasets=CHECK_DATASETS) -> dict:
+def no_harm(results: dict, name: str, datasets=CHECK_DATASETS) -> dict:
     out = {}
     for dataset in datasets:
         same = results[dataset]["same_subject"]
         for length in LENGTHS:
-            cand, ref = same[f"{length}_candidate"], same[f"{length}_ref"]
-            for axis, _ in AXES:
-                worse = cand[f"excluded_mae_{axis}_deg"] - ref[f"excluded_mae_{axis}_deg"]
+            est, ref = same[f"{length}_{name}"], same[f"{length}_ref"]
+            for axis in AXES:
+                worse = est[f"excluded_mae_{axis}_deg"] - ref[f"excluded_mae_{axis}_deg"]
                 out[f"{dataset}/{length}/{axis}"] = {"worse_by_deg": worse, "met": bool(worse <= MARGIN_DEG)}
     return out
 
 
-def tier_two(results: dict) -> dict:
+def tier_two(results: dict, name: str) -> dict:
     out = {}
     for dataset in PAPER_DATASETS:
-        r = results[dataset]["same_subject"]["short_candidate"]
-        for axis, _ in AXES:
+        r = results[dataset]["same_subject"][f"short_{name}"]
+        for axis in AXES:
             best = PAPER_BEST[(dataset, "short")][axis][0]
             value = r[f"saccade_windows_trimmed_mae_{axis}_deg"]
             out[f"{dataset}/short/{axis}"] = {"saccade_windows": value, "paper_combined_best": best,
@@ -102,14 +108,14 @@ def tier_two(results: dict) -> dict:
     return out
 
 
-def welch_against_paper(results: dict) -> dict:
+def welch_against_paper(results: dict, name: str) -> dict:
     raw, detail = {}, {}
     for dataset in PAPER_DATASETS:
         same = results[dataset]["same_subject"]
         for length in LENGTHS:
-            r = same[f"{length}_candidate"]
+            r = same[f"{length}_{name}"]
             n = len(r["per_subject_deg"])
-            for axis, _ in AXES:
+            for axis in AXES:
                 best, sd, _ = PAPER_BEST[(dataset, length)][axis]
                 sd_ours = r[f"excluded_mae_{axis}_sd_deg"] * np.sqrt(n / (n - 1))   # stored with ddof 0
                 test = ttest_ind_from_stats(r[f"excluded_mae_{axis}_deg"], sd_ours, n, best, sd,
@@ -124,19 +130,19 @@ def welch_against_paper(results: dict) -> dict:
     return detail
 
 
-def paired_against_ref(results: dict) -> dict:
+def paired_against_ref(results: dict, name: str) -> dict:
     out, raw = {}, {}
     for dataset in DATASETS:
         same = results[dataset]["same_subject"]
         for length in LENGTHS:
-            c = compare(trimmed(same, f"{length}_candidate"), trimmed(same, f"{length}_ref"),
-                        "candidate", "ref (detected saccades, fair detection)")
+            c = compare(trimmed(same, f"{length}_{name}"), trimmed(same, f"{length}_ref"),
+                        name, "ref (detected saccades, fair detection)")
             out[f"{dataset}/{length}"] = c
-            for axis, _ in AXES:
+            for axis in AXES:
                 raw[f"{dataset}/{length}/{axis}"] = c["wilcoxon_p"][axis]
     adjusted = holm(raw)
     for key, c in out.items():
-        c["wilcoxon_p_holm"] = {axis: adjusted[f"{key}/{axis}"] for axis, _ in AXES}
+        c["wilcoxon_p_holm"] = {axis: adjusted[f"{key}/{axis}"] for axis in AXES}
     return out
 
 
@@ -149,15 +155,21 @@ def estimator_means(results: dict) -> dict:
             for dataset in DATASETS}
 
 
+def judge(results: dict, name: str) -> dict:
+    tier1, harm = tier_one(results, name), no_harm(results, name)
+    return {"tier_one": tier1, "no_harm": harm,
+            "passes": bool(all(c["met"] for c in tier1.values()) and all(c["met"] for c in harm.values())),
+            "tier_two": tier_two(results, name), "welch_against_paper": welch_against_paper(results, name),
+            "paired_against_ref": paired_against_ref(results, name),
+            "no_harm_on_paper_datasets": no_harm(results, name, PAPER_DATASETS)}
+
+
 def validate(results: dict) -> dict:
-    tier1, harm = tier_one(results), no_harm(results)
-    adopt = all(c["met"] for c in tier1.values()) and all(c["met"] for c in harm.values())
-    return {"plan": "docs/known_start_paper_plan.md", "margin_deg": MARGIN_DEG,
-            "tier_one": tier1, "no_harm": harm, "adopt": bool(adopt),
-            "tier_two": tier_two(results), "welch_against_paper": welch_against_paper(results),
-            "paired_against_ref": paired_against_ref(results),
-            "no_harm_on_paper_datasets": no_harm(results, PAPER_DATASETS),
-            "estimator_means": estimator_means(results),
+    decisions = {name: judge(results, name) for name in JUDGED}
+    adopted = next((name for name in JUDGED if decisions[name]["passes"]), None)
+    return {"plan": "docs/known_start_paper_plan.md (with Amendment 1)", "margin_deg": MARGIN_DEG,
+            "order": list(JUDGED), "adopted": adopted, "adopt": adopted is not None,
+            "decisions": decisions, "estimator_means": estimator_means(results),
             "choices": {d: results[d]["choices"] for d in DATASETS},
             "anchor_out_of_part_fixation_mae_deg": {d: results[d]["anchor"]["mean_out_of_part_fixation_mae_deg"]
                                                     for d in DATASETS}}
@@ -170,12 +182,14 @@ def main() -> None:
     path = os.path.join(root, "reports", "experiments", "known_start_paper", "validation.json")
     with open(path, "w", encoding="utf-8") as f:
         json.dump(out, f, indent=2)
-    for name in ("tier_one", "no_harm"):
-        for key, c in out[name].items():
-            print(f"{name} {key}: {'met' if c['met'] else 'NOT met'} {c}")
-    for key, c in out["tier_two"].items():
-        print(f"tier_two {key}: {c}")
-    print(f"decision: {'adopt' if out['adopt'] else 'do not adopt'}. Saved {path}")
+    for name, decision in out["decisions"].items():
+        for part in ("tier_one", "no_harm"):
+            for key, c in decision[part].items():
+                print(f"{name} {part} {key}: {'met' if c['met'] else 'NOT met'} {c}")
+        for key, c in decision["tier_two"].items():
+            print(f"{name} tier_two {key}: {c}")
+        print(f"{name}: {'passes' if decision['passes'] else 'fails'}")
+    print(f"adopted: {out['adopted']}. Saved {path}")
 
 
 if __name__ == "__main__":
