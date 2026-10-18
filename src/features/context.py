@@ -29,7 +29,9 @@ predictions toward the centre of the screen. Three summaries let them correct it
 
 All use the main baseline's causal setting, so with a causal baseline no
 feature uses samples after the window's end (apart from what the whole pipeline
-already shares: the zero-phase 30 Hz low-pass and the per-subject z-score scale).
+already shares: the zero-phase 30 Hz low-pass, the per-subject z-score scale and
+the notch decision, each of which has a causal switch in CFG.preprocessing:
+lowpass_causal, zscore_causal and notch_causal; docs/causal_plan.md).
 """
 
 from __future__ import annotations
@@ -118,8 +120,9 @@ def make_context_features(
 
     Parameters
     ----------
-    trials      : preprocessed trials; each needs metadata["zscore_std"] (set by
-                  preprocess_trials) to put baseline differences in z-score units
+    trials      : preprocessed trials; each needs metadata["zscore_std"], or with the
+                  causal z-score metadata["zscore_scale"] (set by preprocess_trials), to
+                  put baseline differences in z-score units
     raw_signals : per trial, the channels before preprocessing (same order as trials)
     metadata    : window metadata from make_regression_targets
 
@@ -155,6 +158,13 @@ def make_context_features(
                     main[ch] = (np.asarray(supplied, dtype=np.float64) if supplied is not None
                                 else remove_baseline_drift(sig, trial.fs))
                 other = remove_baseline_drift(sig, trial.fs, method, float(window_sec), causal)
+                scale = trial.metadata.get("zscore_scale", {}).get(ch)
+                if scale is not None:
+                    # Causal z-score (preprocessing.zscore_causal): each sample's own past-only scale.
+                    diff = other - main[ch]
+                    feats.append(_window_means(np.divide(diff, scale, out=np.zeros_like(diff), where=scale > 0),
+                                               starts, win))
+                    continue
                 std = trial.metadata["zscore_std"][ch] or 1.0
                 feats.append(_window_means(other - main[ch], starts, win) / std)
         for lag in pp.context_lags_sec:

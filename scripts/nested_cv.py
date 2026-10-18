@@ -24,7 +24,9 @@ The config supplies the dataset, channels and context/range settings; the track 
 the baseline method (realtime: past-only robust line, offline: centred robust mean).
 --no-recentre z-scores by scale only, keeping the drift baseline's zero
 (preprocessing.zscore_recentre, docs/recentring_plan.md); its results and caches carry
-the suffix _no_recentre after the track name.
+the suffix _no_recentre after the track name. --causal turns on the causal low-pass,
+z-score scale and notch decision (preprocessing.lowpass_causal, zscore_causal,
+notch_causal; docs/causal_plan.md) and adds the suffix _causal.
 Results: reports/experiments/nested_cv/<dataset>/<track>/; feature caches (one file per
 fingerprint, src.features.regression_matrix.cached_feature_matrix) and predictions:
 data/processed_nested/<dataset>/ (git-ignored). run_nested() and
@@ -99,9 +101,19 @@ def select_feature_sets(matrix: dict) -> dict:
     return {name: blocks for name, blocks in FEATURE_SETS.items() if "head" not in blocks}
 
 
+CAUSAL_SWITCHES = ("lowpass_causal", "zscore_causal", "notch_causal")
+
+
 def run_label(track: str) -> str:
-    """The track name, plus _no_recentre when the z-score keeps the drift baseline's zero."""
-    return track + ("" if CFG.preprocessing.zscore_recentre else "_no_recentre")
+    """
+    The track name, plus _no_recentre when the z-score keeps the drift baseline's zero, plus _causal
+    when every CAUSAL_SWITCHES is on (or _causal-<steps> for some of them).
+    """
+    label = track + ("" if CFG.preprocessing.zscore_recentre else "_no_recentre")
+    on = [name for name in CAUSAL_SWITCHES if getattr(CFG.preprocessing, name)]
+    if len(on) == len(CAUSAL_SWITCHES):
+        return label + "_causal"
+    return label + ("_causal-" + "-".join(name.split("_")[0] for name in on) if on else "")
 
 
 def load_matrices(track: str, trials, cache_dir: str) -> dict:
@@ -195,12 +207,17 @@ def main() -> None:
     parser.add_argument("--xgb-device", default="cuda")
     parser.add_argument("--no-recentre", action="store_true",
                         help="z-score by scale only, keeping the drift baseline's zero")
+    parser.add_argument("--causal", action="store_true",
+                        help="causal low-pass, z-score scale and notch decision (docs/causal_plan.md)")
     args = parser.parse_args()
 
     load_config_from_yaml(args.config)
     CFG.cv.xgb_device = args.xgb_device
     if args.no_recentre:
         CFG.preprocessing.zscore_recentre = False
+    if args.causal:
+        for name in CAUSAL_SWITCHES:
+            setattr(CFG.preprocessing, name, True)
     dataset = "_".join(CFG.data.datasets_to_load)
     root = CFG.paths.project_root
     out_dir = os.path.join(root, "reports", "experiments", "nested_cv", dataset, run_label(args.track))
@@ -228,10 +245,12 @@ def main() -> None:
         "dataset": dataset, "track": args.track, "config": args.config, "xgb_device": CFG.cv.xgb_device,
         "baseline_method": TRACKS[args.track][0], "baseline_causal": TRACKS[args.track][1],
         "zscore_recentre": CFG.preprocessing.zscore_recentre,
+        **{name: getattr(CFG.preprocessing, name) for name in CAUSAL_SWITCHES},
     }
     save_results(out_dir, header, candidates, describe, y, subjects, fixation, selected_pred, fixed_pred,
                  folds_report, runtime)
     np.savez(os.path.join(cache_dir, f"{run_label(args.track)}_predictions.npz"), y=y, subject=subjects, fixation=fixation,
+             window_start=ref["window_start"],
              **{f"selected_{crit}": p for crit, p in selected_pred.items()},
              **{f"fixed_{i}": fixed_pred[c] for i, c in enumerate(candidates)},
              candidate_names=np.array([describe(c) for c in candidates]))

@@ -46,6 +46,21 @@ class PreprocessingConfig:
     # practice its first 10%, since no recording marks a first saccade); False keeps the
     # drift baseline's zero and divides by the scale only (docs/recentring_plan.md).
     zscore_recentre: bool = True
+    # Causal versions of the three preprocessing steps that otherwise look ahead
+    # (docs/causal_plan.md); all off by default, the pipeline of every earlier result.
+    # lowpass_causal: the 30 Hz Butterworth runs once forward (started in steady state at the
+    # first sample) instead of forward and backward.
+    lowpass_causal: bool = False
+    # zscore_causal: each sample is divided by the standard deviation of its recording from the
+    # start up to that sample, frozen once zscore_causal_sec have elapsed, instead of by the
+    # first 10%'s (and re-centred, with zscore_recentre, by the matching running mean).
+    zscore_causal: bool = False
+    zscore_causal_sec: float = 100.0
+    # notch_causal: the 50 Hz notch is decided from the recording's first notch_decision_sec
+    # only and, when applied, runs once forward from then on, instead of being decided from the
+    # whole recording's spectrum and applied forward and backward.
+    notch_causal: bool = False
+    notch_decision_sec: float = 30.0
     use_augmentation: bool = True
 
 @dataclass
@@ -255,16 +270,23 @@ def get_device():
     return torch.device("cpu")
 
 
+# Preprocessing settings added after feature caches and checkpoints were first fingerprinted.
+LATER_PREPROCESSING_SETTINGS = ("zscore_recentre", "lowpass_causal", "zscore_causal", "zscore_causal_sec",
+                                "notch_causal", "notch_decision_sec")
+
+
 def preprocessing_fingerprint_settings() -> dict:
     """
-    CFG.preprocessing as feature-cache and checkpoint fingerprints see it. zscore_recentre is
-    left out at its default (on), so everything written before the switch existed stays valid;
-    turned off, it is part of the fingerprint.
+    CFG.preprocessing as feature-cache and checkpoint fingerprints see it. Each of
+    LATER_PREPROCESSING_SETTINGS is left out at its default, so everything written before it
+    existed stays valid; set to anything else, it is part of the fingerprint.
     """
     import dataclasses
+    defaults = {f.name: f.default for f in dataclasses.fields(PreprocessingConfig)}
     settings = dataclasses.asdict(CFG.preprocessing)
-    if settings.get("zscore_recentre", True):
-        settings.pop("zscore_recentre", None)
+    for name in LATER_PREPROCESSING_SETTINGS:
+        if name in settings and settings[name] == defaults[name]:
+            settings.pop(name)
     return settings
 
 

@@ -271,13 +271,15 @@ def test_no_recentring_matches_the_drift_free_hook_with_the_standard_baseline(mo
 def test_the_recentring_switch_at_its_default_leaves_cache_fingerprints_alone(monkeypatch):
     import dataclasses
 
-    from src.config import CFG, preprocessing_fingerprint_settings
+    from src.config import CFG, LATER_PREPROCESSING_SETTINGS, preprocessing_fingerprint_settings
     from src.features.regression_matrix import matrix_fingerprint
 
     trial = _offset_start_trial()
     settings = preprocessing_fingerprint_settings()
     assert "zscore_recentre" not in settings  # as the payload was before the switch existed
-    assert settings == {k: v for k, v in dataclasses.asdict(CFG.preprocessing).items() if k != "zscore_recentre"}
+    # (the settings added after it, tests/test_causal_preprocessing.py, are left out the same way)
+    assert settings == {k: v for k, v in dataclasses.asdict(CFG.preprocessing).items()
+                        if k not in LATER_PREPROCESSING_SETTINGS}
     before = matrix_fingerprint([trial])
     monkeypatch.setattr(CFG.preprocessing, "zscore_recentre", False)
     assert preprocessing_fingerprint_settings()["zscore_recentre"] is False

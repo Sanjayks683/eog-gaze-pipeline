@@ -68,20 +68,30 @@ def remove_baseline_drift(
         )
 
 
-def remove_noise(sig: np.ndarray, fs: float) -> np.ndarray:
+def _forward(b: np.ndarray, a: np.ndarray, sig: np.ndarray) -> np.ndarray:
+    """One forward pass of the filter (b, a), started in steady state at the first sample."""
+    return sp_signal.lfilter(b, a, sig, zi=sp_signal.lfilter_zi(b, a) * sig[0])[0]
+
+
+def remove_noise(sig: np.ndarray, fs: float, causal: bool = None) -> np.ndarray:
     """
     Apply a low-pass Butterworth filter to remove high-frequency noise.
     Default cutoff is 30 Hz (from CFG); mains interference handled separately.
 
     Parameters
     ----------
-    sig : 1-D numpy array
-    fs  : sampling rate in Hz
+    sig    : 1-D numpy array
+    fs     : sampling rate in Hz
+    causal : one forward pass instead of zero-phase forward-backward filtering (default
+             CFG.preprocessing.lowpass_causal). Each output then uses only this and earlier
+             samples, at the cost of the filter's group delay and half its attenuation in dB.
 
     Returns
     -------
     Filtered 1-D array.
     """
+    if causal is None:
+        causal = CFG.preprocessing.lowpass_causal
     cutoff = CFG.preprocessing.lowpass_cutoff_hz
     order = CFG.preprocessing.filter_order
     nyq = 0.5 * fs
@@ -93,10 +103,12 @@ def remove_noise(sig: np.ndarray, fs: float) -> np.ndarray:
         )
         return sig.copy()
     b, a = sp_signal.butter(order, cutoff / nyq, btype="low", analog=False)
+    if causal:
+        return _forward(b, a, sig)
     return sp_signal.filtfilt(b, a, sig)
 
 
-def apply_notch(sig: np.ndarray, fs: float, notch_hz: float = None) -> np.ndarray:
+def apply_notch(sig: np.ndarray, fs: float, notch_hz: float = None, causal: bool = None) -> np.ndarray:
     """
     Apply a notch filter at the specified frequency (default: 50 Hz mains).
     Should ONLY be applied if the FFT of a representative signal shows a
@@ -107,11 +119,15 @@ def apply_notch(sig: np.ndarray, fs: float, notch_hz: float = None) -> np.ndarra
     sig      : 1-D numpy array
     fs       : sampling rate in Hz
     notch_hz : frequency to notch out (default from CFG)
+    causal   : one forward pass instead of zero-phase filtering (default
+               CFG.preprocessing.notch_causal)
 
     Returns
     -------
     Filtered 1-D array.
     """
+    if causal is None:
+        causal = CFG.preprocessing.notch_causal
     if notch_hz is None:
         notch_hz = CFG.preprocessing.notch_hz
     Q = CFG.preprocessing.notch_quality_factor
@@ -121,7 +137,28 @@ def apply_notch(sig: np.ndarray, fs: float, notch_hz: float = None) -> np.ndarra
         warnings.warn(f"Notch frequency {notch_hz} Hz >= Nyquist {nyq} Hz. Skipping notch.")
         return sig.copy()
     b, a = sp_signal.iirnotch(notch_hz / nyq, Q)
+    if causal:
+        return _forward(b, a, sig)
     return sp_signal.filtfilt(b, a, sig)
+
+
+def causal_notch(sig: np.ndarray, fs: float, decision_sec: float = None) -> np.ndarray:
+    """
+    The past-only version of `has_mains_spike` followed by `apply_notch`: the decision is made from
+    the first decision_sec of the signal (default CFG.preprocessing.notch_decision_sec), so it is
+    known only once they have elapsed. When it finds mains noise, the output from then on is the
+    notch run once forward from the first sample (so it is in steady state when it takes over);
+    earlier samples, and every sample when there is no spike or the recording is not longer than
+    decision_sec, are left unchanged.
+    """
+    if decision_sec is None:
+        decision_sec = CFG.preprocessing.notch_decision_sec
+    n = int(round(decision_sec * fs))
+    out = np.array(sig, dtype=np.float64, copy=True)
+    if len(out) <= n or not has_mains_spike(out[:n], fs):
+        return out
+    out[n:] = apply_notch(out, fs, causal=True)[n:]
+    return out
 
 
 def has_mains_spike(
@@ -292,7 +329,8 @@ def filter_trial_channels(
     fs          : sampling rate in Hz
     apply_drift : whether to apply baseline drift removal
     apply_noise : whether to apply low-pass noise filter
-    auto_notch  : if True, automatically apply notch only if spike detected
+    auto_notch  : if True, automatically apply notch only if spike detected (with
+                  CFG.preprocessing.notch_causal, decided from the start only: causal_notch)
 
     Returns
     -------
@@ -308,7 +346,9 @@ def filter_trial_channels(
         if apply_noise:
             ch = remove_noise(ch, fs)
 
-        if auto_notch and has_mains_spike(ch, fs):
+        if auto_notch and CFG.preprocessing.notch_causal:
+            ch = causal_notch(ch, fs)
+        elif auto_notch and has_mains_spike(ch, fs):
             ch = apply_notch(ch, fs)
 
         filtered[name] = ch

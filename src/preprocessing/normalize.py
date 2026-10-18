@@ -41,6 +41,39 @@ def zscore_trial(
     return (sig - mean) / std
 
 
+def running_stats(sig: np.ndarray, fs: float, freeze_sec: float = None) -> Tuple[np.ndarray, np.ndarray]:
+    """
+    Past-only z-score statistics, one value per sample: the mean and standard deviation of the
+    samples from the recording's start up to and including this one, frozen once freeze_sec have
+    elapsed (default CFG.preprocessing.zscore_causal_sec). From then on they are the mean and std
+    of the first freeze_sec, as zscore_per_subject's are of the first 10%.
+    """
+    if freeze_sec is None:
+        freeze_sec = CFG.preprocessing.zscore_causal_sec
+    x = np.asarray(sig, dtype=np.float64)
+    head = x[: max(1, int(round(freeze_sec * fs)))]
+    if len(head) == 0:
+        return np.zeros(0), np.zeros(0)
+    d = head - head[0]  # the variance is shift-invariant; shifting keeps the running sums small
+    count = np.arange(1, len(d) + 1)
+    mean_d = np.cumsum(d) / count
+    std = np.sqrt(np.maximum(np.cumsum(d * d) / count - mean_d ** 2, 0.0))
+    mean = mean_d + head[0]
+    tail = len(x) - len(head)
+    return np.r_[mean, np.full(tail, mean[-1])], np.r_[std, np.full(tail, std[-1])]
+
+
+def causal_zscore(sig: np.ndarray, fs: float, recentre: bool) -> Tuple[np.ndarray, np.ndarray]:
+    """
+    (z-scored signal, per-sample scale) from running_stats: each sample uses only itself and earlier
+    samples. Where the scale is still 0 (the first sample, or a flat start) the output is 0, as
+    zscore_trial's is for a zero std.
+    """
+    mean, std = running_stats(sig, fs)
+    x = np.asarray(sig, dtype=np.float64) - (mean if recentre else 0.0)
+    return np.divide(x, std, out=np.zeros_like(x), where=std > 0), std
+
+
 def subject_key(trial: Trial) -> tuple:
     """
     (dataset, subject) — the identity a scale is computed for. Subject ids such as "S1" repeat
@@ -95,7 +128,10 @@ def zscore_per_subject(
     (pre-saccade periods), not the full trial, to avoid drift or blink
     contamination. With CFG.preprocessing.zscore_recentre off the mean is not
     subtracted: the signal keeps the drift baseline's zero and is divided by
-    the std only.
+    the std only. With CFG.preprocessing.zscore_causal each recording is instead
+    scaled (and re-centred) sample by sample by its own running statistics
+    (causal_zscore), and the per-sample scale is stored in
+    trial.metadata["zscore_scale"][channel]; stats_dict is still the rest-segment one.
 
     Parameters
     ----------
@@ -122,6 +158,13 @@ def zscore_per_subject(
         t = trial if inplace else _copy_trial(trial)
         for ch in channels_to_normalize:
             if ch not in t.channels:
+                continue
+            if CFG.preprocessing.zscore_causal:
+                # Per recording: the running statistics of a subject's later recordings would need
+                # their order. Supplied drift-free channels are not re-centred, as below.
+                recentre = CFG.preprocessing.zscore_recentre and ch not in trial.metadata.get("drift_free", {})
+                t.channels[ch], scale = causal_zscore(t.channels[ch], t.fs, recentre)
+                t.metadata.setdefault("zscore_scale", {})[ch] = scale
                 continue
             if subject_key(trial) not in stats_dict[ch]:
                 warnings.warn(
@@ -225,6 +268,10 @@ def preprocess_trials(trials: List[Trial]) -> List[Trial]:
         trial.channels.update(filtered)
 
     trials, stats = zscore_per_subject(trials, channels_to_normalize=signal_channels, inplace=True)
+    if CFG.preprocessing.zscore_causal:
+        # The per-sample scales are in metadata["zscore_scale"]; the first-10% scale is left out so
+        # that nothing downstream can use it by mistake.
+        return trials
     for trial in trials:
         trial.metadata["zscore_std"] = {
             ch: stats[ch][subject_key(trial)][1]
@@ -234,8 +281,9 @@ def preprocess_trials(trials: List[Trial]) -> List[Trial]:
 
 
 def _copy_trial(trial: Trial) -> Trial:
-    """Shallow copy of trial with deep-copied channel arrays."""
+    """Shallow copy of trial with deep-copied channel arrays and its own metadata dict."""
     import copy
     t = copy.copy(trial)
     t.channels = {k: v.copy() for k, v in trial.channels.items()}
+    t.metadata = dict(trial.metadata)
     return t
