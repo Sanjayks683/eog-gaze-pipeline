@@ -296,3 +296,63 @@ def test_two_settings_caching_the_same_dataset_and_window_keep_separate_files(tm
     monkeypatch.setattr(CFG.preprocessing, "context_head_pose", True)
     assert cached_feature_matrix(cache_dir, "offline_30s", [trial], build=builder(6.0))["engineered"][0, 0] == 6.0
     assert load_matrix(str(tmp_path / "offline_30s.npz"), fp_a)["engineered"][0, 0] == 5.0
+
+
+def _nested_fixed(per_subject: dict, fixed: dict = None) -> dict:
+    out = _nested(per_subject)
+    out["fixed_candidates"] = fixed or {}
+    return out
+
+
+def test_the_causal_rule_allows_at_most_the_margin_on_every_confirmatory_axis():
+    from scripts.causal_validation import decide, normal_comparison
+
+    rng = np.random.RandomState(0)
+    subjects = [f"S{i}" for i in range(1, 9)]
+    ref = {s: [2.0 + rng.rand(), 2.0 + rng.rand()] for s in subjects}
+    jitter = {s: 0.01 * (-1) ** i for i, s in enumerate(subjects)}
+    moved = lambda d, dh, dv: {s: [v[0] + dh + jitter[s], v[1] + dv + jitter[s]] for s, v in d.items()}
+    normal = {d: normal_comparison(_nested(ref), _nested(moved(ref, 0.10, 0.03))) for d in ("dataset1", "dataset3", "dataset4")}
+    assert np.allclose(normal["dataset1"]["worse_by_deg"], [0.10, 0.03])
+    assert decide(normal)["adopt"]  # exactly the margin is allowed
+    # Dataset 2 (development) is never part of the decision, however much worse
+    assert decide(dict(normal, dataset2=normal_comparison(_nested(ref), _nested(moved(ref, 2.0, 2.0)))))["adopt"]
+    worse = dict(normal, dataset3=normal_comparison(_nested(ref), _nested(moved(ref, -0.5, 0.11))))
+    result = decide(worse)
+    assert not result["adopt"] and not result["criteria"]["no_more_than_margin_worse_dataset3"]["met"]
+    assert result["outcome"].startswith("keep both")
+    with pytest.raises(ValueError, match="dataset4"):
+        decide({k: v for k, v in normal.items() if k != "dataset4"})
+
+
+def test_the_warm_up_analysis_bins_windows_by_time_since_the_recording_start():
+    from scripts.causal_validation import warmup
+    from src.config import window_samples
+
+    win = window_samples(FS)
+    starts = np.arange(0, int(300 * FS), int(0.15 * FS))
+    n = len(starts)
+    subjects = np.array(["S1", "S2"] * (n // 2) + ["S1"] * (n % 2))
+    fixation = np.ones(n, dtype=bool)
+    y = np.zeros((n, 2))
+    end = (starts + win) / FS
+    early = end <= 100.0
+    ref = {"y": y, "subject": subjects, "fixation": fixation, "selected_fixation": np.full((n, 2), 1.0)}
+    causal = dict(ref, window_start=starts, selected_fixation=np.where(early[:, None], 3.0, 1.2) * np.ones((n, 2)))
+    out = warmup(ref, causal, 100.0)
+    first = out["bins"][0]
+    assert first["from_sec"] == 0.0 and first["to_sec"] == 10.0
+    assert first["reference_deg"] == [1.0, 1.0] and first["causal_deg"] == [3.0, 3.0]
+    assert out["bins"][-1]["to_sec"] is None and np.allclose(out["bins"][-1]["worse_by_deg"], 0.2)
+    split = out["split_at_100s"]
+    assert np.allclose(split["before"]["worse_by_deg"], 2.0) and np.allclose(split["after"]["worse_by_deg"], 0.2)
+    assert np.isclose(split["before"]["share_of_fixation_windows"] + split["after"]["share_of_fixation_windows"], 1.0)
+    with pytest.raises(ValueError, match="windows differ"):
+        warmup(dict(ref, fixation=~fixation), causal, 100.0)
+
+
+def test_the_causal_filter_delay_is_reported_in_milliseconds():
+    from scripts.causal_validation import group_delay
+
+    gd = group_delay()["group_delay_ms"]
+    assert 12.0 < gd["at_0hz"] < 15.0 and gd["at_0hz"] <= gd["max_below_30hz"]

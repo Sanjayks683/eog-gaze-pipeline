@@ -1,0 +1,226 @@
+{
+  "dataset1": {
+    "config": "configs/dataset1_range_causal_weighted.yaml",
+    "fingerprints": {
+      "30s": {
+        "current": "61d5342f3a3fddca",
+        "cache": "realtime_no_recentre_30s.npz",
+        "stored": "61d5342f3a3fddca",
+        "match": true
+      },
+      "60s": {
+        "current": "71c669e30d93630e",
+        "cache": "realtime_no_recentre_60s.npz",
+        "stored": "71c669e30d93630e",
+        "match": true
+      },
+      "120s": {
+        "current": "079e7816bf5faa75",
+        "cache": "realtime_no_recentre_120s.npz",
+        "stored": "079e7816bf5faa75",
+        "match": true
+      }
+    },
+    "rebuild": {
+      "window_sec": 30.0,
+      "identical_to_cache": true,
+      "max_abs_diff_from_cache": 0.0
+    },
+    "preprocessing": {
+      "channel_recordings": 24,
+      "notch_applied_whole_recording_decision": 0,
+      "notch_applied_first_30s_decision": 0,
+      "past_only_scale_over_first_10pct_scale": {
+        "at_10s": {
+          "median": 0.799,
+          "min": 0.44,
+          "max": 1.082
+        },
+        "at_30s": {
+          "median": 0.976,
+          "min": 0.593,
+          "max": 1.29
+        },
+        "at_60s": {
+          "median": 1.001,
+          "min": 0.704,
+          "max": 1.241
+        },
+        "at_100s": {
+          "median": 1.027,
+          "min": 0.883,
+          "max": 1.064
+        }
+      }
+    },
+    "reproduces": true
+  },
+  "dataset3": {
+    "config": "configs/dataset3_range_head_causal_weighted.yaml",
+    "fingerprints": {
+      "30s": {
+        "current": "6b44d1cd29827cac",
+        "cache": "realtime_no_recentre_30s.npz",
+        "stored": "6b44d1cd29827cac",
+        "match": true
+      },
+      "60s": {
+        "current": "4e863e1d5ff58569",
+        "cache": "realtime_no_recentre_60s.npz",
+        "stored": "4e863e1d5ff58569",
+        "match": true
+      },
+      "120s": {
+        "current": "e8985f59cb7915a1",
+        "cache": "realtime_no_recentre_120s.npz",
+        "stored": "e8985f59cb7915a1",
+        "match": true
+      }
+    },
+    "rebuild": {
+      "window_sec": 30.0,
+      "identical_to_cache": true,
+      "max_abs_diff_from_cache": 0.0
+    },
+    "preprocessing": {
+      "channel_recordings": 48,
+      "notch_applied_whole_recording_decision": 0,
+      "notch_applied_first_30s_decision": 0,
+      "past_only_scale_over_first_10pct_scale": {
+        "at_10s": {
+          "median": 0.768,
+          "min": 0.119,
+          "max": 1.306
+        },
+        "at_30s": {
+          "median": 0.968,
+          "min": 0.175,
+          "max": 1.395
+        },
+        "at_60s": {
+          "median": 1.011,
+          "min": 0.159,
+          "max": 1.116
+        },
+        "at_100s": {
+          "median": 0.993,
+          "min": 0.924,
+          "max": 1.161
+        }
+      }
+    },
+    "reproduces": true
+  },
+  "dataset4": {
+    "config": "configs/dataset4_range_causal_weighted.yaml",
+    "fingerprints": {
+      "30s": {
+        "current": "7b367386f6ec2d12",
+        "cache": "realtime_no_recentre_30s.npz",
+        "stored": "7b367386f6ec2d12",
+        "match": true
+      },
+      "60s": {
+        "current": "38fd87397f299f16",
+        "cache": "realtime_no_recentre_60s.npz",
+        "stored": "38fd87397f299f16",
+        "match": true
+      },
+      "120s": {
+        "current": "dfafed07eca19be8",
+        "cache": "realtime_no_recentre_120s.npz",
+        "stored": "dfafed07eca19be8",
+        "match": true
+      }
+    },
+    "rebuild": {
+      "window_sec": 30.0,
+      "identical_to_cache": true,
+      "max_abs_diff_from_cache": 0.0
+    },
+    "preprocessing": {
+      "channel_recordings": 252,
+      "notch_applied_whole_recording_decision": 0,
+      "notch_applied_first_30s_decision": 0,
+      "past_only_scale_over_first_10pct_scale": {
+        "at_10s": {
+          "median": 0.794,
+          "min": 0.295,
+          "max": 1.511
+        },
+        "at_30s": {
+          "median": 0.991,
+          "min": 0.406,
+          "max": 1.654
+        },
+        "at_60s": {
+          "median": 1.023,
+          "min": 0.546,
+          "max": 1.319
+        },
+        "at_100s": {
+          "median": 0.998,
+          "min": 0.578,
+          "max": 1.07
+        }
+      }
+    },
+    "reproduces": true
+  },
+  "dataset2": {
+    "config": "configs/dataset2_range_causal_weighted.yaml",
+    "fingerprints": {
+      "30s": {
+        "current": "d73c7764a2d9bcb6",
+        "cache": "realtime_no_recentre_30s.npz",
+        "stored": "d73c7764a2d9bcb6",
+        "match": true
+      },
+      "60s": {
+        "current": "2052ec72374750de",
+        "cache": "realtime_no_recentre_60s.npz",
+        "stored": "2052ec72374750de",
+        "match": true
+      },
+      "120s": {
+        "current": "511ad4b0b2d1b7c0",
+        "cache": "realtime_no_recentre_120s.npz",
+        "stored": "511ad4b0b2d1b7c0",
+        "match": true
+      }
+    },
+    "rebuild": {
+      "window_sec": 30.0,
+      "identical_to_cache": true,
+      "max_abs_diff_from_cache": 0.0
+    },
+    "preprocessing": {
+      "channel_recordings": 60,
+      "notch_applied_whole_recording_decision": 0,
+      "notch_applied_first_30s_decision": 0,
+      "past_only_scale_over_first_10pct_scale": {
+        "at_10s": {
+          "median": 0.856,
+          "min": 0.532,
+          "max": 1.288
+        },
+        "at_30s": {
+          "median": 1.017,
+          "min": 0.755,
+          "max": 1.265
+        },
+        "at_60s": {
+          "median": 1.03,
+          "min": 0.851,
+          "max": 1.114
+        },
+        "at_100s": {
+          "median": 0.994,
+          "min": 0.924,
+          "max": 1.073
+        }
+      }
+    },
+    "reproduces": true
+  }
+}
