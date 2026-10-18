@@ -87,7 +87,8 @@ segments dropped (the paper reports only its own trimmed numbers):
 
 The state-space fusion replaced the fixed-time-constant fusion after a pre-registered validation
 ([below](#state-space-fusion-pre-registered)). ¹ Dataset 2 motivated the filter's final revision, so
-its row is exploratory evidence for that revision; Datasets 1, 3 and 4 confirmed it.
+its row is exploratory evidence for that revision. The pre-registered test on Datasets 1, 3 and 4
+met its rule: Datasets 3 and 4 improved, and Dataset 1 was unchanged (−0.02°).
 
 **Closer within-subject replication** ([planned, adopted](#closer-within-subject-known-start-replication)):
 the model fits use only the test subject's
@@ -105,8 +106,10 @@ classifier:
 
 Reported mean errors are lower than each published row on both axes under both exclusion analyses,
 without other subjects' data. This is a descriptive comparison, not established statistical superiority.
-Saccade windows scored alone are below the papers' combined short-segment numbers too (1.31 / 1.90
-and 1.69 / 1.92).
+Saccade windows scored alone are below the papers' combined short-segment numbers too after our
+fence (1.31 / 1.90 and 1.69 / 1.92). With no segment dropped they are 1.64 / 2.00 and 1.85 / 2.04:
+slightly above Dataset 2's best published numbers and level with Dataset 3's horizontally. The
+published numbers include blink windows, which the papers do not score separately.
 
 **This is still an approximate replication.** What remains different:
 - **Label thresholds.** The labels that define the scored samples and subject mistakes still use
