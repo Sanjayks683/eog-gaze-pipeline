@@ -220,7 +220,8 @@ def test_the_rule_needs_every_paper_row_beaten_and_no_harm_on_datasets_1_and_4()
                                                      for l in ("short", "long") for a in "hv"}
     assert "welch_against_paper" not in candidate
     for row in candidate["descriptive_against_paper"].values():
-        assert row["inference_status"] == "unavailable_without_published_paired_subject_scores"
+        assert row["inference_status"] == "not_computed_protocols_and_exclusion_masks_not_matched"
+        assert row["published_rounded_subject_means_exist"] is True
         assert not ({"p", "p_holm", "t"} & row.keys())
     # Tier 2 is reported, not decisive: saccade windows alone (here 1.50) against the paper's combined 1.51
     assert candidate["tier_two"]["dataset2/short/h"] == {"saccade_windows": 1.5, "paper_combined_best": 1.51,

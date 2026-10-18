@@ -15,7 +15,7 @@ today's detected-saccade estimator + the own-data anchor).
                     any length and axis (Tukey's fence)
   Reported          Tier 2: saccade windows alone (Tukey's fence per kind) against the paper's
                     combined best; descriptive comparisons with published summary statistics
-                    (paired inference unavailable); paired Wilcoxon tests against ref per dataset, length and axis
+                    (no inferential test across unmatched published protocols); paired Wilcoxon tests against ref per dataset, length and axis
                     (scripts/subject_statistics.compare), Holm over the 16; every estimator's means
 
     python scripts/known_start_paper_validation.py
@@ -110,8 +110,10 @@ def tier_two(results: dict, name: str) -> dict:
 def descriptive_against_paper(results: dict, name: str) -> dict:
     """Numerical differences only: these are the same subjects, not independent samples.
 
-    Published means and SDs do not identify the covariance of the paired errors.
-    Consequently neither an independent-samples p-value nor a paired p-value is justified.
+    Tables 2/3 in the papers contain rounded subject means. However, the papers'
+    selected segments, scoring masks, exclusions and (for Dataset 3) calibration
+    recordings are not matched here. Keep this a descriptive comparison of
+    differently evaluated pipelines, not an inferential claim of method superiority.
     """
     detail = {}
     for dataset in PAPER_DATASETS:
@@ -128,7 +130,8 @@ def descriptive_against_paper(results: dict, name: str) -> dict:
                     "ours_n_subjects": n, "paper_n_subjects": PAPER_SUBJECTS[dataset],
                     "mean_difference_deg": ours - best,
                     "relative_reduction_percent": 100.0 * (best - ours) / best,
-                    "inference_status": "unavailable_without_published_paired_subject_scores",
+                    "inference_status": "not_computed_protocols_and_exclusion_masks_not_matched",
+                    "published_rounded_subject_means_exist": True,
                 }
     return detail
 

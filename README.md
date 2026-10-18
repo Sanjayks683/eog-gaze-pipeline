@@ -115,8 +115,9 @@ and 1.69 / 1.92).
   Tukey fence (per subject and estimator) and the papers' excluded share are reported; the claim
   above holds under both. The paper-share column removes the worst errors according to our own
   subject/kind rule; it does not identify the same segments the papers excluded.
-- **Statistics.** The papers give only means and SDs for the same subjects. Paired statistical
-  inference cannot be recovered without their subject-level scores. The earlier independent-samples
+- **Statistics.** The papers include rounded per-subject tables, but their selected segments,
+  scoring/exclusion masks and calibration information are not matched here. We do not perform
+  inferential tests across those unmatched protocols. The earlier independent-samples
   Welch tests and the claim of significance on all eight comparisons were withdrawn;
   [the correction](docs/statistics_correction.md) preserves an explicit audit trail. Paired tests
   against our own reference estimator remain available.
@@ -1412,6 +1413,7 @@ model, a `master_results_table.csv` (or `known_start_table.csv`), and loss curve
 | `scripts/recentring_validation.py` | `reports/experiments/recentring/` | The pre-registered re-centring test ([docs/recentring_plan.md](docs/recentring_plan.md)) |
 | `scripts/nested_cv.py --track realtime --no-recentre --causal`, same configs, then `scripts/causal_validation.py --attribution` and `scripts/causal_validation.py` | `reports/experiments/nested_cv/dataset{1,2,3,4}/realtime_no_recentre_causal/`, `reports/experiments/causal/` | The pre-registered cost of fully causal preprocessing ([docs/causal_plan.md](docs/causal_plan.md)) |
 | `scripts/known_start_paper.py --dataset datasetN`, then `scripts/known_start_paper_validation.py` | `reports/experiments/known_start_paper/` | Closer within-subject replication; corrected statistics in [docs/statistics_correction.md](docs/statistics_correction.md) |
+| `scripts/published_filter_benchmark.py`, then `scripts/audit_published_filter_benchmark.py` | `reports/experiments/published_filter_benchmark/dataset2/fixed_modal_v1/` | Exploratory physical DKF reconstruction, not an exact published baseline; [outcome and remaining limitations](docs/published_filter_benchmark.md) |
 | `scripts/gaze_aware_drift.py --gaze {oracle,model,none}` | `reports/experiments/gaze_aware/dataset2/` | Gaze-aware drift baseline (exploratory, not adopted) and the no-re-centring control |
 | `scripts/subject_statistics.py` | `reports/experiments/statistics/` | Per-subject Wilcoxon tests and bootstrap confidence intervals |
 | `scripts/known_start_fusion.py --dataset datasetN` | `reports/experiments/known_start_fusion/datasetN/` | Known start fused with cross-subject XGBoost |
