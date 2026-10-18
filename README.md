@@ -89,20 +89,22 @@ The state-space fusion replaced the fixed-time-constant fusion after a pre-regis
 ([below](#state-space-fusion-pre-registered)). ¹ Dataset 2 motivated the filter's final revision, so
 its row is exploratory evidence for that revision; Datasets 1, 3 and 4 confirmed it.
 
-**Under the papers' own rules** ([pre-registered, adopted](#known-start-under-the-papers-own-rules-pre-registered)): fitting only on the test subject's
+**Closer within-subject replication** ([planned, adopted](#closer-within-subject-known-start-replication)):
+the model fits use only the test subject's
 own data, with the recording's parts as fit / tune / test as in the papers, and detection scaled on
 the fit part. The adopted estimator fuses the saccade sum with an absolute model trained on the
 subject's fit part alone, measures displacements on all four electrodes, and uses a fit-part blink
 classifier:
 
-| Dataset, segments (H / V, deg) | Our fence | The paper's excluded share | Best published |
-| :--- | :---: | :---: | :---: |
-| 2, short 1–2 s | **0.91 / 1.33** | 0.83 / 1.17 | 1.51 / 1.95 (signal differencing) |
-| 2, long 32 s | **3.04 / 3.41** | 2.88 / 3.36 | 5.23 / 6.59 (dual Kalman filter) |
-| 3, short 1–2 s | **1.20 / 1.34** | 1.10 / 1.21 | 1.85 / 2.19 (Kalman filter + VOR model) |
-| 3, long 32 s | **3.40 / 3.22** | 3.35 / 3.15 | 4.64 / 6.10 (Kalman filter + VOR model) |
+| Dataset, segments (H / V, deg) | All segments | Our fence | Paper-share sensitivity | Best published (trimmed) |
+| :--- | :---: | :---: | :---: | :---: |
+| 2, short 1–2 s | 1.09 / 1.34 | **0.91 / 1.33** | 0.83 / 1.17 | 1.51 / 1.95 (signal differencing) |
+| 2, long 32 s | 3.33 / 3.43 | **3.04 / 3.41** | 2.88 / 3.36 | 5.23 / 6.59 (dual Kalman filter) |
+| 3, short 1–2 s | 1.31 / 1.44 | **1.20 / 1.34** | 1.10 / 1.21 | 1.85 / 2.19 (Kalman filter + VOR model) |
+| 3, long 32 s | 3.47 / 3.29 | **3.40 / 3.22** | 3.35 / 3.15 | 4.64 / 6.10 (Kalman filter + VOR model) |
 
-Every published row is beaten on both axes, under both outlier rules, without other subjects' data.
+Reported mean errors are lower than each published row on both axes under both exclusion analyses,
+without other subjects' data. This is a descriptive comparison, not established statistical superiority.
 Saccade windows scored alone are below the papers' combined short-segment numbers too (1.31 / 1.90
 and 1.69 / 1.92).
 
@@ -111,10 +113,13 @@ and 1.69 / 1.92).
   thresholds from each whole recording, and mistakes are judged by fixed rules.
 - **Outlier rule.** The paper says only "substantially high" error and drops 3.9–7.8%. Both our
   Tukey fence (per subject and estimator) and the papers' excluded share are reported; the claim
-  above holds under both.
-- **Statistics.** The papers give only means and SDs, so the comparison cannot pair subjects. Welch
-  tests from those summaries are significant after Holm on all 8 comparisons, the largest adjusted
-  p being 0.049.
+  above holds under both. The paper-share column removes the worst errors according to our own
+  subject/kind rule; it does not identify the same segments the papers excluded.
+- **Statistics.** The papers give only means and SDs for the same subjects. Paired statistical
+  inference cannot be recovered without their subject-level scores. The earlier independent-samples
+  Welch tests and the claim of significance on all eight comparisons were withdrawn;
+  [the correction](docs/statistics_correction.md) preserves an explicit audit trail. Paired tests
+  against our own reference estimator remain available.
 - **Older rows.** The rows in the first table use the whole recording for detector thresholds.
   Their fused rows use a model trained on other subjects, which the papers never use, and their
   saccade-window rows (1.67 / 2.04, no outliers dropped) are not below the papers' numbers.
@@ -565,7 +570,7 @@ the paper's comparison method [BSPC 47, 2019]):
   detected displacements is essentially the paper's signal-differencing method; the Kalman
   filter's blink and eyelid modelling handles the vertical channel better. Fusing the sum with an
   absolute model trained on the subject's own fit part removes that gap
-  ([under the papers' own rules](#known-start-under-the-papers-own-rules-pre-registered)).
+  ([closer within-subject replication](#closer-within-subject-known-start-replication)).
 - **Fusion fixes the long-segment vertical error.** Fused with cross-subject XGBoost, long
   segments reach 3.09 / 3.32° (outliers dropped).
   - **Against the paper:** that is below the Kalman filter (5.23 / 6.59°) and signal differencing
@@ -673,11 +678,11 @@ It was run under two plans, each committed before its run:
   an absolute-error objective): every variant within 0.06° of the configured model.
 - **Target-balanced training**: see [where the error sits](#where-the-error-sits-on-the-screen).
 
-#### Known start under the papers' own rules (pre-registered)
+#### Closer within-subject known-start replication
 
 The fused rows above use a model trained on other subjects, which the papers never do.
-`src/evaluation/known_start_paper.py` evaluates the known-start task strictly within the papers'
-rules. Everything is fitted on the test subject's own data, the recording's three parts are used as
+The known-start module evaluates a closer, still approximate replication.
+The model fits use the test subject's own data, the recording's three parts are used as
 fit / tune / test in all six orderings, and the detector's scales come from the fit part. The labels,
 windows and scoring are unchanged. The plan, [docs/known_start_paper_plan.md](docs/known_start_paper_plan.md),
 was committed before any run, with an amendment (also before any result was opened) giving the
@@ -1368,7 +1373,7 @@ model, a `master_results_table.csv` (or `known_start_table.csv`), and loss curve
 | `scripts/nested_cv.py --track realtime --no-recentre`, `scripts/range_stress_test.py --no-recentre`, same configs | `reports/experiments/nested_cv/dataset{1,2,3,4}/realtime_no_recentre/`, `range_stress_test_no_recentre.json` | The adopted real-time pipeline: z-score without re-centring |
 | `scripts/recentring_validation.py` | `reports/experiments/recentring/` | The pre-registered re-centring test ([docs/recentring_plan.md](docs/recentring_plan.md)) |
 | `scripts/nested_cv.py --track realtime --no-recentre --causal`, same configs, then `scripts/causal_validation.py --attribution` and `scripts/causal_validation.py` | `reports/experiments/nested_cv/dataset{1,2,3,4}/realtime_no_recentre_causal/`, `reports/experiments/causal/` | The pre-registered cost of fully causal preprocessing ([docs/causal_plan.md](docs/causal_plan.md)) |
-| `scripts/known_start_paper.py --dataset datasetN`, then `scripts/known_start_paper_validation.py` | `reports/experiments/known_start_paper/` | Known start under the papers' own rules ([docs/known_start_paper_plan.md](docs/known_start_paper_plan.md)) |
+| `scripts/known_start_paper.py --dataset datasetN`, then `scripts/known_start_paper_validation.py` | `reports/experiments/known_start_paper/` | Closer within-subject replication; corrected statistics in [docs/statistics_correction.md](docs/statistics_correction.md) |
 | `scripts/gaze_aware_drift.py --gaze {oracle,model,none}` | `reports/experiments/gaze_aware/dataset2/` | Gaze-aware drift baseline (exploratory, not adopted) and the no-re-centring control |
 | `scripts/subject_statistics.py` | `reports/experiments/statistics/` | Per-subject Wilcoxon tests and bootstrap confidence intervals |
 | `scripts/known_start_fusion.py --dataset datasetN` | `reports/experiments/known_start_fusion/datasetN/` | Known start fused with cross-subject XGBoost |

@@ -1,7 +1,7 @@
 """
 src/evaluation/known_start_paper.py
 ===================================
-The known-start comparison with Barbara et al. under the paper's own rules, as pre-registered in
+The closer, approximate within-subject known-start comparison with Barbara et al., as planned in
 docs/known_start_paper_plan.md: same subject only, every estimator fitted on the test subject's own
 data, and the recording's three parts used as fit / tune / test in all six orderings, as the paper
 does. The protocol's labels, windows, subsets and scoring are those of src/evaluation/known_start.py,

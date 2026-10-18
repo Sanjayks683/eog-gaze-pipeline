@@ -1,6 +1,8 @@
 {
   "plan": "docs/known_start_paper_plan.md (with Amendment 1)",
   "margin_deg": 0.1,
+  "statistics_correction": "docs/statistics_correction.md",
+  "comparison_scope": "Approximate within-subject replication; lower reported means do not establish paired statistical superiority over the papers.",
   "order": [
     "candidate",
     "anchor"
@@ -124,78 +126,86 @@
           "below": true
         }
       },
-      "welch_against_paper": {
+      "descriptive_against_paper": {
         "dataset2/short/h": {
-          "ours": 0.9141894555928248,
-          "ours_sd": 0.4740853272890187,
-          "paper": 1.51,
-          "paper_sd": 0.55,
-          "t": -2.594759137332308,
-          "p": 0.01851485718637421,
-          "p_holm": 0.04853210387091941
+          "ours_mean_deg": 0.9141894555928248,
+          "paper_mean_deg": 1.51,
+          "paper_sd_deg": 0.55,
+          "ours_n_subjects": 10,
+          "paper_n_subjects": 10,
+          "mean_difference_deg": -0.5958105444071752,
+          "relative_reduction_percent": 39.457651947495044,
+          "inference_status": "unavailable_without_published_paired_subject_scores"
         },
         "dataset2/short/v": {
-          "ours": 1.3296283639951014,
-          "ours_sd": 0.2360056423538811,
-          "paper": 1.95,
-          "paper_sd": 0.29,
-          "t": -5.246871449196291,
-          "p": 6.21499978866726e-05,
-          "p_holm": 0.0004971999830933808
+          "ours_mean_deg": 1.3296283639951014,
+          "paper_mean_deg": 1.95,
+          "paper_sd_deg": 0.29,
+          "ours_n_subjects": 10,
+          "paper_n_subjects": 10,
+          "mean_difference_deg": -0.6203716360048985,
+          "relative_reduction_percent": 31.81393005153326,
+          "inference_status": "unavailable_without_published_paired_subject_scores"
         },
         "dataset2/long/h": {
-          "ours": 3.0369442918323095,
-          "ours_sd": 0.8094242464811449,
-          "paper": 5.23,
-          "paper_sd": 2.0,
-          "t": -3.214267392358258,
-          "p": 0.007527672595745441,
-          "p_holm": 0.04516603557447264
+          "ours_mean_deg": 3.0369442918323095,
+          "paper_mean_deg": 5.23,
+          "paper_sd_deg": 2.0,
+          "ours_n_subjects": 10,
+          "paper_n_subjects": 10,
+          "mean_difference_deg": -2.193055708167691,
+          "relative_reduction_percent": 41.93223151372258,
+          "inference_status": "unavailable_without_published_paired_subject_scores"
         },
         "dataset2/long/v": {
-          "ours": 3.410655508986406,
-          "ours_sd": 0.7425829619910521,
-          "paper": 6.59,
-          "paper_sd": 3.1,
-          "t": -3.153989072212412,
-          "p": 0.010227180551145637,
-          "p_holm": 0.04516603557447264
+          "ours_mean_deg": 3.410655508986406,
+          "paper_mean_deg": 6.59,
+          "paper_sd_deg": 3.1,
+          "ours_n_subjects": 10,
+          "paper_n_subjects": 10,
+          "mean_difference_deg": -3.1793444910135937,
+          "relative_reduction_percent": 48.244984689128884,
+          "inference_status": "unavailable_without_published_paired_subject_scores"
         },
         "dataset3/short/h": {
-          "ours": 1.1975690251915707,
-          "ours_sd": 0.1117686791729238,
-          "paper": 1.85,
-          "paper_sd": 0.51,
-          "t": -3.5344579778318588,
-          "p": 0.008220247854359593,
-          "p_holm": 0.04516603557447264
+          "ours_mean_deg": 1.1975690251915707,
+          "paper_mean_deg": 1.85,
+          "paper_sd_deg": 0.51,
+          "ours_n_subjects": 8,
+          "paper_n_subjects": 8,
+          "mean_difference_deg": -0.6524309748084294,
+          "relative_reduction_percent": 35.266539178834016,
+          "inference_status": "unavailable_without_published_paired_subject_scores"
         },
         "dataset3/short/v": {
-          "ours": 1.3383308823737274,
-          "ours_sd": 0.29224038839771155,
-          "paper": 2.19,
-          "paper_sd": 0.62,
-          "t": -3.5144497047275083,
-          "p": 0.005620550763123667,
-          "p_holm": 0.03934385534186567
+          "ours_mean_deg": 1.3383308823737274,
+          "paper_mean_deg": 2.19,
+          "paper_sd_deg": 0.62,
+          "ours_n_subjects": 8,
+          "paper_n_subjects": 8,
+          "mean_difference_deg": -0.8516691176262725,
+          "relative_reduction_percent": 38.88900080485263,
+          "inference_status": "unavailable_without_published_paired_subject_scores"
         },
         "dataset3/long/h": {
-          "ours": 3.3974770407336137,
-          "ours_sd": 0.46109952835677753,
-          "paper": 4.64,
-          "paper_sd": 1.37,
-          "t": -2.431234783215805,
-          "p": 0.03920338316101368,
-          "p_holm": 0.04853210387091941
+          "ours_mean_deg": 3.3974770407336137,
+          "paper_mean_deg": 4.64,
+          "paper_sd_deg": 1.37,
+          "ours_n_subjects": 8,
+          "paper_n_subjects": 8,
+          "mean_difference_deg": -1.242522959266386,
+          "relative_reduction_percent": 26.77851205315487,
+          "inference_status": "unavailable_without_published_paired_subject_scores"
         },
         "dataset3/long/v": {
-          "ours": 3.2195317436497985,
-          "ours_sd": 0.9677085968794298,
-          "paper": 6.1,
-          "paper_sd": 2.58,
-          "t": -2.9566872801032904,
-          "p": 0.016177367956973138,
-          "p_holm": 0.04853210387091941
+          "ours_mean_deg": 3.2195317436497985,
+          "paper_mean_deg": 6.1,
+          "paper_sd_deg": 2.58,
+          "ours_n_subjects": 8,
+          "paper_n_subjects": 8,
+          "mean_difference_deg": -2.880468256350201,
+          "relative_reduction_percent": 47.22079108770822,
+          "inference_status": "unavailable_without_published_paired_subject_scores"
         }
       },
       "paired_against_ref": {
@@ -1527,78 +1537,86 @@
           "below": true
         }
       },
-      "welch_against_paper": {
+      "descriptive_against_paper": {
         "dataset2/short/h": {
-          "ours": 0.8950403295903616,
-          "ours_sd": 0.47382831475705994,
-          "paper": 1.51,
-          "paper_sd": 0.55,
-          "t": -2.678772668407026,
-          "p": 0.015525083290992796,
-          "p_holm": 0.062100333163971184
+          "ours_mean_deg": 0.8950403295903616,
+          "paper_mean_deg": 1.51,
+          "paper_sd_deg": 0.55,
+          "ours_n_subjects": 10,
+          "paper_n_subjects": 10,
+          "mean_difference_deg": -0.6149596704096384,
+          "relative_reduction_percent": 40.72580598739327,
+          "inference_status": "unavailable_without_published_paired_subject_scores"
         },
         "dataset2/short/v": {
-          "ours": 1.3440475238477592,
-          "ours_sd": 0.2817187312770829,
-          "paper": 1.95,
-          "paper_sd": 0.29,
-          "t": -4.739424244952043,
-          "p": 0.00016404529755063586,
-          "p_holm": 0.0013123623804050868
+          "ours_mean_deg": 1.3440475238477592,
+          "paper_mean_deg": 1.95,
+          "paper_sd_deg": 0.29,
+          "ours_n_subjects": 10,
+          "paper_n_subjects": 10,
+          "mean_difference_deg": -0.6059524761522408,
+          "relative_reduction_percent": 31.07448595652517,
+          "inference_status": "unavailable_without_published_paired_subject_scores"
         },
         "dataset2/long/h": {
-          "ours": 3.144949682940008,
-          "ours_sd": 0.8433656921687114,
-          "paper": 5.23,
-          "paper_sd": 2.0,
-          "t": -3.0377200069092214,
-          "p": 0.010228512141851713,
-          "p_holm": 0.06034958249865574
+          "ours_mean_deg": 3.144949682940008,
+          "paper_mean_deg": 5.23,
+          "paper_sd_deg": 2.0,
+          "ours_n_subjects": 10,
+          "paper_n_subjects": 10,
+          "mean_difference_deg": -2.0850503170599923,
+          "relative_reduction_percent": 39.867118873040006,
+          "inference_status": "unavailable_without_published_paired_subject_scores"
         },
         "dataset2/long/v": {
-          "ours": 3.4051487522468804,
-          "ours_sd": 0.5857448190935054,
-          "paper": 6.59,
-          "paper_sd": 3.1,
-          "t": -3.192346579606316,
-          "p": 0.010058263749775956,
-          "p_holm": 0.06034958249865574
+          "ours_mean_deg": 3.4051487522468804,
+          "paper_mean_deg": 6.59,
+          "paper_sd_deg": 3.1,
+          "ours_n_subjects": 10,
+          "paper_n_subjects": 10,
+          "mean_difference_deg": -3.1848512477531195,
+          "relative_reduction_percent": 48.328547006875866,
+          "inference_status": "unavailable_without_published_paired_subject_scores"
         },
         "dataset3/short/h": {
-          "ours": 1.184626837209617,
-          "ours_sd": 0.10026227927641879,
-          "paper": 1.85,
-          "paper_sd": 0.51,
-          "t": -3.6208101852506758,
-          "p": 0.007488375128461691,
-          "p_holm": 0.05241862589923184
+          "ours_mean_deg": 1.184626837209617,
+          "paper_mean_deg": 1.85,
+          "paper_sd_deg": 0.51,
+          "ours_n_subjects": 8,
+          "paper_n_subjects": 8,
+          "mean_difference_deg": -0.6653731627903832,
+          "relative_reduction_percent": 35.96611690758828,
+          "inference_status": "unavailable_without_published_paired_subject_scores"
         },
         "dataset3/short/v": {
-          "ours": 1.4764787877782817,
-          "ours_sd": 0.5620293014977669,
-          "paper": 2.19,
-          "paper_sd": 0.62,
-          "t": -2.411664946123062,
-          "p": 0.030335891044797496,
-          "p_holm": 0.08264329972309864
+          "ours_mean_deg": 1.4764787877782817,
+          "paper_mean_deg": 2.19,
+          "paper_sd_deg": 0.62,
+          "ours_n_subjects": 8,
+          "paper_n_subjects": 8,
+          "mean_difference_deg": -0.7135212122217183,
+          "relative_reduction_percent": 32.5808772703981,
+          "inference_status": "unavailable_without_published_paired_subject_scores"
         },
         "dataset3/long/h": {
-          "ours": 3.441954581280079,
-          "ours_sd": 0.5541380704310136,
-          "paper": 4.64,
-          "paper_sd": 1.37,
-          "t": -2.2929524115385034,
-          "p": 0.04685268351134642,
-          "p_holm": 0.08264329972309864
+          "ours_mean_deg": 3.441954581280079,
+          "paper_mean_deg": 4.64,
+          "paper_sd_deg": 1.37,
+          "ours_n_subjects": 8,
+          "paper_n_subjects": 8,
+          "mean_difference_deg": -1.1980454187199205,
+          "relative_reduction_percent": 25.819944368963807,
+          "inference_status": "unavailable_without_published_paired_subject_scores"
         },
         "dataset3/long/v": {
-          "ours": 3.520905365797903,
-          "ours_sd": 1.094308991850988,
-          "paper": 6.1,
-          "paper_sd": 2.58,
-          "t": -2.6029705305459485,
-          "p": 0.027547766574366216,
-          "p_holm": 0.08264329972309864
+          "ours_mean_deg": 3.520905365797903,
+          "paper_mean_deg": 6.1,
+          "paper_sd_deg": 2.58,
+          "ours_n_subjects": 8,
+          "paper_n_subjects": 8,
+          "mean_difference_deg": -2.5790946342020966,
+          "relative_reduction_percent": 42.2802399049524,
+          "inference_status": "unavailable_without_published_paired_subject_scores"
         }
       },
       "paired_against_ref": {

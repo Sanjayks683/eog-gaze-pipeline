@@ -1,7 +1,7 @@
 """
 scripts/known_start_paper.py
 ============================
-The known-start comparison with Barbara et al. under the paper's own rules
+The closer, approximate within-subject known-start comparison with Barbara et al.
 (docs/known_start_paper_plan.md; src/evaluation/known_start_paper.py).
 
 The anchor: for each subject and each of the three protocol parts, XGBoost trained on the windows

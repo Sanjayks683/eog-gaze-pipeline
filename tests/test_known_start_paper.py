@@ -216,8 +216,12 @@ def test_the_rule_needs_every_paper_row_beaten_and_no_harm_on_datasets_1_and_4()
     out = validate(_results(good, ref))
     candidate = out["decisions"]["candidate"]
     assert out["adopted"] == "candidate" and all(c["met"] for c in candidate["tier_one"].values())
-    assert set(candidate["welch_against_paper"]) == {f"{d}/{l}/{a}" for d in ("dataset2", "dataset3")
+    assert set(candidate["descriptive_against_paper"]) == {f"{d}/{l}/{a}" for d in ("dataset2", "dataset3")
                                                      for l in ("short", "long") for a in "hv"}
+    assert "welch_against_paper" not in candidate
+    for row in candidate["descriptive_against_paper"].values():
+        assert row["inference_status"] == "unavailable_without_published_paired_subject_scores"
+        assert not ({"p", "p_holm", "t"} & row.keys())
     # Tier 2 is reported, not decisive: saccade windows alone (here 1.50) against the paper's combined 1.51
     assert candidate["tier_two"]["dataset2/short/h"] == {"saccade_windows": 1.5, "paper_combined_best": 1.51,
                                                          "below": True}
@@ -249,3 +253,18 @@ def test_the_within_subject_fusion_is_judged_only_when_the_candidate_fails():
     assert out["adopted"] == "candidate"            # both pass: the candidate, as first planned
     out = validate(_results(failing, ref, anchor=failing))
     assert out["adopted"] is None and not out["adopt"]
+
+
+def test_withdrawn_p_values_are_archived_once_and_marked_invalid(tmp_path):
+    import json
+    from scripts.known_start_paper_validation import archive_invalid_statistics
+
+    old = {"decisions": {"candidate": {"welch_against_paper": {"row": {"p": 0.01}}}}}
+    path = tmp_path / "invalid_welch_archive.json"
+    archive_invalid_statistics(old, str(path))
+    first = path.read_text()
+    archive_invalid_statistics(old, str(path))
+    assert path.read_text() == first
+    archived = json.loads(first)
+    assert archived["status"] == "withdrawn_invalid_for_inference"
+    assert archived["invalid_comparisons"]["candidate"]["row"]["p"] == 0.01

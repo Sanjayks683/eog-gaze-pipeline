@@ -14,8 +14,8 @@ today's detected-saccade estimator + the own-data anchor).
   No harm (decides) on Datasets 1 and 4, the estimator is not worse than ref by more than 0.10 deg on
                     any length and axis (Tukey's fence)
   Reported          Tier 2: saccade windows alone (Tukey's fence per kind) against the paper's
-                    combined best; Welch tests against the paper from summary statistics, Holm over
-                    the 8; paired Wilcoxon tests against ref per dataset, length and axis
+                    combined best; descriptive comparisons with published summary statistics
+                    (paired inference unavailable); paired Wilcoxon tests against ref per dataset, length and axis
                     (scripts/subject_statistics.compare), Holm over the 16; every estimator's means
 
     python scripts/known_start_paper_validation.py
@@ -30,7 +30,6 @@ import os
 import sys
 
 import numpy as np
-from scipy.stats import ttest_ind_from_stats
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -108,8 +107,13 @@ def tier_two(results: dict, name: str) -> dict:
     return out
 
 
-def welch_against_paper(results: dict, name: str) -> dict:
-    raw, detail = {}, {}
+def descriptive_against_paper(results: dict, name: str) -> dict:
+    """Numerical differences only: these are the same subjects, not independent samples.
+
+    Published means and SDs do not identify the covariance of the paired errors.
+    Consequently neither an independent-samples p-value nor a paired p-value is justified.
+    """
+    detail = {}
     for dataset in PAPER_DATASETS:
         same = results[dataset]["same_subject"]
         for length in LENGTHS:
@@ -117,16 +121,15 @@ def welch_against_paper(results: dict, name: str) -> dict:
             n = len(r["per_subject_deg"])
             for axis in AXES:
                 best, sd, _ = PAPER_BEST[(dataset, length)][axis]
-                sd_ours = r[f"excluded_mae_{axis}_sd_deg"] * np.sqrt(n / (n - 1))   # stored with ddof 0
-                test = ttest_ind_from_stats(r[f"excluded_mae_{axis}_deg"], sd_ours, n, best, sd,
-                                            PAPER_SUBJECTS[dataset], equal_var=False)
                 key = f"{dataset}/{length}/{axis}"
-                raw[key] = float(test.pvalue)
-                detail[key] = {"ours": r[f"excluded_mae_{axis}_deg"], "ours_sd": sd_ours, "paper": best, "paper_sd": sd,
-                               "t": float(test.statistic), "p": float(test.pvalue)}
-    adjusted = holm(raw)
-    for key in detail:
-        detail[key]["p_holm"] = adjusted[key]
+                ours = r[f"excluded_mae_{axis}_deg"]
+                detail[key] = {
+                    "ours_mean_deg": ours, "paper_mean_deg": best, "paper_sd_deg": sd,
+                    "ours_n_subjects": n, "paper_n_subjects": PAPER_SUBJECTS[dataset],
+                    "mean_difference_deg": ours - best,
+                    "relative_reduction_percent": 100.0 * (best - ours) / best,
+                    "inference_status": "unavailable_without_published_paired_subject_scores",
+                }
     return detail
 
 
@@ -159,7 +162,8 @@ def judge(results: dict, name: str) -> dict:
     tier1, harm = tier_one(results, name), no_harm(results, name)
     return {"tier_one": tier1, "no_harm": harm,
             "passes": bool(all(c["met"] for c in tier1.values()) and all(c["met"] for c in harm.values())),
-            "tier_two": tier_two(results, name), "welch_against_paper": welch_against_paper(results, name),
+            "tier_two": tier_two(results, name),
+            "descriptive_against_paper": descriptive_against_paper(results, name),
             "paired_against_ref": paired_against_ref(results, name),
             "no_harm_on_paper_datasets": no_harm(results, name, PAPER_DATASETS)}
 
@@ -168,6 +172,9 @@ def validate(results: dict) -> dict:
     decisions = {name: judge(results, name) for name in JUDGED}
     adopted = next((name for name in JUDGED if decisions[name]["passes"]), None)
     return {"plan": "docs/known_start_paper_plan.md (with Amendment 1)", "margin_deg": MARGIN_DEG,
+            "statistics_correction": "docs/statistics_correction.md",
+            "comparison_scope": "Approximate within-subject replication; lower reported means do not "
+                                "establish paired statistical superiority over the papers.",
             "order": list(JUDGED), "adopted": adopted, "adopt": adopted is not None,
             "decisions": decisions, "estimator_means": estimator_means(results),
             "choices": {d: results[d]["choices"] for d in DATASETS},
@@ -175,13 +182,33 @@ def validate(results: dict) -> dict:
                                                     for d in DATASETS}}
 
 
+def archive_invalid_statistics(previous: dict, path: str) -> None:
+    """Retain the withdrawn values once, explicitly marked invalid for inference."""
+    legacy = {name: decision["welch_against_paper"]
+              for name, decision in previous.get("decisions", {}).items()
+              if "welch_against_paper" in decision}
+    if legacy and not os.path.exists(path):
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump({
+                "status": "withdrawn_invalid_for_inference",
+                "reason": "Independent-samples Welch tests were applied to repeated measurements "
+                          "of the same subjects. Pairing covariance is unavailable.",
+                "correction": "docs/statistics_correction.md",
+                "invalid_comparisons": legacy,
+            }, f, indent=2, allow_nan=False)
+
+
 def main() -> None:
     root = CFG.paths.project_root
     results = {d: load(root, d) for d in DATASETS}
     out = validate(results)
     path = os.path.join(root, "reports", "experiments", "known_start_paper", "validation.json")
+    if os.path.isfile(path):
+        with open(path, encoding="utf-8") as f:
+            previous = json.load(f)
+        archive_invalid_statistics(previous, os.path.join(os.path.dirname(path), "invalid_welch_archive.json"))
     with open(path, "w", encoding="utf-8") as f:
-        json.dump(out, f, indent=2)
+        json.dump(out, f, indent=2, allow_nan=False)
     for name, decision in out["decisions"].items():
         for part in ("tier_one", "no_harm"):
             for key, c in decision[part].items():
