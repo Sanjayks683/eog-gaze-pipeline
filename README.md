@@ -123,6 +123,12 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
+On Windows, keep the folder path short or enable long paths (`LongPathsEnabled`): PyTorch's
+`sympy` dependency installs files whose full path passes the 260-character limit when the virtual
+environment sits in a deeply nested folder, and `pip` then stops with "No such file or directory".
+A fresh environment from `requirements.txt` was checked on 2026-10-18: `pip check` clean and all
+tests passing (CPU PyTorch from PyPI).
+
 ---
 
 ## ⚠ Dataset Download (Do This First)

@@ -228,22 +228,26 @@ def test_the_recentring_rule_needs_no_harm_everywhere_and_a_stress_gain_beyond_t
     subjects = [f"S{i}" for i in range(1, 9)]
     ref = {s: [2.0 + rng.rand(), 2.0 + rng.rand()] for s in subjects}
     shifted = lambda d, dh, dv: {s: [v[0] + dh, v[1] + dv] for s, v in d.items()}
-    normal = {d: normal_comparison(_nested(ref), _nested(shifted(ref, 0.05, -0.2)))
+    # The candidate's changes differ a little between subjects (±0.01, mean 0), as real ones do: a
+    # comparison whose differences are all zero leaves scipy's Wilcoxon test dividing by zero.
+    jitter = {s: 0.01 * (-1) ** i for i, s in enumerate(subjects)}
+    moved = lambda d, dh, dv: {s: [v[0] + dh + jitter[s], v[1] + dv + jitter[s]] for s, v in d.items()}
+    normal = {d: normal_comparison(_nested(ref), _nested(moved(ref, 0.05, -0.2)))
               for d in ("dataset1", "dataset3", "dataset4")}
     assert np.allclose(normal["dataset1"]["worse_by_deg"], [0.05, -0.2])
     stress_ref = _stress({"full": ref, "right": shifted(ref, 5, 0), "top": shifted(ref, 0, 5)})
-    good = {"dataset3": stress_comparison(stress_ref, _stress({"full": ref, "right": shifted(ref, 3, 0.1),
-                                                                "top": shifted(ref, -0.1, 2)}))}
+    good = {"dataset3": stress_comparison(stress_ref, _stress({"full": moved(ref, 0, 0), "right": moved(ref, 3, 0.1),
+                                                                "top": moved(ref, -0.1, 2)}))}
     assert np.isclose(good["dataset3"]["right"]["range"]["improvement_mean_hv_deg"], (2 - 0.1) / 2)
     assert decide(normal, good)["adopt"]
 
     # 0.11 deg worse on one axis of one dataset is beyond the margin
-    harmed = dict(normal, dataset4=normal_comparison(_nested(ref), _nested(shifted(ref, 0.11, -1.0))))
+    harmed = dict(normal, dataset4=normal_comparison(_nested(ref), _nested(moved(ref, 0.11, -1.0))))
     result = decide(harmed, good)
     assert not result["adopt"] and not result["criteria"]["no_harm_dataset4"]["met"]
     # a stress gain no larger than the margin is not an improvement
-    small = {"dataset3": stress_comparison(stress_ref, _stress({"full": ref, "right": shifted(ref, 4.9, 0.0),
-                                                                 "top": shifted(ref, 0, 3)}))}
+    small = {"dataset3": stress_comparison(stress_ref, _stress({"full": moved(ref, 0, 0), "right": moved(ref, 4.9, 0.0),
+                                                                 "top": moved(ref, 0, 3)}))}
     result = decide(normal, small)
     assert not result["adopt"] and not result["criteria"]["stress_dataset3_right"]["met"]
     with pytest.raises(ValueError, match="dataset3"):
