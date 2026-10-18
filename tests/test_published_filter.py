@@ -159,3 +159,24 @@ def test_matching_manifest_and_failures_are_not_silently_omitted():
     assert len(result['failures']) == 2
     assert result['paired_comparison'] == {}
     assert result['per_subject_all_segments']['short']['physical_dkf'] == {}
+
+
+def test_independent_prediction_audit_detects_corruption(tmp_path):
+    from scripts.audit_published_filter_benchmark import audit_subject, cohort_review
+    from scripts.published_filter_benchmark import array_digest
+    idx, target = np.array([1, 2]), np.zeros((4, 2))
+    pred = np.array([[1., 2.], [3., 4.]])
+    row = {'n_scored': 2, 'scored_sha256': array_digest(idx), 'start': 0, 'end': 4,
+           'physical': {'ok': True, 'mae_deg': [2., 3.], 'diagnostics': {'failure_code': 0}}}
+    result = {'subject': 'S1', 'cases': {'test': {'segments': [row]}}}
+    path = tmp_path / 'S1_test.npz'
+    np.savez_compressed(path, sample_index=idx, predictions=pred, segment_offsets=[0, 2])
+    assert audit_subject(result, target, tmp_path)['max_segment_mae_difference_deg'] == 0.
+    pred[0, 0] += .5
+    np.savez_compressed(path, sample_index=idx, predictions=pred, segment_offsets=[0, 2])
+    with pytest.raises(ValueError, match='does not reproduce'):
+        audit_subject(result, target, tmp_path)
+    reviewed = cohort_review({'per_subject_all_segments': {'long': {
+        'candidate': {'S1': [1., 2.], 'S2': [2., 3.]}, 'physical_dkf': {'S1': [1., 2.]}}},
+        'failures': [{'case': 'fit0_test1_long'}]})
+    assert reviewed['lengths']['long']['methods']['physical_dkf']['full_cohort_mean_mae_deg'] is None

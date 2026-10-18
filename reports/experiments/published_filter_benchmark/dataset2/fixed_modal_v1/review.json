@@ -1,0 +1,65 @@
+{
+  "exact_published_replication": false,
+  "superiority_over_original_paper_established": false,
+  "decision": "retain as exploratory reconstruction; do not replace current method or claim an exact published benchmark",
+  "dataset3": "not run: missing same-session stationary calibration recordings/electrode parameters",
+  "lengths": {
+    "short": {
+      "failed_physical_evaluations": 0,
+      "methods": {
+        "candidate": {
+          "n_complete_subjects": 10,
+          "n_expected_subjects": 10,
+          "full_cohort_mean_mae_deg": [
+            1.0935073297317321,
+            1.3419056865375993
+          ]
+        },
+        "reference": {
+          "n_complete_subjects": 10,
+          "n_expected_subjects": 10,
+          "full_cohort_mean_mae_deg": [
+            1.1130894914105127,
+            1.3615421689315022
+          ]
+        },
+        "physical_dkf": {
+          "n_complete_subjects": 10,
+          "n_expected_subjects": 10,
+          "full_cohort_mean_mae_deg": [
+            1.3964936624465822,
+            2.1127721231219443
+          ]
+        }
+      },
+      "paired_inference": "not used for superiority claims; reconstruction/calibration/search differ from the paper"
+    },
+    "long": {
+      "failed_physical_evaluations": 20,
+      "methods": {
+        "candidate": {
+          "n_complete_subjects": 10,
+          "n_expected_subjects": 10,
+          "full_cohort_mean_mae_deg": [
+            3.3276826377243607,
+            3.430655512980097
+          ]
+        },
+        "reference": {
+          "n_complete_subjects": 10,
+          "n_expected_subjects": 10,
+          "full_cohort_mean_mae_deg": [
+            4.2984347360294874,
+            7.497249239905048
+          ]
+        },
+        "physical_dkf": {
+          "n_complete_subjects": 3,
+          "n_expected_subjects": 10,
+          "full_cohort_mean_mae_deg": null
+        }
+      },
+      "paired_inference": "not used for superiority claims; reconstruction/calibration/search differ from the paper"
+    }
+  }
+}

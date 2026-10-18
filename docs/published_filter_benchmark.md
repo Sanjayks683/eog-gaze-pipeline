@@ -1,9 +1,49 @@
 # Matched published-filter benchmark: source audit and remaining work
 
-Status on 2026-10-19: the user supplied both missing papers. A paper-derived physical
-model, fit-only calibration and multiple-model dual EKF are being implemented and tested
-in separate modules. **No completed real-data benchmark result yet.** Existing models
-and numerical results are unchanged; this is not author-supplied code or an exact replication.
+Status on 2026-10-19: the user supplied both missing papers. The bounded Dataset 2
+paper-derived reconstruction check is complete and independently audited. **The exact
+published-method benchmark is not complete**: numerical failures prevent a full-cohort
+long-segment score, and Dataset 3 needs unavailable same-session stationary calibration.
+Existing method results are unchanged. This is not author-supplied code or an exact replication.
+
+## Completed Dataset 2 reconstruction check
+
+Frozen source: local commit `b24156c`. All 10 subjects, six within-subject part orderings,
+and 6,420 short/long segment evaluations were processed. The reconstructed tracker runs
+on the CPU with Numba; the frozen XGBoost anchor models were fitted on CUDA. The run took
+387.5 seconds. Every saved physical-filter segment error was independently recomputed
+from saved predictions and raw targets, with maximum difference **0.0 degrees**.
+
+| Task | Frozen own-data fusion, untrimmed H / V | Paper-derived DKF reconstruction, untrimmed H / V |
+| :--- | :---: | :---: |
+| Short segments, all 10 subjects | 1.094 / 1.342 degrees | 1.396 / 2.113 degrees |
+| Long segments, all 10 subjects | 3.328 / 3.431 degrees | **Not available: 20 / 480 evaluations failed** |
+
+There were no short-segment numerical failures. The long-segment failure rate is 4.17%
+of fold/segment evaluations, not 20 independent subjects or necessarily 20 unique windows.
+All failures are retained. Only three subjects had every long evaluation succeed; their
+conditional mean is **not** presented as a full-cohort score. No paired inferential claim
+against the published DKF is made, and the reconstruction does not replace the current method.
+The source papers also discuss numerical instability/outlier removal, but their exclusions
+do not identify a shared mask for this experiment.
+
+The candidate and reference were rerun on the same segment manifest. All four all-segment
+subject-summary comparisons reproduce the previous Dataset 2 results to their saved rounding
+(largest discrepancy 0.000050 degrees). Thus this experiment did not improve or change the
+existing headline numbers; it is additional comparison evidence with explicitly limited scope.
+
+Artifacts: [cohort review](../reports/experiments/published_filter_benchmark/dataset2/fixed_modal_v1/review.json),
+[audit](../reports/experiments/published_filter_benchmark/dataset2/fixed_modal_v1/audit.json),
+[results](../reports/experiments/published_filter_benchmark/dataset2/fixed_modal_v1/results.json),
+and one per-subject JSON with calibration and matched segment errors in the same folder.
+Per-sample predictions remain in ignored `data/processed_published_filter/` files.
+
+The frozen run can be audited with `python scripts/audit_published_filter_benchmark.py`.
+Its simulator is `scripts/published_filter_benchmark.py`; `--resume` refuses changed source,
+data or settings. Full reproduction uses the frozen source revision, main requirements plus
+`requirements-benchmark.txt`, and the public Dataset 2 files. The optional accelerator was
+installed into the ignored experiment runtime, without altering the established Python packages.
+No copyrighted PDF was copied into Git, and nothing was pushed.
 
 ## What is already available
 
@@ -89,6 +129,10 @@ set. All datasets have already informed development. The existing candidate stay
   first fit electrode positions from local potential changes, then align predicted potential
   steps at the mean channel-velocity peak, interpolate blink residuals and reconstruct db6
   approximation coefficients. Preserve and report the distinction from author calibration.
+  Calibration uses all usable epochs in that fit part, rather than reproducing the authors'
+  manually selected 66-saccade/33-blink calibration set. The absolute candidate likewise has
+  access to its fit part. This is a common available-information boundary, not identical
+  training-epoch selection. Its continuous two-input calibration regression includes an intercept.
 - Use the same retrospective 30 Hz low-pass convention as the current comparison. This
   benchmark does not establish streaming causality. The candidate also retains its documented
   first-10% normalization and whole-recording preprocessing decisions.
@@ -110,6 +154,31 @@ set. All datasets have already informed development. The existing candidate stay
 No Dataset 3 DKF+VOR score will be labelled a faithful reproduction without the missing
 same-session stationary calibration. The geometric VOR transformation is unit-tested, but
 this alone does not implement/validate the complete 2024 baseline.
+
+### Verification coverage
+
+The final full suite passed **194 tests** (11 expected warnings). Targeted checks also cover
+deliberate saved-prediction corruption and prevent reporting an incomplete-subject average
+as a full-cohort result. Three synthetic tracking/Jacobian tests also passed with JIT disabled.
+All 279 JSON reports parse with strict finite-number validation. Unit checks cover geometry,
+observation Jacobians, synthetic parameter recovery, dual updates and transition probabilities;
+the synthetic integration check tracks saccades and a blink without supplying true modes.
+The real-data audit verifies source hashes (allowing exact Git LF/Windows CRLF equivalents),
+every scoring-index hash and every saved physical prediction error. This is not validation of
+the unavailable author implementation or of the full Dataset 3 controller.
+
+### What remains, rather than claiming the simulation is wholly finished
+
+The initial Dataset 2 reconstruction and audits above are complete. They are not the full
+fit/tune/test reimplementation: the 81-setting L/lambda search and original cross-subject
+modal tuning procedure were not rerun. Before treating this as a published baseline, its
+calibration/initialization and long-segment numerical behavior need comparison with author
+reference parameters or outputs; merely selecting new settings to improve already-viewed
+test errors is not that validation. The original manual epochs/exclusion masks are also absent.
+Dataset 3 additionally requires the same-session stationary calibration data/parameters and
+the complete, validated head-movement probability controller. These are explicit remaining
+limitations, not silently completed tasks. No claim of an exact matched published benchmark
+or universal superiority is supported by this initial reconstruction check.
 
 ## Implementation and evaluation checklist after access is resolved
 
