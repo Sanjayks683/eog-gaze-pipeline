@@ -95,7 +95,7 @@ def lowpass_hv(trial: Trial) -> np.ndarray:
                      for c in ("H", "V")])
 
 
-def detect_eye_movements(hv: np.ndarray, fs: float) -> Dict[str, np.ndarray]:
+def detect_eye_movements(hv: np.ndarray, fs: float, scale_range: Optional[Tuple[int, int]] = None) -> Dict[str, np.ndarray]:
     """
     Estimator-side eye-movement detection (velocity threshold, blink rejection).
 
@@ -108,13 +108,17 @@ def detect_eye_movements(hv: np.ndarray, fs: float) -> Dict[str, np.ndarray]:
     median |vertical displacement| of events shorter than saccade_max_ms; two
     close events whose vertical displacements cancel are blinks too.
 
+    scale_range: optional (start, end) samples that the velocity SDs and the blink rule's
+    displacement scale are taken from (e.g. the fit part only); default the whole recording.
+
     Returns onset, offset (sample indices), before (n_events, 2) = median level
     before, delta (n_events, 2) = median level after − before, is_blink, excursion_v.
     """
     cfg = CFG.known_start
     n = hv.shape[1]
     vel = np.gradient(hv, axis=1)
-    scale = 1.4826 * np.median(np.abs(vel - np.median(vel, axis=1, keepdims=True)), axis=1) + 1e-12
+    ref = vel if scale_range is None else vel[:, scale_range[0]:scale_range[1]]
+    scale = 1.4826 * np.median(np.abs(ref - np.median(ref, axis=1, keepdims=True)), axis=1) + 1e-12
     speed = np.sqrt(((vel / scale[:, None]) ** 2).sum(axis=0))
 
     starts, ends = _runs(speed > cfg.speed_offset_sd)
@@ -151,7 +155,10 @@ def detect_eye_movements(hv: np.ndarray, fs: float) -> Dict[str, np.ndarray]:
     # and never fires on horizontal saccades whose net vertical change is just noise.
     abs_dv = np.abs(delta[:, 1])
     saccade_like = (offset - onset) < _ms(cfg.saccade_max_ms, fs)
-    v_scale = np.median(abs_dv[saccade_like]) if saccade_like.any() else np.median(abs_dv)
+    in_ref = (np.ones(len(onset), bool) if scale_range is None
+              else (onset >= scale_range[0]) & (onset < scale_range[1]))
+    pool = saccade_like & in_ref
+    v_scale = np.median(abs_dv[pool]) if pool.any() else np.median(abs_dv[in_ref] if in_ref.any() else abs_dv)
     is_blink = ((excursion_v - abs_dv > cfg.blink_return_scale * v_scale)
                 & (excursion_v > cfg.blink_excursion_ratio * abs_dv))
     pair_gap = _ms(cfg.blink_pair_ms, fs)
@@ -359,13 +366,14 @@ def _level_candidates() -> tuple:
     return candidates or (cfg.level_window_ms,)
 
 
-def _movements_at_level(trial: Trial, hv: np.ndarray, fs: float, n: int, level_window_ms: float) -> Dict:
-    """Detected movements and their levels measured with this median window."""
+def _movements_at_level(trial: Trial, hv: np.ndarray, fs: float, n: int, level_window_ms: float,
+                        scale_range: Optional[Tuple[int, int]] = None) -> Dict:
+    """Detected movements and their levels measured with this median window (scales as in detect_eye_movements)."""
     cfg = CFG.known_start
     saved = cfg.level_window_ms
     cfg.level_window_ms = level_window_ms
     try:
-        events = detect_eye_movements(hv, fs)
+        events = detect_eye_movements(hv, fs, scale_range=scale_range)
         keep = ~events["is_blink"]
         level_win = _ms(level_window_ms, fs)
         return {"events": events, "level_win": level_win,
@@ -391,13 +399,14 @@ def activate_level(d: Dict, level_window_ms: float) -> None:
 # ---------------------------------------------------------------------------
 
 def _saccade_displacement(d: Dict, start: int, idx: np.ndarray) -> np.ndarray:
-    """(len(idx), 2) summed EOG displacement of movements starting at or after `start`."""
+    """(len(idx), n_channels) summed EOG displacement of movements starting at or after `start` (H, V by default)."""
     first = np.searchsorted(d["mv_onset"], start)
     onset, known = d["mv_onset"][first:], d["mv_known"][first:]
     before, delta = d["mv_before"][first:], d["mv_delta"][first:]
+    channels = d["hv"].shape[0]
     if len(onset) == 0:
-        return np.zeros((len(idx), 2))
-    csum = np.r_[np.zeros((1, 2)), np.cumsum(delta, axis=0)]
+        return np.zeros((len(idx), channels))
+    csum = np.r_[np.zeros((1, channels)), np.cumsum(delta, axis=0)]
     last = np.searchsorted(onset, idx, side="right") - 1
     disp = csum[np.searchsorted(known, idx, side="right")]
     settling = (last >= 0) & (known[np.maximum(last, 0)] > idx)
