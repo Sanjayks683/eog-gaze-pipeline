@@ -18,9 +18,10 @@ import dataclasses
 import hashlib
 import json
 import os
+import tempfile
 import time
 import warnings
-from typing import Dict, List, Optional
+from typing import Callable, Dict, List, Optional
 
 import numpy as np
 
@@ -41,7 +42,8 @@ def load_unified_trials() -> List[Trial]:
     return [to_common_schema(t) for t in load_all_datasets(skip_missing=True)]
 
 
-def build_feature_matrix(trials: List[Trial], engineered: bool = True) -> Dict[str, np.ndarray]:
+def build_feature_matrix(trials: List[Trial], engineered: bool = True,
+                         feature_extractor: Optional[Callable] = None) -> Dict[str, np.ndarray]:
     """
     Preprocess copies of `trials` under the current CFG and return plain arrays:
     "engineered", "context" (context baselines + lagged levels), "range" (rolling
@@ -62,7 +64,8 @@ def build_feature_matrix(trials: List[Trial], engineered: bool = True) -> Dict[s
     n_range = len(pp.context_range_windows_sec) * len(pp.context_range_quantiles) * len(channel_names) * 3
     return {
         # engineered=False skips the slow window features when only context blocks are needed
-        "engineered": (extract_features_batch(X, fs=fs_values.pop(), channel_names=channel_names).astype(np.float32)
+        "engineered": ((feature_extractor or extract_features_batch)(
+            X, fs=fs_values.pop(), channel_names=channel_names).astype(np.float32)
                        if engineered else np.zeros((len(meta), 0), dtype=np.float32)),
         "context": ctx[:, :n_basic],
         "range": ctx[:, n_basic:n_basic + n_range],
@@ -111,8 +114,20 @@ def matrix_fingerprint(trials: List[Trial]) -> str:
 
 
 def save_matrix(path: str, matrix: Dict[str, np.ndarray], fingerprint: str) -> None:
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    np.savez(path, fingerprint=np.array(fingerprint), **matrix)
+    """Publish a complete cache atomically; readers must never see a partly written archive."""
+    directory = os.path.dirname(os.path.abspath(path))
+    os.makedirs(directory, exist_ok=True)
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(dir=directory, suffix=".npz", delete=False) as f:
+            temporary = f.name
+            np.savez(f, fingerprint=np.array(fingerprint), **matrix)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(temporary, path)
+    finally:
+        if temporary is not None and os.path.exists(temporary):
+            os.unlink(temporary)
 
 
 def load_matrix(path: str, fingerprint: Optional[str]) -> Optional[Dict[str, np.ndarray]]:

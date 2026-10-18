@@ -70,6 +70,8 @@ def holm(pvalues: dict) -> dict:
 def compare(model: dict, reference: dict, model_name: str, reference_name: str, seed: int = 0) -> dict:
     """Paired per-subject comparison of fixation MAE (lower is better)."""
     subjects = sorted(model)
+    if not subjects or set(subjects) != set(reference):
+        raise ValueError("Paired comparisons require the same nonempty set of subjects.")
     m = np.array([model[s] for s in subjects])
     r = np.array([reference[s] for s in subjects])
     rng = np.random.RandomState(seed)
@@ -91,7 +93,8 @@ def compare(model: dict, reference: dict, model_name: str, reference_name: str, 
            "wilcoxon_p": {}}
     for axis, (a, b) in {"h": (m[:, 0], r[:, 0]), "v": (m[:, 1], r[:, 1]),
                          "mean_hv": (m.mean(axis=1), r.mean(axis=1))}.items():
-        out["wilcoxon_p"][axis] = float(wilcoxon(a, b, alternative="two-sided").pvalue)
+        out["wilcoxon_p"][axis] = (1.0 if np.array_equal(a, b) else
+                                  float(wilcoxon(a, b, alternative="two-sided").pvalue))
     return out
 
 

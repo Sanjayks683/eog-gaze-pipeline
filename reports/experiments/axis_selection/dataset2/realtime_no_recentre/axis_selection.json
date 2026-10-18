@@ -1,0 +1,636 @@
+{
+  "source": "reports\\experiments\\nested_cv\\dataset2\\realtime_no_recentre\\nested_cv_results.json",
+  "dataset": "dataset2",
+  "run": "realtime_no_recentre",
+  "evidence_status": "exploratory; selection uses inner scores only; datasets already examined",
+  "nested_selected": {
+    "fixation": {
+      "rmse_h_deg": 7.3275821436688835,
+      "rmse_v_deg": 5.751441269276075,
+      "fixation_mae_h_deg": 4.370661417184789,
+      "fixation_mae_v_deg": 3.7991472236425294,
+      "fixation_mae_h_sd_deg": 1.0620765711824045,
+      "fixation_mae_v_sd_deg": 0.9357503047262012,
+      "n_fixation_windows": 8615,
+      "fixation_mae_per_subject": {
+        "S1": [
+          3.05185898269504,
+          2.690505774852497
+        ],
+        "S10": [
+          4.508734760030233,
+          4.370079219874732
+        ],
+        "S2": [
+          2.9462599002393635,
+          2.9230940404775745
+        ],
+        "S3": [
+          2.9815907381154796,
+          3.1068201199191234
+        ],
+        "S4": [
+          5.581008813686149,
+          3.906386180389348
+        ],
+        "S5": [
+          4.461205249688874,
+          5.430773758065666
+        ],
+        "S6": [
+          3.989891627923992,
+          2.5685755742717697
+        ],
+        "S7": [
+          5.576836429048507,
+          3.9059228286080594
+        ],
+        "S8": [
+          4.6939550709859565,
+          3.97744162132639
+        ],
+        "S9": [
+          5.915272599434295,
+          5.111873118640136
+        ]
+      },
+      "score_fixation": 4.084904320413659,
+      "score_rmse": 6.53951170647248
+    },
+    "rmse": {
+      "rmse_h_deg": 6.473589573446075,
+      "rmse_v_deg": 5.247354264589028,
+      "fixation_mae_h_deg": 4.528675165879877,
+      "fixation_mae_v_deg": 3.836221433924494,
+      "fixation_mae_h_sd_deg": 1.1719955487703642,
+      "fixation_mae_v_sd_deg": 0.8543657167841612,
+      "n_fixation_windows": 8615,
+      "fixation_mae_per_subject": {
+        "S1": [
+          3.0002658707785788,
+          2.8167555488382714
+        ],
+        "S10": [
+          4.61976841023872,
+          4.680148390279571
+        ],
+        "S2": [
+          3.1863655328885208,
+          2.97858664362598
+        ],
+        "S3": [
+          3.16780876423666,
+          3.2036163968993536
+        ],
+        "S4": [
+          6.046506768049196,
+          3.9390005421164163
+        ],
+        "S5": [
+          4.646704434047889,
+          4.902281638084119
+        ],
+        "S6": [
+          3.8578813035266633,
+          2.7409908564135215
+        ],
+        "S7": [
+          5.8231644723209595,
+          3.780409178443785
+        ],
+        "S8": [
+          4.595850471878393,
+          4.066688312724375
+        ],
+        "S9": [
+          6.3424356308331875,
+          5.253736831819554
+        ]
+      },
+      "score_fixation": 4.182448299902186,
+      "score_rmse": 5.860471919017551
+    }
+  },
+  "reference_metrics": {
+    "fixation": {
+      "rmse_h_deg": 7.293796357140555,
+      "rmse_v_deg": 5.730297598581795,
+      "fixation_mae_h_deg": 4.308067850992363,
+      "fixation_mae_v_deg": 3.75206399514879,
+      "fixation_mae_h_sd_deg": 0.9416149232527198,
+      "fixation_mae_v_sd_deg": 0.8527285518955141,
+      "n_fixation_windows": 8615,
+      "fixation_mae_per_subject": {
+        "S1": [
+          3.474308442773334,
+          2.690505774852497
+        ],
+        "S10": [
+          4.508734760030233,
+          4.55083415506581
+        ],
+        "S2": [
+          2.9462599002393635,
+          2.9230940404775745
+        ],
+        "S3": [
+          2.9815907381154796,
+          3.1068201199191234
+        ],
+        "S4": [
+          4.532623691683591,
+          3.906386180389348
+        ],
+        "S5": [
+          4.461205249688874,
+          4.779186537937191
+        ],
+        "S6": [
+          3.989891627923992,
+          2.5685755742717697
+        ],
+        "S7": [
+          5.576836429048507,
+          3.9059228286080594
+        ],
+        "S8": [
+          4.6939550709859565,
+          3.97744162132639
+        ],
+        "S9": [
+          5.915272599434295,
+          5.111873118640136
+        ]
+      },
+      "score_fixation": 4.030065923070577,
+      "score_rmse": 6.512046977861175
+    },
+    "rmse": {
+      "rmse_h_deg": 6.473589573446075,
+      "rmse_v_deg": 5.288106883405104,
+      "fixation_mae_h_deg": 4.528675165879877,
+      "fixation_mae_v_deg": 3.912227416348672,
+      "fixation_mae_h_sd_deg": 1.1719955487703642,
+      "fixation_mae_v_sd_deg": 0.8908343859676108,
+      "n_fixation_windows": 8615,
+      "fixation_mae_per_subject": {
+        "S1": [
+          3.0002658707785788,
+          2.84171335270406
+        ],
+        "S10": [
+          4.61976841023872,
+          4.771397010336557
+        ],
+        "S2": [
+          3.1863655328885208,
+          2.9424907379677316
+        ],
+        "S3": [
+          3.16780876423666,
+          3.2036163968993536
+        ],
+        "S4": [
+          6.046506768049196,
+          4.129676681950818
+        ],
+        "S5": [
+          4.646704434047889,
+          5.029851683375636
+        ],
+        "S6": [
+          3.8578813035266633,
+          2.7810632174986263
+        ],
+        "S7": [
+          5.8231644723209595,
+          3.7891038647830664
+        ],
+        "S8": [
+          4.595850471878393,
+          4.379624386151323
+        ],
+        "S9": [
+          6.3424356308331875,
+          5.253736831819554
+        ]
+      },
+      "score_fixation": 4.220451291114275,
+      "score_rmse": 5.88084822842559
+    }
+  },
+  "comparisons": {
+    "fixation": {
+      "model": "separate-axis inner selection",
+      "reference": "shared inner selection",
+      "n_subjects": 10,
+      "model_mean_deg": [
+        4.371,
+        3.799
+      ],
+      "reference_mean_deg": [
+        4.308,
+        3.752
+      ],
+      "model_ci95_deg": {
+        "h": [
+          3.711,
+          5.038
+        ],
+        "v": [
+          3.236,
+          4.395
+        ]
+      },
+      "improvement_deg": [
+        -0.063,
+        -0.047
+      ],
+      "improvement_ci95_deg": {
+        "h": [
+          -0.315,
+          0.127
+        ],
+        "v": [
+          -0.195,
+          0.054
+        ]
+      },
+      "subjects_improved": {
+        "h": 1,
+        "v": 1
+      },
+      "per_subject_deg": {
+        "S1": {
+          "model": [
+            3.0519,
+            2.6905
+          ],
+          "reference": [
+            3.4743,
+            2.6905
+          ]
+        },
+        "S10": {
+          "model": [
+            4.5087,
+            4.3701
+          ],
+          "reference": [
+            4.5087,
+            4.5508
+          ]
+        },
+        "S2": {
+          "model": [
+            2.9463,
+            2.9231
+          ],
+          "reference": [
+            2.9463,
+            2.9231
+          ]
+        },
+        "S3": {
+          "model": [
+            2.9816,
+            3.1068
+          ],
+          "reference": [
+            2.9816,
+            3.1068
+          ]
+        },
+        "S4": {
+          "model": [
+            5.581,
+            3.9064
+          ],
+          "reference": [
+            4.5326,
+            3.9064
+          ]
+        },
+        "S5": {
+          "model": [
+            4.4612,
+            5.4308
+          ],
+          "reference": [
+            4.4612,
+            4.7792
+          ]
+        },
+        "S6": {
+          "model": [
+            3.9899,
+            2.5686
+          ],
+          "reference": [
+            3.9899,
+            2.5686
+          ]
+        },
+        "S7": {
+          "model": [
+            5.5768,
+            3.9059
+          ],
+          "reference": [
+            5.5768,
+            3.9059
+          ]
+        },
+        "S8": {
+          "model": [
+            4.694,
+            3.9774
+          ],
+          "reference": [
+            4.694,
+            3.9774
+          ]
+        },
+        "S9": {
+          "model": [
+            5.9153,
+            5.1119
+          ],
+          "reference": [
+            5.9153,
+            5.1119
+          ]
+        }
+      },
+      "wilcoxon_p": {
+        "h": 1.0,
+        "v": 1.0,
+        "mean_hv": 0.625
+      }
+    },
+    "rmse": {
+      "model": "separate-axis inner selection",
+      "reference": "shared inner selection",
+      "n_subjects": 10,
+      "model_mean_deg": [
+        4.529,
+        3.836
+      ],
+      "reference_mean_deg": [
+        4.529,
+        3.912
+      ],
+      "model_ci95_deg": {
+        "h": [
+          3.817,
+          5.277
+        ],
+        "v": [
+          3.317,
+          4.384
+        ]
+      },
+      "improvement_deg": [
+        0.0,
+        0.076
+      ],
+      "improvement_ci95_deg": {
+        "h": [
+          0.0,
+          0.0
+        ],
+        "v": [
+          0.019,
+          0.142
+        ]
+      },
+      "subjects_improved": {
+        "h": 0,
+        "v": 7
+      },
+      "per_subject_deg": {
+        "S1": {
+          "model": [
+            3.0003,
+            2.8168
+          ],
+          "reference": [
+            3.0003,
+            2.8417
+          ]
+        },
+        "S10": {
+          "model": [
+            4.6198,
+            4.6801
+          ],
+          "reference": [
+            4.6198,
+            4.7714
+          ]
+        },
+        "S2": {
+          "model": [
+            3.1864,
+            2.9786
+          ],
+          "reference": [
+            3.1864,
+            2.9425
+          ]
+        },
+        "S3": {
+          "model": [
+            3.1678,
+            3.2036
+          ],
+          "reference": [
+            3.1678,
+            3.2036
+          ]
+        },
+        "S4": {
+          "model": [
+            6.0465,
+            3.939
+          ],
+          "reference": [
+            6.0465,
+            4.1297
+          ]
+        },
+        "S5": {
+          "model": [
+            4.6467,
+            4.9023
+          ],
+          "reference": [
+            4.6467,
+            5.0299
+          ]
+        },
+        "S6": {
+          "model": [
+            3.8579,
+            2.741
+          ],
+          "reference": [
+            3.8579,
+            2.7811
+          ]
+        },
+        "S7": {
+          "model": [
+            5.8232,
+            3.7804
+          ],
+          "reference": [
+            5.8232,
+            3.7891
+          ]
+        },
+        "S8": {
+          "model": [
+            4.5959,
+            4.0667
+          ],
+          "reference": [
+            4.5959,
+            4.3796
+          ]
+        },
+        "S9": {
+          "model": [
+            6.3424,
+            5.2537
+          ],
+          "reference": [
+            6.3424,
+            5.2537
+          ]
+        }
+      },
+      "wilcoxon_p": {
+        "h": 1.0,
+        "v": 0.0390625,
+        "mean_hv": 0.0390625
+      }
+    }
+  },
+  "folds": {
+    "fixation": [
+      {
+        "fold": 0,
+        "test_subjects": [
+          "S6",
+          "S7"
+        ],
+        "selected": {
+          "h": "window=30s features=range train=fixation",
+          "v": "window=30s features=range train=fixation"
+        }
+      },
+      {
+        "fold": 1,
+        "test_subjects": [
+          "S2",
+          "S8"
+        ],
+        "selected": {
+          "h": "window=30s features=range train=fixation",
+          "v": "window=30s features=range train=fixation"
+        }
+      },
+      {
+        "fold": 2,
+        "test_subjects": [
+          "S10",
+          "S5"
+        ],
+        "selected": {
+          "h": "window=30s features=range train=fixation",
+          "v": "window=60s features=range train=fixation"
+        }
+      },
+      {
+        "fold": 3,
+        "test_subjects": [
+          "S3",
+          "S9"
+        ],
+        "selected": {
+          "h": "window=30s features=range train=fixation",
+          "v": "window=30s features=range train=fixation"
+        }
+      },
+      {
+        "fold": 4,
+        "test_subjects": [
+          "S1",
+          "S4"
+        ],
+        "selected": {
+          "h": "window=60s features=range train=fixation",
+          "v": "window=30s features=range train=fixation"
+        }
+      }
+    ],
+    "rmse": [
+      {
+        "fold": 0,
+        "test_subjects": [
+          "S6",
+          "S7"
+        ],
+        "selected": {
+          "h": "window=60s features=range train=all",
+          "v": "window=30s features=range train=all"
+        }
+      },
+      {
+        "fold": 1,
+        "test_subjects": [
+          "S2",
+          "S8"
+        ],
+        "selected": {
+          "h": "window=30s features=context train=all",
+          "v": "window=30s features=range train=all"
+        }
+      },
+      {
+        "fold": 2,
+        "test_subjects": [
+          "S10",
+          "S5"
+        ],
+        "selected": {
+          "h": "window=30s features=range train=all",
+          "v": "window=30s features=range train=weighted"
+        }
+      },
+      {
+        "fold": 3,
+        "test_subjects": [
+          "S3",
+          "S9"
+        ],
+        "selected": {
+          "h": "window=30s features=range train=all",
+          "v": "window=30s features=range train=all"
+        }
+      },
+      {
+        "fold": 4,
+        "test_subjects": [
+          "S1",
+          "S4"
+        ],
+        "selected": {
+          "h": "window=60s features=range train=weighted",
+          "v": "window=30s features=range train=all"
+        }
+      }
+    ]
+  }
+}

@@ -1080,6 +1080,44 @@ real-time fixation MAE); otherwise its cost is reported and both are kept.
   Results: `reports/experiments/causal/` and the `realtime_no_recentre_causal` folders of
   `reports/experiments/nested_cv/`.
 
+#### Bounded improvement checks
+
+The follow-ups in [docs/improvement_evaluation.md](docs/improvement_evaluation.md) are exploratory:
+all four datasets have already informed development. They do not amend the earlier validation plans.
+
+- **Separate H/V configuration selection:** settings were selected independently for each axis
+  using the saved inner-fold scores, then evaluated from the corresponding outer-fold predictions.
+  The mean error increased by 0.0117 degrees across the four datasets. Dataset 4 horizontal and
+  Dataset 1 vertical improved, but other scores worsened; the shared policy stays. Every track and
+  subject is reported in reports/experiments/axis_selection/.
+- **Causal scale follow-up:** a 200-second estimation period is compared with the 100-second
+  causal reference, with configurations frozen from that reference's inner selections.
+  This is not a new nested selection under 200-second scaling. Results are kept separately in
+  reports/experiments/causal_scale200/.
+- **Reproducibility safeguards:** independent chunks of window features can be computed in
+  parallel with exactly the original extractor. Cache files are published atomically, so an
+  interrupted write cannot replace a valid cache with an incomplete archive.
+
+| Causal fixation MAE H / V (deg) | 100 s scale | 200 s scale, frozen configurations |
+| :--- | :---: | :---: |
+| Dataset 1 | 1.537 / 1.709 | 1.414 / 1.701 |
+| Dataset 2 | 4.497 / 3.858 | 4.487 / 3.828 |
+| Dataset 3 | 3.965 / 3.731 | 4.040 / 3.647 |
+| Dataset 4 | 0.916 / 1.235 | 0.892 / 1.225 |
+
+The dataset-balanced mean fixation MAE improves by 0.0267 degrees and the retention rule is met.
+The 200-second variant remains optional: Dataset 3 horizontal worsens, some all-window RMSE
+scores rise, and most bootstrap intervals include zero. Neither the retrospective headline
+nor the original nested causal results are replaced. This is not a confirmed gain on new data.
+
+Reproduce the isolated follow-ups:
+
+```bash
+python scripts/axis_specific_selection.py
+python scripts/precompute_scale_followup.py --dataset dataset4 --workers 8
+python scripts/causal_scale_followup.py --xgb-device cuda --resume
+```
+
 #### Nested cross-validation (Dataset 2)
 
 The experiments above chose the baseline window, feature set and training windows by comparing

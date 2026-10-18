@@ -1,0 +1,585 @@
+{
+  "plan": "docs/improvement_evaluation.md",
+  "dataset": "dataset1",
+  "xgb_device": "cuda",
+  "scale_freeze_sec": 200.0,
+  "reference_scale_freeze_sec": 100.0,
+  "evidence_status": "exploratory; original inner-selected configurations frozen, not a new nested search",
+  "metrics": {
+    "rmse_h_deg": 3.9651385968032815,
+    "rmse_v_deg": 2.8917371379037613,
+    "fixation_mae_h_deg": 1.413773793568606,
+    "fixation_mae_v_deg": 1.7009686522068215,
+    "fixation_mae_h_sd_deg": 0.28618279183954987,
+    "fixation_mae_v_sd_deg": 0.3510149817863751,
+    "n_fixation_windows": 8048,
+    "fixation_mae_per_subject": {
+      "S1": [
+        0.9853026112313011,
+        1.2264134495896202
+      ],
+      "S2": [
+        1.374526425885897,
+        1.5382336837967676
+      ],
+      "S3": [
+        1.3384384268629723,
+        1.6633224286196324
+      ],
+      "S4": [
+        1.9068561165202367,
+        2.134515687903103
+      ],
+      "S5": [
+        1.6064221344699516,
+        2.188452857651577
+      ],
+      "S6": [
+        1.271097046441278,
+        1.4548738056802293
+      ]
+    },
+    "score_fixation": 1.557371222887714,
+    "score_rmse": 3.428437867353521
+  },
+  "reference_metrics": {
+    "rmse_h_deg": 4.003589919315891,
+    "rmse_v_deg": 2.886275827991338,
+    "fixation_mae_h_deg": 1.5371255697771053,
+    "fixation_mae_v_deg": 1.7090657673516796,
+    "fixation_mae_h_sd_deg": 0.3445305028523841,
+    "fixation_mae_v_sd_deg": 0.3904984519269398,
+    "n_fixation_windows": 8048,
+    "fixation_mae_per_subject": {
+      "S1": [
+        1.227375853966716,
+        1.1261810115367128
+      ],
+      "S2": [
+        1.8004098984491117,
+        1.6362911060853855
+      ],
+      "S3": [
+        1.1903982895720178,
+        1.6933159025300009
+      ],
+      "S4": [
+        2.14761945309991,
+        2.12958416591278
+      ],
+      "S5": [
+        1.551786726350658,
+        2.2595562398239273
+      ],
+      "S6": [
+        1.3051631972242193,
+        1.4094661782212705
+      ]
+    },
+    "score_fixation": 1.6230956685643925,
+    "score_rmse": 3.4449328736536144
+  },
+  "headline_metrics": {
+    "rmse_h_deg": 3.917639883762086,
+    "rmse_v_deg": 2.9355902427945515,
+    "fixation_mae_h_deg": 1.4019372083142736,
+    "fixation_mae_v_deg": 1.7435639112057293,
+    "fixation_mae_h_sd_deg": 0.27548593215937617,
+    "fixation_mae_v_sd_deg": 0.4096703316031849,
+    "n_fixation_windows": 8048,
+    "fixation_mae_per_subject": {
+      "S1": [
+        0.9830210182895781,
+        1.104116121407004
+      ],
+      "S2": [
+        1.4500311662025789,
+        1.618478513231218
+      ],
+      "S3": [
+        1.2247904298275423,
+        1.6700861683201331
+      ],
+      "S4": [
+        1.8772725165688362,
+        2.304019424098087
+      ],
+      "S5": [
+        1.5320323248231584,
+        2.217312503385937
+      ],
+      "S6": [
+        1.3444757941739467,
+        1.5473707367919953
+      ]
+    },
+    "score_fixation": 1.5727505597600016,
+    "score_rmse": 3.4266150632783186
+  },
+  "comparisons": {
+    "causal_100s": {
+      "model": "causal scale 200 s",
+      "reference": "causal scale 100 s",
+      "n_subjects": 6,
+      "model_mean_deg": [
+        1.414,
+        1.701
+      ],
+      "reference_mean_deg": [
+        1.537,
+        1.709
+      ],
+      "model_ci95_deg": {
+        "h": [
+          1.201,
+          1.657
+        ],
+        "v": [
+          1.43,
+          1.984
+        ]
+      },
+      "improvement_deg": [
+        0.123,
+        0.008
+      ],
+      "improvement_ci95_deg": {
+        "h": [
+          -0.037,
+          0.284
+        ],
+        "v": [
+          -0.047,
+          0.06
+        ]
+      },
+      "subjects_improved": {
+        "h": 4,
+        "v": 3
+      },
+      "per_subject_deg": {
+        "S1": {
+          "model": [
+            0.9853,
+            1.2264
+          ],
+          "reference": [
+            1.2274,
+            1.1262
+          ]
+        },
+        "S2": {
+          "model": [
+            1.3745,
+            1.5382
+          ],
+          "reference": [
+            1.8004,
+            1.6363
+          ]
+        },
+        "S3": {
+          "model": [
+            1.3384,
+            1.6633
+          ],
+          "reference": [
+            1.1904,
+            1.6933
+          ]
+        },
+        "S4": {
+          "model": [
+            1.9069,
+            2.1345
+          ],
+          "reference": [
+            2.1476,
+            2.1296
+          ]
+        },
+        "S5": {
+          "model": [
+            1.6064,
+            2.1885
+          ],
+          "reference": [
+            1.5518,
+            2.2596
+          ]
+        },
+        "S6": {
+          "model": [
+            1.2711,
+            1.4549
+          ],
+          "reference": [
+            1.3052,
+            1.4095
+          ]
+        }
+      },
+      "wilcoxon_p": {
+        "h": 0.3125,
+        "v": 1.0,
+        "mean_hv": 0.21875
+      }
+    },
+    "retrospective_headline": {
+      "model": "causal scale 200 s",
+      "reference": "retrospective headline",
+      "n_subjects": 6,
+      "model_mean_deg": [
+        1.414,
+        1.701
+      ],
+      "reference_mean_deg": [
+        1.402,
+        1.744
+      ],
+      "model_ci95_deg": {
+        "h": [
+          1.201,
+          1.657
+        ],
+        "v": [
+          1.43,
+          1.984
+        ]
+      },
+      "improvement_deg": [
+        -0.012,
+        0.043
+      ],
+      "improvement_ci95_deg": {
+        "h": [
+          -0.068,
+          0.044
+        ],
+        "v": [
+          -0.031,
+          0.112
+        ]
+      },
+      "subjects_improved": {
+        "h": 2,
+        "v": 5
+      },
+      "per_subject_deg": {
+        "S1": {
+          "model": [
+            0.9853,
+            1.2264
+          ],
+          "reference": [
+            0.983,
+            1.1041
+          ]
+        },
+        "S2": {
+          "model": [
+            1.3745,
+            1.5382
+          ],
+          "reference": [
+            1.45,
+            1.6185
+          ]
+        },
+        "S3": {
+          "model": [
+            1.3384,
+            1.6633
+          ],
+          "reference": [
+            1.2248,
+            1.6701
+          ]
+        },
+        "S4": {
+          "model": [
+            1.9069,
+            2.1345
+          ],
+          "reference": [
+            1.8773,
+            2.304
+          ]
+        },
+        "S5": {
+          "model": [
+            1.6064,
+            2.1885
+          ],
+          "reference": [
+            1.532,
+            2.2173
+          ]
+        },
+        "S6": {
+          "model": [
+            1.2711,
+            1.4549
+          ],
+          "reference": [
+            1.3445,
+            1.5474
+          ]
+        }
+      },
+      "wilcoxon_p": {
+        "h": 0.6875,
+        "v": 0.3125,
+        "mean_hv": 0.4375
+      }
+    }
+  },
+  "folds": [
+    {
+      "fold": 0,
+      "test_subjects": [
+        "S6"
+      ],
+      "configuration": "window=30s features=range train=fixation"
+    },
+    {
+      "fold": 1,
+      "test_subjects": [
+        "S5"
+      ],
+      "configuration": "window=30s features=range train=fixation"
+    },
+    {
+      "fold": 2,
+      "test_subjects": [
+        "S1"
+      ],
+      "configuration": "window=30s features=range train=fixation"
+    },
+    {
+      "fold": 3,
+      "test_subjects": [
+        "S3"
+      ],
+      "configuration": "window=30s features=range train=fixation"
+    },
+    {
+      "fold": 4,
+      "test_subjects": [
+        "S2",
+        "S4"
+      ],
+      "configuration": "window=30s features=range train=fixation"
+    }
+  ],
+  "warmup": {
+    "bins": [
+      {
+        "from_sec": 0.0,
+        "to_sec": 10.0,
+        "n_fixation_windows": 73,
+        "reference_deg": [
+          4.556,
+          4.139
+        ],
+        "causal_deg": [
+          4.24,
+          4.033
+        ],
+        "worse_by_deg": [
+          -0.316,
+          -0.105
+        ]
+      },
+      {
+        "from_sec": 10.0,
+        "to_sec": 30.0,
+        "n_fixation_windows": 123,
+        "reference_deg": [
+          2.972,
+          2.825
+        ],
+        "causal_deg": [
+          2.784,
+          2.916
+        ],
+        "worse_by_deg": [
+          -0.188,
+          0.091
+        ]
+      },
+      {
+        "from_sec": 30.0,
+        "to_sec": 60.0,
+        "n_fixation_windows": 198,
+        "reference_deg": [
+          1.867,
+          2.512
+        ],
+        "causal_deg": [
+          1.932,
+          2.542
+        ],
+        "worse_by_deg": [
+          0.065,
+          0.029
+        ]
+      },
+      {
+        "from_sec": 60.0,
+        "to_sec": 100.0,
+        "n_fixation_windows": 295,
+        "reference_deg": [
+          1.589,
+          1.854
+        ],
+        "causal_deg": [
+          1.558,
+          1.756
+        ],
+        "worse_by_deg": [
+          -0.03,
+          -0.098
+        ]
+      },
+      {
+        "from_sec": 100.0,
+        "to_sec": 200.0,
+        "n_fixation_windows": 627,
+        "reference_deg": [
+          1.948,
+          1.952
+        ],
+        "causal_deg": [
+          1.709,
+          1.945
+        ],
+        "worse_by_deg": [
+          -0.239,
+          -0.007
+        ]
+      },
+      {
+        "from_sec": 200.0,
+        "to_sec": null,
+        "n_fixation_windows": 6732,
+        "reference_deg": [
+          1.43,
+          1.61
+        ],
+        "causal_deg": [
+          1.311,
+          1.604
+        ],
+        "worse_by_deg": [
+          -0.118,
+          -0.006
+        ]
+      }
+    ],
+    "split_at_200s": {
+      "before": {
+        "model": "causal, windows ending before 200 s",
+        "reference": "current, windows ending before 200 s",
+        "n_subjects": 6,
+        "model_mean_deg": [
+          1.943,
+          2.201
+        ],
+        "reference_mean_deg": [
+          2.092,
+          2.22
+        ],
+        "model_ci95_deg": {
+          "h": [
+            1.524,
+            2.441
+          ],
+          "v": [
+            1.776,
+            2.652
+          ]
+        },
+        "improvement_deg": [
+          0.149,
+          0.018
+        ],
+        "improvement_ci95_deg": {
+          "h": [
+            0.037,
+            0.258
+          ],
+          "v": [
+            -0.029,
+            0.05
+          ]
+        },
+        "subjects_improved": {
+          "h": 4,
+          "v": 5
+        },
+        "wilcoxon_p": {
+          "h": 0.15625,
+          "v": 0.4375,
+          "mean_hv": 0.09375
+        },
+        "worse_by_deg": [
+          -0.14854964730727868,
+          -0.018290741059006816
+        ],
+        "share_of_fixation_windows": 0.1635
+      },
+      "after": {
+        "model": "causal, windows ending after 200 s",
+        "reference": "current, windows ending after 200 s",
+        "n_subjects": 6,
+        "model_mean_deg": [
+          1.311,
+          1.604
+        ],
+        "reference_mean_deg": [
+          1.43,
+          1.61
+        ],
+        "model_ci95_deg": {
+          "h": [
+            1.115,
+            1.516
+          ],
+          "v": [
+            1.351,
+            1.86
+          ]
+        },
+        "improvement_deg": [
+          0.118,
+          0.006
+        ],
+        "improvement_ci95_deg": {
+          "h": [
+            -0.062,
+            0.295
+          ],
+          "v": [
+            -0.059,
+            0.065
+          ]
+        },
+        "subjects_improved": {
+          "h": 4,
+          "v": 3
+        },
+        "wilcoxon_p": {
+          "h": 0.4375,
+          "v": 1.0,
+          "mean_hv": 0.21875
+        },
+        "worse_by_deg": [
+          -0.11815703074121979,
+          -0.006174419375320502
+        ],
+        "share_of_fixation_windows": 0.8365
+      }
+    }
+  }
+}
