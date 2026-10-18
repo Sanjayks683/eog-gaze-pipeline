@@ -35,8 +35,15 @@ XGBoost with a past-only drift baseline and context + range features.
 > **What "real-time" means here.** The drift baseline and every feature use only past samples. Three
 > preprocessing steps still do not: the 30 Hz low-pass is zero-phase, the per-subject z-score scale
 > comes from each recording's first 10%, and the 50 Hz notch is chosen from the whole recording's
-> spectrum. (The z-score no longer subtracts that stretch's mean; see below.) These are retrospective
-> evaluations of a causal drift baseline, not a running system; no latency is claimed or measured.
+> spectrum (it is applied on no recording). (The z-score no longer subtracts that stretch's mean; see
+> below.) A fully causal version was built and tested under a pre-registered plan
+> ([below](#fully-causal-preprocessing-pre-registered)). It costs +0.14 / −0.03° on Dataset 1,
+> +0.02 / +0.03° on Dataset 3, +0.01 / −0.01° on Dataset 4 and +0.19 / +0.11° on Dataset 2
+> (development). Error rises most in each recording's first 30 s, while the running scale
+> settles, but on Dataset 1 most of the cost remains afterwards; the low-pass adds 13 ms of delay.
+> Dataset 1's horizontal cost exceeds the plan's 0.10° margin, so the table keeps the current
+> preprocessing and both are reported. These are retrospective evaluations, not a running system;
+> no end-to-end latency is claimed.
 
 | Dataset | Subjects | Always predict the mean angle | Best | How |
 | :--- | :---: | :---: | :---: | :--- |
@@ -45,9 +52,10 @@ XGBoost with a past-only drift baseline and context + range features.
 | 3 (monopolar, free head) | 8 | 8.90 / 6.28 | **3.94 / 3.70** | nested cross-validation, head-pose features included |
 | 4 (isotropic, chin rest) | 14 | 3.82 / 3.83 | **0.91 / 1.24** | settings chosen by nested cross-validation |
 
-Every row is selected without its test subjects. Offline, with a centred baseline: 1.23 / 1.50
-(Dataset 1), 3.13 / 3.39 (2), 3.73 / 3.31 (3) and 0.66 / 1.02 (4), all under nested
-cross-validation. None of the papers reports cross-subject absolute gaze, so this table has no
+Every row is selected without its test subjects. Fully causal preprocessing, same nested search:
+1.54 / 1.71 (Dataset 1), 4.50 / 3.86 (2), 3.97 / 3.73 (3) and 0.92 / 1.23 (4). Offline, with a
+centred baseline: 1.23 / 1.50 (Dataset 1), 3.13 / 3.39 (2), 3.73 / 3.31 (3) and 0.66 / 1.02 (4),
+all under nested cross-validation. None of the papers reports cross-subject absolute gaze, so this table has no
 published rows.
 
 **The real-time z-score no longer re-centres.** After a pre-registered test
@@ -462,8 +470,9 @@ range features.
   scale come from the first 10% of each recording (80–120 s; usable in real time only after that);
   the adopted real-time pipeline keeps only the scale. The 30 Hz low-pass is zero-phase (a few ms of
   look-ahead), and the 50 Hz notch is applied when the whole recording's spectrum shows mains noise.
-  A streaming system would need causal versions of the scale, the low-pass and the notch; none was
-  built or timed.
+  Causal versions of the scale, the low-pass and the notch were built and tested with the nested
+  real-time runs ([fully causal preprocessing](#fully-causal-preprocessing-pre-registered)); these
+  tables do not use them, and no running system was timed.
 - Exploratory scripts outside the pipeline also tried, without beating XGBoost with context and
   range features: the paper's within-subject protocol; a causal GRU over long context (the paper's
   suggested future work); larger XGBoost models and absolute-error / pseudo-Huber losses (±0.1°);
@@ -1015,8 +1024,56 @@ V) on both right-only and top-only recordings.
   features shrinks. Dataset 3's all-window RMSE rises (6.38 / 5.52 → 6.80 / 5.79°) because its
   nested selection now picks fixation-only training in every fold.
 - **Scope:** the real-time track only. The scale still comes from the first 10%, so the z-score is
-  still not causal. Results: `reports/experiments/recentring/` and the `realtime_no_recentre`
+  still not causal (a causal scale was tested afterwards: [below](#fully-causal-preprocessing-pre-registered)).
+  Results: `reports/experiments/recentring/` and the `realtime_no_recentre`
   folders of `reports/experiments/nested_cv/`.
+
+#### Fully causal preprocessing (pre-registered)
+
+The real-time track's drift baseline and features are past-only, but three preprocessing steps
+looked ahead. Each now has a causal switch, off by default: `preprocessing.lowpass_causal` runs the
+same 30 Hz Butterworth once forward instead of forward and backward; `zscore_causal` divides each
+sample by the standard deviation of its recording so far, frozen after `zscore_causal_sec` (100 s),
+instead of by the first 10%'s; `notch_causal` decides the notch from the first `notch_decision_sec`
+(30 s) only. `scripts/nested_cv.py --causal` turns on all three. They were tested once, under a
+plan committed before any run ([docs/causal_plan.md](docs/causal_plan.md)): Datasets 1, 3 and 4
+confirmatory, Dataset 2 development only. The rule: the causal pipeline becomes the real-time
+headline only if no confirmatory dataset is worse by more than 0.10° on either axis (nested
+real-time fixation MAE); otherwise its cost is reported and both are kept.
+
+| Nested real-time fixation MAE H / V | Current | Fully causal | Cost H / V | Subjects worse H / V |
+| :--- | :---: | :---: | :---: | :---: |
+| Dataset 1 | **1.40 / 1.74** | 1.54 / 1.71 | **+0.14** / −0.03 | 4 / 4 of 6 |
+| Dataset 3 | **3.94 / 3.70** | 3.97 / 3.73 | +0.02 / +0.03 | 5 / 3 of 8 |
+| Dataset 4 | **0.91 / 1.24** | 0.92 / 1.23 | +0.01 / −0.01 | 7 / 7 of 14 |
+| *Dataset 2 (development)* | ***4.31 / 3.75*** | *4.50 / 3.86* | *+0.19 / +0.11* | *7 / 9 of 10* |
+
+- **Not adopted:** Dataset 1's horizontal cost exceeds the margin, so the headline keeps the current
+  preprocessing. The cost is not significant (Holm-adjusted p = 1.0 on every axis, and 6 subjects
+  cannot reach significance), but it is consistent: every one of Dataset 1's 27 fixed candidates is
+  worse horizontally, by 0.12–0.42°. Datasets 3 and 4 change by at most 0.03°. Dataset 2 would not
+  have met the rule either.
+- **The warm-up hurts most per window, but it is not the whole cost.** In each recording's first
+  10 s the running scale is still about 20% too small and noisy, and error rises by 0.6–2.3° on at
+  least one axis; on Datasets 1 and 2 the horizontal error stays well above the reference until
+  30 s. After 100 s, when the scale freezes, the cost is +0.02 / +0.01° (Dataset 3), −0.00 / −0.01°
+  (Dataset 4), +0.10 / −0.05° (Dataset 1) and +0.12 / +0.07° (Dataset 2). The first 100 s hold only
+  9–13% of the fixation windows, so two thirds of Dataset 1's horizontal cost, and more than half
+  of Dataset 2's, come after the warm-up.
+- **Mostly the scale, not the filter** (exploratory: one step made causal at a time, on the
+  candidate each run selected most often). On Dataset 1 the running scale alone costs +0.13°
+  horizontally and the single-pass low-pass +0.00°. On Datasets 3 and 4 neither step alone moves an
+  axis by more than 0.05°. On Dataset 2 the scale costs +0.13° and the low-pass +0.07°
+  horizontally. A better causal estimate of the scale is therefore where the cost could be
+  recovered; by the plan's stopping rule, no variant was tried against these scores.
+- **Delay:** the single-pass low-pass delays the signal by 13.2 ms at 0 Hz (13.5 ms on average up
+  to 10 Hz, at most 22 ms below 30 Hz). The zero-phase filter it replaces has no delay but uses the
+  next tens of milliseconds of signal.
+- **The notch takes no part:** neither the whole-recording nor the first-30 s decision finds mains
+  noise on any recording or channel, so it is applied in neither pipeline.
+- **Scope:** the headline real-time rows still use the zero-phase low-pass and the first-10% scale.
+  Results: `reports/experiments/causal/` and the `realtime_no_recentre_causal` folders of
+  `reports/experiments/nested_cv/`.
 
 #### Nested cross-validation (Dataset 2)
 
@@ -1310,6 +1367,7 @@ model, a `master_results_table.csv` (or `known_start_table.csv`), and loss curve
 | `scripts/range_stress_test.py` with `dataset{2,3}_range_causal_weighted.yaml` | `reports/experiments/range_stress_test/dataset{2,3}/` | Range features when test gaze covers only part of the screen |
 | `scripts/nested_cv.py --track realtime --no-recentre`, `scripts/range_stress_test.py --no-recentre`, same configs | `reports/experiments/nested_cv/dataset{1,2,3,4}/realtime_no_recentre/`, `range_stress_test_no_recentre.json` | The adopted real-time pipeline: z-score without re-centring |
 | `scripts/recentring_validation.py` | `reports/experiments/recentring/` | The pre-registered re-centring test ([docs/recentring_plan.md](docs/recentring_plan.md)) |
+| `scripts/nested_cv.py --track realtime --no-recentre --causal`, same configs, then `scripts/causal_validation.py --attribution` and `scripts/causal_validation.py` | `reports/experiments/nested_cv/dataset{1,2,3,4}/realtime_no_recentre_causal/`, `reports/experiments/causal/` | The pre-registered cost of fully causal preprocessing ([docs/causal_plan.md](docs/causal_plan.md)) |
 | `scripts/known_start_paper.py --dataset datasetN`, then `scripts/known_start_paper_validation.py` | `reports/experiments/known_start_paper/` | Known start under the papers' own rules ([docs/known_start_paper_plan.md](docs/known_start_paper_plan.md)) |
 | `scripts/gaze_aware_drift.py --gaze {oracle,model,none}` | `reports/experiments/gaze_aware/dataset2/` | Gaze-aware drift baseline (exploratory, not adopted) and the no-re-centring control |
 | `scripts/subject_statistics.py` | `reports/experiments/statistics/` | Per-subject Wilcoxon tests and bootstrap confidence intervals |
@@ -1384,6 +1442,9 @@ Key parameters (starting points — verify against real `fs` from Phase 0):
 | `preprocessing.context_baselines` / `context_lags_sec` | [] / [] | Context features for classical regressors (empty = off) |
 | `preprocessing.context_range_windows_sec` / `context_range_quantiles` | [] / [[0.1, 0.9], [0.05, 0.95]] | Rolling-range features (empty windows = off) |
 | `preprocessing.zscore_recentre` | true | false: z-score by the first-10% scale only, keeping the drift baseline's zero (the adopted real-time pipeline, `--no-recentre`) |
+| `preprocessing.lowpass_causal` | false | true: the 30 Hz low-pass runs once forward instead of zero-phase (`--causal`) |
+| `preprocessing.zscore_causal` / `zscore_causal_sec` | false / 100.0 | true: divide each sample by its recording's standard deviation so far, frozen after `zscore_causal_sec` (`--causal`) |
+| `preprocessing.notch_causal` / `notch_decision_sec` | false / 30.0 | true: decide the 50 Hz notch from the first `notch_decision_sec` only and run it once forward (`--causal`) |
 | `segmentation.fixation_settle_ms` | 400 | Settle time after a cue before windows count as fixation windows |
 | `cv.regression_train_windows` | `all` | `fixation`: fixation windows only; `weighted`: all windows, others weighted by `cv.regression_nonfixation_weight` (0.2) |
 | `known_start.*` | see `KnownStartConfig` | Ground-truth label thresholds, subject-mistake rules, window counts and eye-movement detector of the separate known-start evaluation |

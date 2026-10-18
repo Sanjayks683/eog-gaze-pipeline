@@ -218,8 +218,123 @@ would be a new question with its own plan.
 
 ## Deviations
 
-None so far.
+None. Run once and analysed by `scripts/causal_validation.py` as committed. The analysis was run
+once before the exploratory attribution finished and once after, to include `attribution.json`;
+its confirmatory part is identical in both.
 
 ## Result
 
-Not yet run.
+`reports/experiments/causal/validation.json` (analysis), runs in
+`reports/experiments/nested_cv/<dataset>/realtime_no_recentre_causal/`, attribution in
+`reports/experiments/causal/attribution.json`. Run once on 2026-10-18, as planned. Both arms'
+saved predictions reproduce their results files exactly (0.0°) and score the same windows, and the
+run changed no existing result.
+
+**Primary measure.** Nested real-time fixation MAE H / V, mean over subjects:
+
+| Dataset | Current | Fully causal | Cost H / V | 95% CI of the cost H; V | Subjects worse H / V (by > 0.10°) | Wilcoxon p H / V (Holm) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| 1 (6 subjects) | 1.40 / 1.74 | 1.54 / 1.71 | **+0.14** / −0.03 | 0.02 – 0.26; −0.10 – 0.03 | 4 (3) / 4 (0) | 0.31 / 1.0 (1.0 / 1.0) |
+| 3 (8) | 3.94 / 3.70 | 3.97 / 3.73 | +0.02 / +0.03 | −0.09 – 0.13; −0.12 – 0.18 | 5 (4) / 3 (3) | 0.74 / 0.95 (1.0 / 1.0) |
+| 4 (14) | 0.91 / 1.24 | 0.92 / 1.23 | +0.01 / −0.01 | −0.01 – 0.02; −0.02 – 0.01 | 7 (0) / 7 (0) | 0.71 / 0.58 (1.0 / 1.0) |
+| *2 (10, development)* | *4.31 / 3.75* | *4.50 / 3.86* | *+0.19 / +0.11* | *−0.08 – 0.49; 0.01 – 0.23* | *7 (6) / 9 (3)* | *0.38 / 0.049 (raw)* |
+
+| Criterion | Cost H / V | Met |
+| :--- | :--- | :---: |
+| Dataset 1, each axis ≤ +0.10° | +0.135 / −0.034° | **no** |
+| Dataset 3 | +0.021 / +0.030° | yes |
+| Dataset 4 | +0.006 / −0.008° | yes |
+| *Dataset 2 (development, not part of the rule)* | *+0.189 / +0.106°* | *(would not be)* |
+
+**Decision: the rule is not met.** The current preprocessing stays the real-time headline, and the
+fully causal pipeline is reported beside it with its cost. Dataset 2, development data, would not
+have met it either.
+
+**Cost against time since the recording's start.** Cost H / V by the time a window ends after the
+recording's start (fixation MAE averaged over subjects in each bin; the first bins hold few windows, 73–168
+fixation windows in 0–10 s):
+
+| Dataset | 0–10 s | 10–30 s | 30–60 s | 60–100 s | 100–200 s | after 200 s |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| 1 | +2.34 / +1.07 | +1.32 / −0.14 | −0.08 / −0.02 | +0.21 / +0.12 | +0.20 / −0.09 | +0.09 / −0.05 |
+| 3 | +0.89 / +0.02 | −0.15 / +0.32 | −0.42 / +0.40 | +0.22 / +0.03 | +0.08 / −0.10 | +0.01 / +0.03 |
+| 4 | +0.56 / +0.61 | +0.07 / −0.11 | −0.01 / −0.06 | +0.04 / −0.01 | +0.02 / −0.01 | −0.00 / −0.01 |
+| *2* | *+1.07 / +0.45* | *+1.93 / +0.43* | *+0.31 / +0.25* | *+0.26 / +0.36* | *+0.21 / −0.05* | *+0.10 / +0.09* |
+
+| Dataset | Fixation windows ending in the first 100 s | Cost there H / V | Cost after 100 s H / V |
+| :--- | :---: | :---: | :---: |
+| 1 | 8.6% | +0.56 / +0.12 | +0.10 / −0.05 |
+| 3 | 12.6% | +0.05 / +0.20 | +0.02 / +0.01 |
+| 4 | 8.7% | +0.09 / +0.03 | −0.00 / −0.01 |
+| *2* | *12.5%* | *+0.69 / +0.35* | *+0.12 / +0.07* |
+
+**Filter delay.** The single-pass 30 Hz low-pass delays the signal by 13.2 ms at 0 Hz (13.5 ms on
+average over 0–10 Hz, at most 22.2 ms below 30 Hz; a step reaches half height after 15.6 ms); the
+zero-phase filter it replaces has none. The notch was applied in neither arm.
+
+**Which step costs what (exploratory).** The candidate each reference run selected most often,
+refit on the outer folds with one step made causal at a time (`attribution.json`). Cost H / V
+against the same candidate under the current preprocessing; the notch is not refit, since it
+changes nothing:
+
+| Dataset, candidate (folds selecting it) | Current | Low-pass only | Scale only | All three |
+| :--- | :---: | :---: | :---: | :---: |
+| 1, 30 s, range, fixation (3 of 5) | 1.40 / 1.71 | +0.000 / −0.024 | **+0.127** / +0.007 | +0.134 / −0.002 |
+| 3, 30 s, range + head, fixation (5) | 3.95 / 3.70 | +0.006 / −0.051 | +0.010 / +0.018 | +0.021 / +0.030 |
+| 4, 30 s, context, fixation (4) | 0.92 / 1.19 | −0.005 / −0.005 | −0.002 / −0.005 | +0.001 / −0.001 |
+| *2, 30 s, range, fixation (5)* | *4.31 / 3.75* | *+0.070 / +0.021* | *+0.132 / +0.024* | *+0.116 / +0.064* |
+
+**Mostly the scale, not the filter.** On Dataset 1 the running scale alone accounts for
+the whole horizontal cost and the single-pass low-pass for none of it; on Datasets 3 and 4 neither
+step alone moves an axis by more than 0.05°, and the low-pass lowers Dataset 3's vertical error by
+0.05°. On Dataset 2 both contribute, the scale more, and the single steps do not add up (+0.07 and
++0.13° alone, +0.12° together). Since the low-pass costs nothing on Dataset 1, its cost after the
+warm-up (+0.10° H) most likely comes from the frozen scale itself: the standard deviation of the
+first 100 s instead of the first 10% (122–126 s), which differs from it by up to 12% on Dataset 1's
+channels (reference check).
+
+Read with its limits:
+- **One axis of one dataset fails, and that failure is consistent rather than chance.** Dataset 1's
+  horizontal cost (+0.14°) is 4 of 6 subjects, 3 of them by more than 0.10° (S1 +0.24, S2 +0.35,
+  S4 +0.27°). It is not significant (p = 0.31; Holm 1.0, the floor with 6 subjects), but its
+  bootstrap CI excludes zero and every one of Dataset 1's 27 fixed candidates is worse horizontally
+  under the causal preprocessing, by +0.12 to +0.42° (median +0.22°), so it is not a quirk of the
+  nested selection. About a third of it is the warm-up, two thirds remain after 100 s (+0.10°).
+- **On Datasets 3 and 4 the cost is negligible:** within ±0.03° on the mean, no test near
+  significance, and after 100 s +0.02 / +0.01° and −0.00 / −0.01°. Their nested selections are
+  identical in both arms. Dataset 3's per-subject changes are spread (−0.30 to +0.39°) around a
+  near-zero mean.
+- **The warm-up is where a causal scale hurts most per window.** In the first 10 s every dataset
+  is worse (by +0.6 to +2.3° on at least one axis), while the running scale is still about 20% too
+  small and much noisier on single channels; Dataset 1's and Dataset 2's horizontal error stays well above the
+  reference until 30 s. From 30 s on the median running scale is within 3% of the first-10% one
+  and the bins move by at most 0.4° either way, most by less than 0.2°. A streaming system pays
+  this excess in its first half-minute. Because the first 100 s hold only 9–13% of the fixation
+  windows, the warm-up is not most of the total cost on Datasets 1 and 2: two thirds of Dataset 1's
+  horizontal cost and more than half of Dataset 2's come later.
+- **Dataset 2 (development) is hit hardest:** +0.19 / +0.11°, 6 of 10 subjects more than 0.10°
+  worse horizontally, S4 +1.22° H and S5 +0.65 / +0.57°; its vertical cost is the only raw p below
+  0.05 (0.049; Dataset 2 is outside the corrected family). Its nested selection changed in 3 of 5
+  folds (context features once, a 60 s baseline twice). The pipeline's features and settings were
+  developed on Dataset 2 with the non-causal preprocessing, which may make it the least robust to
+  the change.
+- **All-window RMSE moves the same way:** 3.92 / 2.94 → 4.00 / 2.89° (Dataset 1), 6.80 / 5.79 →
+  6.95 / 5.80° (3), 2.93 / 3.18 → 2.97 / 3.26° (4), 7.29 / 5.73 → 7.57 / 5.80° (2). With the RMSE
+  criterion, fixation MAE 1.71 / 1.71 → 1.88 / 1.73° (1), 3.97 / 3.83 → 4.02 / 3.83° (3),
+  1.39 / 1.59 → 1.40 / 1.60° (4), 4.53 / 3.91 → 4.65 / 3.90° (2).
+- **Nested selection:** Dataset 1's causal run picks range features in all 5 folds (context in 2 of
+  the reference's); Datasets 3 and 4 pick exactly what the reference picked. Over all fixed
+  candidates the cost's median is +0.22 / +0.02° (Dataset 1), +0.01 / +0.01° (3), +0.02 / +0.02°
+  (4) and +0.06 / +0.03° (2).
+- **What the cost is.** "Causal" here means three specific choices fixed in advance: the same
+  Butterworth run once, a running standard deviation from the recording's start frozen at 100 s,
+  and a notch decision on the first 30 s. A different warm-up estimator or filter might cost less;
+  by the stopping rule none is tried against these scores.
+
+### After the decision, as the plan requires
+
+No headline number changes, Dataset 2's included. The README's "What real-time means here" note,
+its results summary and caveats, a new results subsection, the experiment index and the
+configuration table, and the manuscript's Sections 3.3 and 4.1 (a "fully causal" row beside the
+headline) and its non-causality limitation, now report the causal pipeline's numbers, its cost per
+dataset, the warm-up and the 13 ms delay.
