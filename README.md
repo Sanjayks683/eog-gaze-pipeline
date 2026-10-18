@@ -81,20 +81,37 @@ The state-space fusion replaced the fixed-time-constant fusion after a pre-regis
 ([below](#state-space-fusion-pre-registered)). ¹ Dataset 2 motivated the filter's final revision, so
 its row is exploratory evidence for that revision; Datasets 1, 3 and 4 confirmed it.
 
-**This is an approximate replication, not a matched benchmark.** Four differences all favour the
-numbers here, so the comparison supports "competitive", not "better":
-- **Short segments mix two window kinds.** Each third of a recording contributes 66 saccade windows
-  and 33 blink windows, and a blink window scores ~0 when the detector rejects the blink. The
-  saccade-window rows above are the like-for-like ones; by that measure the published filters are
-  ahead on Dataset 2 (1.67 / 2.04 vs 1.64 / 1.97).
-- **Outlier rule.** The paper says only "substantially high" error and drops 5.83–6.85%. The Tukey
-  fence used here drops 1.7–5.4%, is computed per subject and per estimator, and is based on the
-  observed errors, so different estimators lose different segments.
-- **Fused estimator.** It adds an XGBoost model trained on the other subjects' labelled recordings,
-  which the published filters never use. Without fusion, long-segment vertical error is worse than
-  the paper's.
-- **Thresholds.** The label and detector thresholds here come from each whole recording, whereas
-  the paper separates fitting, tuning and testing.
+**Under the papers' own rules** ([pre-registered, adopted](#known-start-under-the-papers-own-rules-pre-registered)): fitting only on the test subject's
+own data, with the recording's parts as fit / tune / test as in the papers, and detection scaled on
+the fit part. The adopted estimator fuses the saccade sum with an absolute model trained on the
+subject's fit part alone, measures displacements on all four electrodes, and uses a fit-part blink
+classifier:
+
+| Dataset, segments (H / V, deg) | Our fence | The paper's excluded share | Best published |
+| :--- | :---: | :---: | :---: |
+| 2, short 1–2 s | **0.91 / 1.33** | 0.83 / 1.17 | 1.51 / 1.95 (signal differencing) |
+| 2, long 32 s | **3.04 / 3.41** | 2.88 / 3.36 | 5.23 / 6.59 (dual Kalman filter) |
+| 3, short 1–2 s | **1.20 / 1.34** | 1.10 / 1.21 | 1.85 / 2.19 (Kalman filter + VOR model) |
+| 3, long 32 s | **3.40 / 3.22** | 3.35 / 3.15 | 4.64 / 6.10 (Kalman filter + VOR model) |
+
+Every published row is beaten on both axes, under both outlier rules, without other subjects' data.
+Saccade windows scored alone are below the papers' combined short-segment numbers too (1.31 / 1.90
+and 1.69 / 1.92).
+
+**This is still an approximate replication.** What remains different:
+- **Label thresholds.** The labels that define the scored samples and subject mistakes still use
+  thresholds from each whole recording, and mistakes are judged by fixed rules.
+- **Outlier rule.** The paper says only "substantially high" error and drops 3.9–7.8%. Both our
+  Tukey fence (per subject and estimator) and the papers' excluded share are reported; the claim
+  above holds under both.
+- **Statistics.** The papers give only means and SDs, so the comparison cannot pair subjects. Welch
+  tests from those summaries are significant after Holm on all 8 comparisons, the largest adjusted
+  p being 0.049.
+- **Older rows.** The rows in the first table use the whole recording for detector thresholds.
+  Their fused rows use a model trained on other subjects, which the papers never use, and their
+  saccade-window rows (1.67 / 2.04, no outliers dropped) are not below the papers' numbers.
+
+**About the cross-subject results above:**
 - **Significance:** with Holm correction over the 8 primary tests, nested selection beats the
   baseline-only model significantly on Datasets 2 and 4 (both axes). Dataset 3 does not reach it
   (adjusted 0.148 / 0.094); it did horizontally before the re-centring change, which helped the
@@ -537,7 +554,9 @@ the paper's comparison method [BSPC 47, 2019]):
 - **Long segments:** horizontal error is lower than both published methods (4.21 vs 5.23 /
   5.82° after exclusion), vertical error is higher than both (8.36 vs 6.59 / 8.04°). Summing
   detected displacements is essentially the paper's signal-differencing method; the Kalman
-  filter's blink and eyelid modelling handles the vertical channel better.
+  filter's blink and eyelid modelling handles the vertical channel better. Fusing the sum with an
+  absolute model trained on the subject's own fit part removes that gap
+  ([under the papers' own rules](#known-start-under-the-papers-own-rules-pre-registered)).
 - **Fusion fixes the long-segment vertical error.** Fused with cross-subject XGBoost, long
   segments reach 3.09 / 3.32° (outliers dropped).
   - **Against the paper:** that is below the Kalman filter (5.23 / 6.59°) and signal differencing
@@ -644,6 +663,48 @@ It was run under two plans, each committed before its run:
 - **XGBoost capacity and objective** on Dataset 2 (600 trees, depth 4, stronger regularisation,
   an absolute-error objective): every variant within 0.06° of the configured model.
 - **Target-balanced training**: see [where the error sits](#where-the-error-sits-on-the-screen).
+
+#### Known start under the papers' own rules (pre-registered)
+
+The fused rows above use a model trained on other subjects, which the papers never do.
+`src/evaluation/known_start_paper.py` evaluates the known-start task strictly within the papers'
+rules. Everything is fitted on the test subject's own data, the recording's three parts are used as
+fit / tune / test in all six orderings, and the detector's scales come from the fit part. The labels,
+windows and scoring are unchanged. The plan, [docs/known_start_paper_plan.md](docs/known_start_paper_plan.md),
+was committed before any run, with an amendment (also before any result was opened) giving the
+within-subject fusion its own decision.
+
+- **Candidate components, each fitted on the fit part and used only where the fit data support it:**
+  - a blink classifier trained on fit-part blink labels;
+  - displacements on the four monopolar electrodes with a 2 × 4 map, chosen per axis by
+    leave-one-out error;
+  - an absolute XGBoost model trained on the fit part only, fused by the state-space filter, whose
+    parameters are fitted on the tune part, where the model is out of sample.
+- **Rule:** below the best published method on every row and axis of Datasets 2 and 3, under both
+  outlier rules; and on Datasets 1 and 4, no worse than today's estimator by more than 0.10°.
+- **Result: met, and adopted.** The within-subject fusion alone met it too. See the
+  [results summary](#results-at-a-glance) for the table.
+
+| Long 32 s, Tukey fence, H / V | Today's estimator | + electrodes | + own-data anchor | Adopted (all three) |
+| :--- | :---: | :---: | :---: | :---: |
+| Dataset 1 | 3.40 / 7.33 | 3.40 / 7.33 | 1.63 / 1.63 | 1.53 / 1.62 |
+| Dataset 2 | 3.42 / 7.54 | 3.36 / 6.69 | 3.14 / 3.41 | 3.04 / 3.41 |
+| Dataset 3 | 5.43 / 9.20 | 5.56 / 8.06 | 3.44 / 3.52 | 3.40 / 3.22 |
+| Dataset 4 | 2.05 / 7.77 | 2.00 / 6.08 | 1.13 / 1.36 | 1.13 / 1.35 |
+
+- **The own-data anchor does almost all of the work.** On its own it is no better than before: on
+  the parts it was not trained on it scores 5.48 / 4.33° on Dataset 2, as the within-subject
+  protocol found. Fused with the saccade sum, it stops the error building up.
+- **The blink classifier is not a consistent gain.** Without the anchor it worsens long horizontal
+  error on Datasets 3 and 4. It stays in the adopted estimator because the rule judged the
+  combination.
+- **Short segments cost a little in places:** Dataset 4 horizontal 0.46 → 0.49°, small but
+  consistent (13 of 14 subjects), within the tolerance.
+- **What remains different from the papers:** label thresholds from the whole recording, fixed
+  mistake rules, an unknown published outlier threshold, and, for the anchor's features, the
+  per-recording z-score from the first 10% of the recording.
+- Results: `reports/experiments/known_start_paper/`; `scripts/known_start_paper.py`,
+  `scripts/known_start_paper_validation.py`.
 
 ### Dataset 1
 
@@ -1249,6 +1310,7 @@ model, a `master_results_table.csv` (or `known_start_table.csv`), and loss curve
 | `scripts/range_stress_test.py` with `dataset{2,3}_range_causal_weighted.yaml` | `reports/experiments/range_stress_test/dataset{2,3}/` | Range features when test gaze covers only part of the screen |
 | `scripts/nested_cv.py --track realtime --no-recentre`, `scripts/range_stress_test.py --no-recentre`, same configs | `reports/experiments/nested_cv/dataset{1,2,3,4}/realtime_no_recentre/`, `range_stress_test_no_recentre.json` | The adopted real-time pipeline: z-score without re-centring |
 | `scripts/recentring_validation.py` | `reports/experiments/recentring/` | The pre-registered re-centring test ([docs/recentring_plan.md](docs/recentring_plan.md)) |
+| `scripts/known_start_paper.py --dataset datasetN`, then `scripts/known_start_paper_validation.py` | `reports/experiments/known_start_paper/` | Known start under the papers' own rules ([docs/known_start_paper_plan.md](docs/known_start_paper_plan.md)) |
 | `scripts/gaze_aware_drift.py --gaze {oracle,model,none}` | `reports/experiments/gaze_aware/dataset2/` | Gaze-aware drift baseline (exploratory, not adopted) and the no-re-centring control |
 | `scripts/subject_statistics.py` | `reports/experiments/statistics/` | Per-subject Wilcoxon tests and bootstrap confidence intervals |
 | `scripts/known_start_fusion.py --dataset datasetN` | `reports/experiments/known_start_fusion/datasetN/` | Known start fused with cross-subject XGBoost |
