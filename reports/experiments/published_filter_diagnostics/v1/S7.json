@@ -1,0 +1,515 @@
+{
+  "scope": "fit-part numerical diagnosis only; no held-out errors or accuracy selection",
+  "subject": "S7",
+  "variant": "v1",
+  "source_sha256": "64cb9e4d4dd4819e0ccb779a4533368216e43d95d0cf5edd8888aaa81951bb01",
+  "raw_sha256": {
+    "ControlSignal.mat": "790c58e7f61d4e771a81a7c1bd15e74237b206445a76961b6172f64003bc9871",
+    "Dist_screen.mat": "c850b724061361d4e9a39cc5f7a21534a91c4c647012f5bdce0c86972899a89f",
+    "EOG.mat": "b3698e789798ad6485720357b9ccf681dd77aad2b2623a0f1921a5934e1d008c",
+    "PD.mat": "ba974241f123320fed2c61559ba856a8b0c2a8ea9d80a41137a4f888c2885615",
+    "Target_GA_stream.mat": "ddf5cd2592ec33ee377c215b9b080bbc220be1dfd2043652926b49eaab4d81c6"
+  },
+  "cases": {
+    "fit0_segment0": {
+      "stats": [
+        1925,
+        0,
+        3,
+        0
+      ],
+      "start": 277,
+      "end": 8252,
+      "finite_output_samples": 7975
+    },
+    "fit0_segment1": {
+      "stats": [
+        1971,
+        0,
+        2,
+        0
+      ],
+      "start": 8252,
+      "end": 16480,
+      "finite_output_samples": 8228
+    },
+    "fit0_segment2": {
+      "stats": [
+        1992,
+        0,
+        0,
+        0
+      ],
+      "start": 16480,
+      "end": 24712,
+      "finite_output_samples": 8232
+    },
+    "fit0_segment3": {
+      "stats": [
+        1990,
+        0,
+        0,
+        0
+      ],
+      "start": 24712,
+      "end": 32943,
+      "finite_output_samples": 8231
+    },
+    "fit0_segment4": {
+      "stats": [
+        1996,
+        0,
+        1,
+        0
+      ],
+      "start": 32943,
+      "end": 41173,
+      "finite_output_samples": 8230
+    },
+    "fit0_segment5": {
+      "stats": [
+        1970,
+        0,
+        3,
+        0
+      ],
+      "start": 41173,
+      "end": 49402,
+      "finite_output_samples": 8229
+    },
+    "fit0_segment6": {
+      "stats": [
+        2003,
+        0,
+        2,
+        0
+      ],
+      "start": 49402,
+      "end": 57634,
+      "finite_output_samples": 8232
+    },
+    "fit0_segment7": {
+      "stats": [
+        1982,
+        0,
+        1,
+        0
+      ],
+      "start": 57634,
+      "end": 65885,
+      "finite_output_samples": 8251
+    },
+    "fit1_segment0": {
+      "stats": [
+        1981,
+        0,
+        0,
+        0
+      ],
+      "start": 68962,
+      "end": 77191,
+      "finite_output_samples": 8229
+    },
+    "fit1_segment1": {
+      "stats": [
+        1990,
+        0,
+        2,
+        0
+      ],
+      "start": 77191,
+      "end": 85421,
+      "finite_output_samples": 8230
+    },
+    "fit1_segment2": {
+      "stats": [
+        1968,
+        0,
+        2,
+        0
+      ],
+      "start": 85421,
+      "end": 93653,
+      "finite_output_samples": 8232
+    },
+    "fit1_segment3": {
+      "stats": [
+        1993,
+        0,
+        2,
+        0
+      ],
+      "start": 93653,
+      "end": 101881,
+      "finite_output_samples": 8228
+    },
+    "fit1_segment4": {
+      "stats": [
+        1998,
+        0,
+        2,
+        0
+      ],
+      "start": 101881,
+      "end": 110110,
+      "finite_output_samples": 8229
+    },
+    "fit1_segment5": {
+      "stats": [
+        2006,
+        0,
+        5,
+        0
+      ],
+      "start": 110110,
+      "end": 118340,
+      "finite_output_samples": 8230
+    },
+    "fit1_segment6": {
+      "stats": [
+        1996,
+        0,
+        4,
+        0
+      ],
+      "start": 118340,
+      "end": 126572,
+      "finite_output_samples": 8232
+    },
+    "fit1_segment7": {
+      "stats": [
+        1997,
+        0,
+        2,
+        0
+      ],
+      "start": 126572,
+      "end": 134801,
+      "finite_output_samples": 8229
+    },
+    "fit2_segment0": {
+      "stats": [
+        2014,
+        0,
+        0,
+        0
+      ],
+      "start": 137901,
+      "end": 146132,
+      "finite_output_samples": 8231
+    },
+    "fit2_segment1": {
+      "stats": [
+        1992,
+        0,
+        0,
+        0
+      ],
+      "start": 146132,
+      "end": 154362,
+      "finite_output_samples": 8230
+    },
+    "fit2_segment2": {
+      "stats": [
+        1987,
+        0,
+        0,
+        0
+      ],
+      "start": 154362,
+      "end": 162592,
+      "finite_output_samples": 8230
+    },
+    "fit2_segment3": {
+      "stats": [
+        2005,
+        0,
+        0,
+        0
+      ],
+      "start": 162592,
+      "end": 170822,
+      "finite_output_samples": 8230
+    },
+    "fit2_segment4": {
+      "stats": [
+        1884,
+        1,
+        0,
+        2
+      ],
+      "start": 170822,
+      "end": 179054,
+      "finite_output_samples": 7701,
+      "trace": {
+        "stats": [
+          1884,
+          1,
+          0,
+          2
+        ],
+        "update_calls": 37091,
+        "maxima": {
+          "state_abs": 249.08692511301703,
+          "baseline_abs": 135840.18522178027,
+          "derivative_abs": 0.00281779160557794,
+          "state_cov_abs": 0.5002276480959321,
+          "baseline_cov_abs": 8.894791154424741
+        },
+        "rejections": [
+          {
+            "recent_updates": [
+              {
+                "sample": 7690,
+                "mode": 2,
+                "old_mode": 2,
+                "age": 445,
+                "finite_likelihood": true,
+                "state_abs": 8.142472502489401,
+                "baseline_abs": 65446.81028669681,
+                "derivative_abs": 0.0017542126931051488,
+                "state_cov_abs": 0.00031958234406010864,
+                "baseline_cov_abs": 4.447186604691463
+              },
+              {
+                "sample": 7691,
+                "mode": 2,
+                "old_mode": 2,
+                "age": 446,
+                "finite_likelihood": true,
+                "state_abs": 8.406091155702859,
+                "baseline_abs": 70549.04715221212,
+                "derivative_abs": 0.0017542126931051488,
+                "state_cov_abs": 0.0003195823442181426,
+                "baseline_cov_abs": 4.3073087372665055
+              },
+              {
+                "sample": 7692,
+                "mode": 2,
+                "old_mode": 2,
+                "age": 447,
+                "finite_likelihood": true,
+                "state_abs": 8.639239045154149,
+                "baseline_abs": 75981.12593431852,
+                "derivative_abs": 0.0017542126931051488,
+                "state_cov_abs": 0.0003195823443808038,
+                "baseline_cov_abs": 4.170825266170292
+              },
+              {
+                "sample": 7693,
+                "mode": 2,
+                "old_mode": 2,
+                "age": 448,
+                "finite_likelihood": true,
+                "state_abs": 8.83458829297943,
+                "baseline_abs": 81733.40077380756,
+                "derivative_abs": 0.0017542126931051488,
+                "state_cov_abs": 0.00031958234453279845,
+                "baseline_cov_abs": 4.038907123999666
+              },
+              {
+                "sample": 7694,
+                "mode": 2,
+                "old_mode": 2,
+                "age": 449,
+                "finite_likelihood": true,
+                "state_abs": 8.98509368546331,
+                "baseline_abs": 87789.45899816879,
+                "derivative_abs": 0.0017542126931051488,
+                "state_cov_abs": 0.00031958234445057375,
+                "baseline_cov_abs": 3.9126366264989416
+              },
+              {
+                "sample": 7695,
+                "mode": 2,
+                "old_mode": 2,
+                "age": 450,
+                "finite_likelihood": true,
+                "state_abs": 9.084393434010263,
+                "baseline_abs": 94125.92571110549,
+                "derivative_abs": 0.0017542126931051488,
+                "state_cov_abs": 0.0003195823444267117,
+                "baseline_cov_abs": 3.7929649638267326
+              },
+              {
+                "sample": 7696,
+                "mode": 2,
+                "old_mode": 2,
+                "age": 451,
+                "finite_likelihood": true,
+                "state_abs": 9.127211761601213,
+                "baseline_abs": 100712.56917648092,
+                "derivative_abs": 0.0017542126931051488,
+                "state_cov_abs": 0.00031958234460351055,
+                "baseline_cov_abs": 3.6806780918282254
+              },
+              {
+                "sample": 7697,
+                "mode": 2,
+                "old_mode": 2,
+                "age": 452,
+                "finite_likelihood": true,
+                "state_abs": 9.109726790612914,
+                "baseline_abs": 107512.72057197246,
+                "derivative_abs": 0.0017542126931051488,
+                "state_cov_abs": 0.00031958234469882954,
+                "baseline_cov_abs": 3.576373653069656
+              },
+              {
+                "sample": 7698,
+                "mode": 2,
+                "old_mode": 2,
+                "age": 453,
+                "finite_likelihood": true,
+                "state_abs": 9.029867199302634,
+                "baseline_abs": 114484.00098593651,
+                "derivative_abs": 0.0017542126931051488,
+                "state_cov_abs": 0.0003195823447660864,
+                "baseline_cov_abs": 3.480450020045311
+              },
+              {
+                "sample": 7699,
+                "mode": 2,
+                "old_mode": 2,
+                "age": 454,
+                "finite_likelihood": true,
+                "state_abs": 8.887508028733544,
+                "baseline_abs": 121579.32933707026,
+                "derivative_abs": 0.0017542126931051488,
+                "state_cov_abs": 0.0003195823446454938,
+                "baseline_cov_abs": 3.393107052175261
+              },
+              {
+                "sample": 7700,
+                "mode": 2,
+                "old_mode": 2,
+                "age": 455,
+                "finite_likelihood": true,
+                "state_abs": 8.6845450851258,
+                "baseline_abs": 128748.17048241546,
+                "derivative_abs": 0.0017542126931051488,
+                "state_cov_abs": 0.00031958234449460635,
+                "baseline_cov_abs": 3.3143569302367215
+              },
+              {
+                "sample": 7701,
+                "mode": 0,
+                "old_mode": 2,
+                "age": 1,
+                "finite_likelihood": false,
+                "state_abs": 249.08692511301703,
+                "baseline_abs": 135840.18522178027,
+                "derivative_abs": 0.001101935447950485,
+                "state_cov_abs": 0.0004961770779779371,
+                "baseline_cov_abs": 3.207215406987219
+              }
+            ],
+            "state_before": [
+              -0.03840360915650635,
+              -0.28624615577086976,
+              0.0,
+              0.0,
+              -8.6845450851258,
+              0.02416680611033073
+            ],
+            "state_after": [
+              249.08692511301703,
+              -33.25990770097489,
+              0.0,
+              0.0,
+              -8.6845450851258,
+              0.0
+            ],
+            "state_cov_eigenvalues": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.00024389074369174854,
+              0.0005082686649897977
+            ],
+            "baseline_cov_eigenvalues": [
+              0.12152461752927515,
+              1.653819024279833,
+              2.0879980306616077,
+              4.668379279068805
+            ],
+            "derivative": [
+              [
+                -4.099210956032615e-05,
+                0.00016715842397779007,
+                0.001101935447950485,
+                -0.0010414431152214838
+              ],
+              [
+                -0.0010163838981123807,
+                0.0006138084252659127,
+                1.374104394051784e-05,
+                0.0004525997090830583
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            ]
+          }
+        ],
+        "runtime_sec": 4.071193218231201,
+        "finite_output_samples": 7701
+      }
+    },
+    "fit2_segment5": {
+      "stats": [
+        1999,
+        0,
+        0,
+        0
+      ],
+      "start": 179054,
+      "end": 187284,
+      "finite_output_samples": 8230
+    },
+    "fit2_segment6": {
+      "stats": [
+        2005,
+        0,
+        1,
+        0
+      ],
+      "start": 187284,
+      "end": 195514,
+      "finite_output_samples": 8230
+    },
+    "fit2_segment7": {
+      "stats": [
+        1964,
+        0,
+        1,
+        0
+      ],
+      "start": 195514,
+      "end": 203742,
+      "finite_output_samples": 8228
+    }
+  }
+}

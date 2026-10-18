@@ -1,0 +1,423 @@
+{
+  "scope": "fit-part numerical diagnosis only; no held-out errors or accuracy selection",
+  "subject": "S3",
+  "variant": "constrained",
+  "source_sha256": "e24d332948ebb390398541c2a8ce24aa29ad820ffc84fc1f415fc1605227dc4b",
+  "raw_sha256": {
+    "ControlSignal.mat": "bfdffd4030d0200b1cf40bfefad4a3c169a8812739914d6c0b83d596d01616dd",
+    "Dist_screen.mat": "b690f6f79f9f867dc28806fed32a43922c9c2d1f6b90eadf6474a38e34b1e3f5",
+    "EOG.mat": "28a7f33684b629a4479f1c74c3085afb54d1794611e8c64b8eddc0d969611e4a",
+    "PD.mat": "6c2e0639cbcfe77b330254b7a7ff2a714b4fad4170002531efc3635d5b4b55e9",
+    "Target_GA_stream.mat": "9d13823b77bc7ce558f6aabeec9e6246ce8f7a0a166b9f4fbdb6be64b70ed8f4"
+  },
+  "cases": {
+    "fit0_segment0": {
+      "stats": [
+        1931,
+        0,
+        1,
+        0
+      ],
+      "start": 265,
+      "end": 8335,
+      "finite_output_samples": 8070,
+      "mode_counts": [
+        5964,
+        179,
+        1927
+      ],
+      "max_abs_finite_gaze_deg": 42.19776134872967
+    },
+    "fit0_segment1": {
+      "stats": [
+        2004,
+        0,
+        0,
+        0
+      ],
+      "start": 8335,
+      "end": 16668,
+      "finite_output_samples": 8333,
+      "mode_counts": [
+        6320,
+        184,
+        1829
+      ],
+      "max_abs_finite_gaze_deg": 32.60281393920866
+    },
+    "fit0_segment2": {
+      "stats": [
+        1983,
+        0,
+        1,
+        0
+      ],
+      "start": 16668,
+      "end": 24980,
+      "finite_output_samples": 8312,
+      "mode_counts": [
+        6242,
+        315,
+        1755
+      ],
+      "max_abs_finite_gaze_deg": 31.10503041719782
+    },
+    "fit0_segment3": {
+      "stats": [
+        1963,
+        0,
+        0,
+        0
+      ],
+      "start": 24980,
+      "end": 33312,
+      "finite_output_samples": 8332,
+      "mode_counts": [
+        6793,
+        420,
+        1119
+      ],
+      "max_abs_finite_gaze_deg": 34.63286057431781
+    },
+    "fit0_segment4": {
+      "stats": [
+        2001,
+        4,
+        1,
+        0
+      ],
+      "start": 33312,
+      "end": 41648,
+      "finite_output_samples": 8336,
+      "mode_counts": [
+        5990,
+        440,
+        1906
+      ],
+      "max_abs_finite_gaze_deg": 32.2966602962644
+    },
+    "fit0_segment5": {
+      "stats": [
+        2003,
+        1,
+        0,
+        0
+      ],
+      "start": 41648,
+      "end": 49975,
+      "finite_output_samples": 8327,
+      "mode_counts": [
+        6295,
+        247,
+        1785
+      ],
+      "max_abs_finite_gaze_deg": 35.28849373219386
+    },
+    "fit0_segment6": {
+      "stats": [
+        1994,
+        4,
+        0,
+        0
+      ],
+      "start": 49975,
+      "end": 58304,
+      "finite_output_samples": 8329,
+      "mode_counts": [
+        6036,
+        298,
+        1995
+      ],
+      "max_abs_finite_gaze_deg": 43.73546406697494
+    },
+    "fit0_segment7": {
+      "stats": [
+        2005,
+        1,
+        0,
+        0
+      ],
+      "start": 58304,
+      "end": 66616,
+      "finite_output_samples": 8312,
+      "mode_counts": [
+        5994,
+        396,
+        1922
+      ],
+      "max_abs_finite_gaze_deg": 21.689875497976324
+    },
+    "fit1_segment0": {
+      "stats": [
+        2035,
+        0,
+        0,
+        0
+      ],
+      "start": 69753,
+      "end": 78071,
+      "finite_output_samples": 8318,
+      "mode_counts": [
+        6050,
+        135,
+        2133
+      ],
+      "max_abs_finite_gaze_deg": 28.016927994930732
+    },
+    "fit1_segment1": {
+      "stats": [
+        2017,
+        0,
+        0,
+        0
+      ],
+      "start": 78071,
+      "end": 86401,
+      "finite_output_samples": 8330,
+      "mode_counts": [
+        6016,
+        329,
+        1985
+      ],
+      "max_abs_finite_gaze_deg": 26.301372447949273
+    },
+    "fit1_segment2": {
+      "stats": [
+        2007,
+        0,
+        1,
+        0
+      ],
+      "start": 86401,
+      "end": 94735,
+      "finite_output_samples": 8334,
+      "mode_counts": [
+        6140,
+        304,
+        1890
+      ],
+      "max_abs_finite_gaze_deg": 21.41591720586155
+    },
+    "fit1_segment3": {
+      "stats": [
+        1941,
+        4,
+        0,
+        0
+      ],
+      "start": 94735,
+      "end": 103067,
+      "finite_output_samples": 8332,
+      "mode_counts": [
+        6100,
+        370,
+        1862
+      ],
+      "max_abs_finite_gaze_deg": 37.23666823396289
+    },
+    "fit1_segment4": {
+      "stats": [
+        1992,
+        4,
+        0,
+        0
+      ],
+      "start": 103067,
+      "end": 111420,
+      "finite_output_samples": 8353,
+      "mode_counts": [
+        6212,
+        190,
+        1951
+      ],
+      "max_abs_finite_gaze_deg": 46.951378405684736
+    },
+    "fit1_segment5": {
+      "stats": [
+        1977,
+        0,
+        0,
+        0
+      ],
+      "start": 111420,
+      "end": 119742,
+      "finite_output_samples": 8322,
+      "mode_counts": [
+        6700,
+        444,
+        1178
+      ],
+      "max_abs_finite_gaze_deg": 29.415859101977745
+    },
+    "fit1_segment6": {
+      "stats": [
+        1914,
+        0,
+        0,
+        0
+      ],
+      "start": 119742,
+      "end": 128065,
+      "finite_output_samples": 8323,
+      "mode_counts": [
+        6323,
+        286,
+        1714
+      ],
+      "max_abs_finite_gaze_deg": 51.61336727818956
+    },
+    "fit1_segment7": {
+      "stats": [
+        1881,
+        6,
+        0,
+        0
+      ],
+      "start": 128065,
+      "end": 136388,
+      "finite_output_samples": 8323,
+      "mode_counts": [
+        6504,
+        218,
+        1601
+      ],
+      "max_abs_finite_gaze_deg": 55.75368667738753
+    },
+    "fit2_segment0": {
+      "stats": [
+        1948,
+        1,
+        0,
+        0
+      ],
+      "start": 139523,
+      "end": 147846,
+      "finite_output_samples": 8323,
+      "mode_counts": [
+        6484,
+        317,
+        1522
+      ],
+      "max_abs_finite_gaze_deg": 42.78727659656061
+    },
+    "fit2_segment1": {
+      "stats": [
+        1981,
+        2,
+        0,
+        0
+      ],
+      "start": 147846,
+      "end": 156169,
+      "finite_output_samples": 8323,
+      "mode_counts": [
+        6116,
+        250,
+        1957
+      ],
+      "max_abs_finite_gaze_deg": 53.27492746248869
+    },
+    "fit2_segment2": {
+      "stats": [
+        1865,
+        10,
+        0,
+        0
+      ],
+      "start": 156169,
+      "end": 164493,
+      "finite_output_samples": 8324,
+      "mode_counts": [
+        6212,
+        381,
+        1731
+      ],
+      "max_abs_finite_gaze_deg": 55.50756870859287
+    },
+    "fit2_segment3": {
+      "stats": [
+        1994,
+        4,
+        0,
+        0
+      ],
+      "start": 164493,
+      "end": 172839,
+      "finite_output_samples": 8346,
+      "mode_counts": [
+        6241,
+        280,
+        1825
+      ],
+      "max_abs_finite_gaze_deg": 24.880067084301793
+    },
+    "fit2_segment4": {
+      "stats": [
+        1967,
+        0,
+        0,
+        0
+      ],
+      "start": 172839,
+      "end": 181163,
+      "finite_output_samples": 8324,
+      "mode_counts": [
+        5878,
+        372,
+        2074
+      ],
+      "max_abs_finite_gaze_deg": 50.950891267597115
+    },
+    "fit2_segment5": {
+      "stats": [
+        1979,
+        0,
+        0,
+        0
+      ],
+      "start": 181163,
+      "end": 189485,
+      "finite_output_samples": 8322,
+      "mode_counts": [
+        6252,
+        238,
+        1832
+      ],
+      "max_abs_finite_gaze_deg": 49.8540728822774
+    },
+    "fit2_segment6": {
+      "stats": [
+        1949,
+        0,
+        0,
+        0
+      ],
+      "start": 189485,
+      "end": 197829,
+      "finite_output_samples": 8344,
+      "mode_counts": [
+        6243,
+        337,
+        1764
+      ],
+      "max_abs_finite_gaze_deg": 43.48260998702216
+    },
+    "fit2_segment7": {
+      "stats": [
+        2011,
+        0,
+        0,
+        0
+      ],
+      "start": 197829,
+      "end": 206153,
+      "finite_output_samples": 8324,
+      "mode_counts": [
+        5925,
+        194,
+        2205
+      ],
+      "max_abs_finite_gaze_deg": 20.653907401225975
+    }
+  }
+}

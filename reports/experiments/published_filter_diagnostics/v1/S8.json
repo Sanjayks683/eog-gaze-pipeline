@@ -1,0 +1,279 @@
+{
+  "scope": "fit-part numerical diagnosis only; no held-out errors or accuracy selection",
+  "subject": "S8",
+  "variant": "v1",
+  "source_sha256": "64cb9e4d4dd4819e0ccb779a4533368216e43d95d0cf5edd8888aaa81951bb01",
+  "raw_sha256": {
+    "ControlSignal.mat": "af98f7873dc3034344e50651e5cbb2b9c72b1a19a815fbf6dc1a2d62ec518d17",
+    "Dist_screen.mat": "83bcf6d08dd838840d7a21c7e0056440a6d16f59b6f0d2f2fdeab8c482d8c11a",
+    "EOG.mat": "26cd9654b87b03c18d2a74dc30817463744ec31f82a758601bcfc87f01b9d3e9",
+    "PD.mat": "2d3ee03e47e6a6cbbac138f61989be12012a4191c12ff779b9e3e28a484117b9",
+    "Target_GA_stream.mat": "e6567f203ef87a09d96f4c066080014973c706778bfaac11a107eba02661e613"
+  },
+  "cases": {
+    "fit0_segment0": {
+      "stats": [
+        1954,
+        0,
+        0,
+        0
+      ],
+      "start": 257,
+      "end": 8229,
+      "finite_output_samples": 7972
+    },
+    "fit0_segment1": {
+      "stats": [
+        1999,
+        0,
+        0,
+        0
+      ],
+      "start": 8229,
+      "end": 16458,
+      "finite_output_samples": 8229
+    },
+    "fit0_segment2": {
+      "stats": [
+        2007,
+        0,
+        0,
+        0
+      ],
+      "start": 16458,
+      "end": 24709,
+      "finite_output_samples": 8251
+    },
+    "fit0_segment3": {
+      "stats": [
+        1975,
+        0,
+        0,
+        0
+      ],
+      "start": 24709,
+      "end": 32939,
+      "finite_output_samples": 8230
+    },
+    "fit0_segment4": {
+      "stats": [
+        2009,
+        0,
+        0,
+        0
+      ],
+      "start": 32939,
+      "end": 41168,
+      "finite_output_samples": 8229
+    },
+    "fit0_segment5": {
+      "stats": [
+        1997,
+        0,
+        0,
+        0
+      ],
+      "start": 41168,
+      "end": 49396,
+      "finite_output_samples": 8228
+    },
+    "fit0_segment6": {
+      "stats": [
+        1970,
+        0,
+        0,
+        0
+      ],
+      "start": 49396,
+      "end": 57625,
+      "finite_output_samples": 8229
+    },
+    "fit0_segment7": {
+      "stats": [
+        2001,
+        0,
+        0,
+        0
+      ],
+      "start": 57625,
+      "end": 65854,
+      "finite_output_samples": 8229
+    },
+    "fit1_segment0": {
+      "stats": [
+        1990,
+        0,
+        0,
+        0
+      ],
+      "start": 68954,
+      "end": 77183,
+      "finite_output_samples": 8229
+    },
+    "fit1_segment1": {
+      "stats": [
+        2017,
+        0,
+        0,
+        0
+      ],
+      "start": 77183,
+      "end": 85410,
+      "finite_output_samples": 8227
+    },
+    "fit1_segment2": {
+      "stats": [
+        1982,
+        0,
+        0,
+        0
+      ],
+      "start": 85410,
+      "end": 93640,
+      "finite_output_samples": 8230
+    },
+    "fit1_segment3": {
+      "stats": [
+        1993,
+        0,
+        0,
+        0
+      ],
+      "start": 93640,
+      "end": 101871,
+      "finite_output_samples": 8231
+    },
+    "fit1_segment4": {
+      "stats": [
+        2000,
+        0,
+        0,
+        0
+      ],
+      "start": 101871,
+      "end": 110102,
+      "finite_output_samples": 8231
+    },
+    "fit1_segment5": {
+      "stats": [
+        1999,
+        0,
+        0,
+        0
+      ],
+      "start": 110102,
+      "end": 118333,
+      "finite_output_samples": 8231
+    },
+    "fit1_segment6": {
+      "stats": [
+        2015,
+        0,
+        0,
+        0
+      ],
+      "start": 118333,
+      "end": 126565,
+      "finite_output_samples": 8232
+    },
+    "fit1_segment7": {
+      "stats": [
+        1998,
+        0,
+        0,
+        0
+      ],
+      "start": 126565,
+      "end": 134795,
+      "finite_output_samples": 8230
+    },
+    "fit2_segment0": {
+      "stats": [
+        2018,
+        0,
+        0,
+        0
+      ],
+      "start": 137873,
+      "end": 146105,
+      "finite_output_samples": 8232
+    },
+    "fit2_segment1": {
+      "stats": [
+        1993,
+        0,
+        0,
+        0
+      ],
+      "start": 146105,
+      "end": 154335,
+      "finite_output_samples": 8230
+    },
+    "fit2_segment2": {
+      "stats": [
+        1997,
+        0,
+        0,
+        0
+      ],
+      "start": 154335,
+      "end": 162564,
+      "finite_output_samples": 8229
+    },
+    "fit2_segment3": {
+      "stats": [
+        1995,
+        0,
+        0,
+        0
+      ],
+      "start": 162564,
+      "end": 170815,
+      "finite_output_samples": 8251
+    },
+    "fit2_segment4": {
+      "stats": [
+        1994,
+        0,
+        0,
+        0
+      ],
+      "start": 170815,
+      "end": 179046,
+      "finite_output_samples": 8231
+    },
+    "fit2_segment5": {
+      "stats": [
+        2008,
+        0,
+        0,
+        0
+      ],
+      "start": 179046,
+      "end": 187276,
+      "finite_output_samples": 8230
+    },
+    "fit2_segment6": {
+      "stats": [
+        2002,
+        0,
+        0,
+        0
+      ],
+      "start": 187276,
+      "end": 195504,
+      "finite_output_samples": 8228
+    },
+    "fit2_segment7": {
+      "stats": [
+        2022,
+        0,
+        0,
+        0
+      ],
+      "start": 195504,
+      "end": 203734,
+      "finite_output_samples": 8230
+    }
+  }
+}

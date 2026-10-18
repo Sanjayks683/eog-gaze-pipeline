@@ -1,0 +1,1964 @@
+{
+  "stats": [
+    1995,
+    9,
+    0,
+    0
+  ],
+  "update_calls": 44999,
+  "maxima": {
+    "state_abs": 6.834454805490131,
+    "baseline_abs": 2705.920568819489,
+    "derivative_abs": 0.011670519902446287,
+    "state_cov_abs": 0.5010695612281606,
+    "baseline_cov_abs": 8.520648614378551
+  },
+  "rejections": [
+    {
+      "recent_updates": [
+        {
+          "sample": 1582,
+          "mode": 1,
+          "old_mode": 1,
+          "age": 4,
+          "finite_likelihood": true,
+          "state_abs": 1.135497790917853,
+          "baseline_abs": 2424.0644571205935,
+          "derivative_abs": 0.01087741877154371,
+          "state_cov_abs": 0.0036088920437051747,
+          "baseline_cov_abs": 3.5345993901456936
+        },
+        {
+          "sample": 1582,
+          "mode": 2,
+          "old_mode": 2,
+          "age": 4,
+          "finite_likelihood": true,
+          "state_abs": 0.9812716523744933,
+          "baseline_abs": 2423.451120188631,
+          "derivative_abs": 0.007927120517020278,
+          "state_cov_abs": 0.0007140445191804916,
+          "baseline_cov_abs": 3.675990990939445
+        },
+        {
+          "sample": 1583,
+          "mode": 0,
+          "old_mode": 0,
+          "age": 229,
+          "finite_likelihood": true,
+          "state_abs": 1.0627766925435667,
+          "baseline_abs": 2424.4366773813945,
+          "derivative_abs": 0.007918509334673828,
+          "state_cov_abs": 7.333076250853859e-05,
+          "baseline_cov_abs": 3.680015315005972
+        },
+        {
+          "sample": 1583,
+          "mode": 1,
+          "old_mode": 0,
+          "age": 1,
+          "finite_likelihood": true,
+          "state_abs": 1.2381053500640022,
+          "baseline_abs": 2424.4366773813945,
+          "derivative_abs": 0.007615450334696915,
+          "state_cov_abs": 0.5006329648219774,
+          "baseline_cov_abs": 3.680015315005972
+        },
+        {
+          "sample": 1583,
+          "mode": 2,
+          "old_mode": 0,
+          "age": 1,
+          "finite_likelihood": true,
+          "state_abs": 0.9836353960807497,
+          "baseline_abs": 2424.4366773813945,
+          "derivative_abs": 0.007919988886351089,
+          "state_cov_abs": 0.5002582956609741,
+          "baseline_cov_abs": 3.680015315005972
+        },
+        {
+          "sample": 1584,
+          "mode": 0,
+          "old_mode": 0,
+          "age": 230,
+          "finite_likelihood": true,
+          "state_abs": 1.0627766925435667,
+          "baseline_abs": 2425.17723427838,
+          "derivative_abs": 0.00791722132368082,
+          "state_cov_abs": 7.297963038200791e-05,
+          "baseline_cov_abs": 3.6836008387304755
+        },
+        {
+          "sample": 1584,
+          "mode": 1,
+          "old_mode": 0,
+          "age": 1,
+          "finite_likelihood": true,
+          "state_abs": 1.3910856838536712,
+          "baseline_abs": 2425.17723427838,
+          "derivative_abs": 0.007649742733843392,
+          "state_cov_abs": 0.5006388355890318,
+          "baseline_cov_abs": 3.6836008387304755
+        },
+        {
+          "sample": 1584,
+          "mode": 2,
+          "old_mode": 0,
+          "age": 1,
+          "finite_likelihood": true,
+          "state_abs": 0.9848916153902771,
+          "baseline_abs": 2425.17723427838,
+          "derivative_abs": 0.007918509334673828,
+          "state_cov_abs": 0.5002583133675721,
+          "baseline_cov_abs": 3.6836008387304755
+        },
+        {
+          "sample": 1584,
+          "mode": 1,
+          "old_mode": 1,
+          "age": 2,
+          "finite_likelihood": true,
+          "state_abs": 1.0627766925435667,
+          "baseline_abs": 2424.5996374467936,
+          "derivative_abs": 0.008639355185669797,
+          "state_cov_abs": 0.007296323769612963,
+          "baseline_cov_abs": 2.633266183298207
+        },
+        {
+          "sample": 1584,
+          "mode": 2,
+          "old_mode": 2,
+          "age": 2,
+          "finite_likelihood": true,
+          "state_abs": 0.9836353960807497,
+          "baseline_abs": 2424.820877359512,
+          "derivative_abs": 0.007919988886351089,
+          "state_cov_abs": 0.0020277262211742335,
+          "baseline_cov_abs": 3.68258120254057
+        },
+        {
+          "sample": 1585,
+          "mode": 0,
+          "old_mode": 0,
+          "age": 231,
+          "finite_likelihood": true,
+          "state_abs": 1.0627766925435667,
+          "baseline_abs": 2426.052452605683,
+          "derivative_abs": 0.00791616929574271,
+          "state_cov_abs": 7.263608167421078e-05,
+          "baseline_cov_abs": 3.687231730982123
+        },
+        {
+          "sample": 1585,
+          "mode": 1,
+          "old_mode": 0,
+          "age": 1,
+          "finite_likelihood": false,
+          "state_abs": 1.5658014953501613,
+          "baseline_abs": 2426.052452605683,
+          "derivative_abs": 0.007695250431414317,
+          "state_cov_abs": 0.5006467032019469,
+          "baseline_cov_abs": 3.687231730982123
+        }
+      ],
+      "state_before": [
+        -0.9865582668974372,
+        0.7808508442717436,
+        0.0,
+        0.0,
+        1.0627766925435667,
+        0.0
+      ],
+      "state_after": [
+        -1.4287597233963865,
+        1.5658014953501613,
+        -0.22110112138996277,
+        0.3924766848155385,
+        1.0627766925435667,
+        0.0
+      ],
+      "state_cov_eigenvalues": [
+        0.0,
+        0.0,
+        5.0685449098098004e-05,
+        0.003587990573003071,
+        0.5000148627842539,
+        0.5009095819710845
+      ],
+      "baseline_cov_eigenvalues": [
+        0.18044821603218114,
+        0.9248972429711239,
+        2.1136533100805046,
+        6.44441583210496
+      ],
+      "derivative": [
+        [
+          0.0005624356906500795,
+          -0.004584326553364304,
+          0.003053570961438411,
+          -5.845264092528859e-05
+        ],
+        [
+          -0.0012428370134504325,
+          0.007695250431414317,
+          -0.0034595635822255743,
+          -0.001208001406182132
+        ],
+        [
+          -7.746150314227711e-06,
+          5.610242877142119e-05,
+          -2.019011291334306e-05,
+          1.905600091214046e-05
+        ],
+        [
+          1.1662754690822783e-05,
+          -0.0001109858282945385,
+          5.3760214993817156e-05,
+          -3.0089194115774283e-05
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "recent_updates": [
+        {
+          "sample": 1583,
+          "mode": 0,
+          "old_mode": 0,
+          "age": 229,
+          "finite_likelihood": true,
+          "state_abs": 1.0627766925435667,
+          "baseline_abs": 2424.4366773813945,
+          "derivative_abs": 0.007918509334673828,
+          "state_cov_abs": 7.333076250853859e-05,
+          "baseline_cov_abs": 3.680015315005972
+        },
+        {
+          "sample": 1583,
+          "mode": 1,
+          "old_mode": 0,
+          "age": 1,
+          "finite_likelihood": true,
+          "state_abs": 1.2381053500640022,
+          "baseline_abs": 2424.4366773813945,
+          "derivative_abs": 0.007615450334696915,
+          "state_cov_abs": 0.5006329648219774,
+          "baseline_cov_abs": 3.680015315005972
+        },
+        {
+          "sample": 1583,
+          "mode": 2,
+          "old_mode": 0,
+          "age": 1,
+          "finite_likelihood": true,
+          "state_abs": 0.9836353960807497,
+          "baseline_abs": 2424.4366773813945,
+          "derivative_abs": 0.007919988886351089,
+          "state_cov_abs": 0.5002582956609741,
+          "baseline_cov_abs": 3.680015315005972
+        },
+        {
+          "sample": 1584,
+          "mode": 0,
+          "old_mode": 0,
+          "age": 230,
+          "finite_likelihood": true,
+          "state_abs": 1.0627766925435667,
+          "baseline_abs": 2425.17723427838,
+          "derivative_abs": 0.00791722132368082,
+          "state_cov_abs": 7.297963038200791e-05,
+          "baseline_cov_abs": 3.6836008387304755
+        },
+        {
+          "sample": 1584,
+          "mode": 1,
+          "old_mode": 0,
+          "age": 1,
+          "finite_likelihood": true,
+          "state_abs": 1.3910856838536712,
+          "baseline_abs": 2425.17723427838,
+          "derivative_abs": 0.007649742733843392,
+          "state_cov_abs": 0.5006388355890318,
+          "baseline_cov_abs": 3.6836008387304755
+        },
+        {
+          "sample": 1584,
+          "mode": 2,
+          "old_mode": 0,
+          "age": 1,
+          "finite_likelihood": true,
+          "state_abs": 0.9848916153902771,
+          "baseline_abs": 2425.17723427838,
+          "derivative_abs": 0.007918509334673828,
+          "state_cov_abs": 0.5002583133675721,
+          "baseline_cov_abs": 3.6836008387304755
+        },
+        {
+          "sample": 1584,
+          "mode": 1,
+          "old_mode": 1,
+          "age": 2,
+          "finite_likelihood": true,
+          "state_abs": 1.0627766925435667,
+          "baseline_abs": 2424.5996374467936,
+          "derivative_abs": 0.008639355185669797,
+          "state_cov_abs": 0.007296323769612963,
+          "baseline_cov_abs": 2.633266183298207
+        },
+        {
+          "sample": 1584,
+          "mode": 2,
+          "old_mode": 2,
+          "age": 2,
+          "finite_likelihood": true,
+          "state_abs": 0.9836353960807497,
+          "baseline_abs": 2424.820877359512,
+          "derivative_abs": 0.007919988886351089,
+          "state_cov_abs": 0.0020277262211742335,
+          "baseline_cov_abs": 3.68258120254057
+        },
+        {
+          "sample": 1585,
+          "mode": 0,
+          "old_mode": 0,
+          "age": 231,
+          "finite_likelihood": true,
+          "state_abs": 1.0627766925435667,
+          "baseline_abs": 2426.052452605683,
+          "derivative_abs": 0.00791616929574271,
+          "state_cov_abs": 7.263608167421078e-05,
+          "baseline_cov_abs": 3.687231730982123
+        },
+        {
+          "sample": 1585,
+          "mode": 1,
+          "old_mode": 0,
+          "age": 1,
+          "finite_likelihood": false,
+          "state_abs": 1.5658014953501613,
+          "baseline_abs": 2426.052452605683,
+          "derivative_abs": 0.007695250431414317,
+          "state_cov_abs": 0.5006467032019469,
+          "baseline_cov_abs": 3.687231730982123
+        },
+        {
+          "sample": 1585,
+          "mode": 2,
+          "old_mode": 0,
+          "age": 1,
+          "finite_likelihood": true,
+          "state_abs": 0.9865582668974372,
+          "baseline_abs": 2426.052452605683,
+          "derivative_abs": 0.00791722132368082,
+          "state_cov_abs": 0.5002583385392089,
+          "baseline_cov_abs": 3.687231730982123
+        },
+        {
+          "sample": 1585,
+          "mode": 1,
+          "old_mode": 1,
+          "age": 2,
+          "finite_likelihood": false,
+          "state_abs": 6.834454805490131,
+          "baseline_abs": 2412.6965062317586,
+          "derivative_abs": 0.009389395195311774,
+          "state_cov_abs": 0.006852752206507317,
+          "baseline_cov_abs": 1.8145278885803204
+        }
+      ],
+      "state_before": [
+        -1.3278327962719596,
+        1.3910856838536712,
+        -0.17147089609734512,
+        0.3065875592148475,
+        1.0627766925435667,
+        0.0
+      ],
+      "state_after": [
+        1.469254180086125,
+        6.834454805490131,
+        2.8118076135648047,
+        5.418806721472651,
+        1.0627766925435667,
+        0.0
+      ],
+      "state_cov_eigenvalues": [
+        0.0,
+        0.0,
+        1.8931231210934142e-06,
+        2.9099837996324398e-05,
+        0.0030192873990038775,
+        0.012280470635730234
+      ],
+      "baseline_cov_eigenvalues": [
+        0.023659547574017777,
+        0.25639341339319616,
+        1.9271152932045656,
+        3.1708861307356253
+      ],
+      "derivative": [
+        [
+          9.052616152269242e-07,
+          0.004869070222401555,
+          -0.0017108279849693477,
+          -0.00471673554520526
+        ],
+        [
+          -0.00010881497387621713,
+          0.008505992339812201,
+          -0.0032151282335095488,
+          -0.00784578616527484
+        ],
+        [
+          -0.0005586558461240532,
+          0.009389395195311774,
+          -0.004731316771126013,
+          -0.0046656553239462955
+        ],
+        [
+          0.0011333327688795927,
+          0.0008924996146445057,
+          0.00019795491966222557,
+          -0.006620283763606804
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "recent_updates": [
+        {
+          "sample": 1584,
+          "mode": 2,
+          "old_mode": 0,
+          "age": 1,
+          "finite_likelihood": true,
+          "state_abs": 0.9848916153902771,
+          "baseline_abs": 2425.17723427838,
+          "derivative_abs": 0.007918509334673828,
+          "state_cov_abs": 0.5002583133675721,
+          "baseline_cov_abs": 3.6836008387304755
+        },
+        {
+          "sample": 1584,
+          "mode": 1,
+          "old_mode": 1,
+          "age": 2,
+          "finite_likelihood": true,
+          "state_abs": 1.0627766925435667,
+          "baseline_abs": 2424.5996374467936,
+          "derivative_abs": 0.008639355185669797,
+          "state_cov_abs": 0.007296323769612963,
+          "baseline_cov_abs": 2.633266183298207
+        },
+        {
+          "sample": 1584,
+          "mode": 2,
+          "old_mode": 2,
+          "age": 2,
+          "finite_likelihood": true,
+          "state_abs": 0.9836353960807497,
+          "baseline_abs": 2424.820877359512,
+          "derivative_abs": 0.007919988886351089,
+          "state_cov_abs": 0.0020277262211742335,
+          "baseline_cov_abs": 3.68258120254057
+        },
+        {
+          "sample": 1585,
+          "mode": 0,
+          "old_mode": 0,
+          "age": 231,
+          "finite_likelihood": true,
+          "state_abs": 1.0627766925435667,
+          "baseline_abs": 2426.052452605683,
+          "derivative_abs": 0.00791616929574271,
+          "state_cov_abs": 7.263608167421078e-05,
+          "baseline_cov_abs": 3.687231730982123
+        },
+        {
+          "sample": 1585,
+          "mode": 1,
+          "old_mode": 0,
+          "age": 1,
+          "finite_likelihood": false,
+          "state_abs": 1.5658014953501613,
+          "baseline_abs": 2426.052452605683,
+          "derivative_abs": 0.007695250431414317,
+          "state_cov_abs": 0.5006467032019469,
+          "baseline_cov_abs": 3.687231730982123
+        },
+        {
+          "sample": 1585,
+          "mode": 2,
+          "old_mode": 0,
+          "age": 1,
+          "finite_likelihood": true,
+          "state_abs": 0.9865582668974372,
+          "baseline_abs": 2426.052452605683,
+          "derivative_abs": 0.00791722132368082,
+          "state_cov_abs": 0.5002583385392089,
+          "baseline_cov_abs": 3.687231730982123
+        },
+        {
+          "sample": 1585,
+          "mode": 1,
+          "old_mode": 1,
+          "age": 2,
+          "finite_likelihood": false,
+          "state_abs": 6.834454805490131,
+          "baseline_abs": 2412.6965062317586,
+          "derivative_abs": 0.009389395195311774,
+          "state_cov_abs": 0.006852752206507317,
+          "baseline_cov_abs": 1.8145278885803204
+        },
+        {
+          "sample": 1585,
+          "mode": 2,
+          "old_mode": 2,
+          "age": 2,
+          "finite_likelihood": true,
+          "state_abs": 0.9848916153902771,
+          "baseline_abs": 2425.5687309410314,
+          "derivative_abs": 0.007918509334673828,
+          "state_cov_abs": 0.0020278661584284497,
+          "baseline_cov_abs": 3.6857140742384535
+        },
+        {
+          "sample": 1585,
+          "mode": 1,
+          "old_mode": 1,
+          "age": 3,
+          "finite_likelihood": true,
+          "state_abs": 1.2788548808439268,
+          "baseline_abs": 2429.2290458018956,
+          "derivative_abs": 0.002063690109885041,
+          "state_cov_abs": 0.0006823599441986843,
+          "baseline_cov_abs": 2.5821062057296156
+        },
+        {
+          "sample": 1585,
+          "mode": 2,
+          "old_mode": 2,
+          "age": 3,
+          "finite_likelihood": true,
+          "state_abs": 0.9836353960807497,
+          "baseline_abs": 2425.2182536611253,
+          "derivative_abs": 0.007919988886351089,
+          "state_cov_abs": 0.0008491967917234012,
+          "baseline_cov_abs": 3.685262857641029
+        },
+        {
+          "sample": 1586,
+          "mode": 0,
+          "old_mode": 0,
+          "age": 232,
+          "finite_likelihood": true,
+          "state_abs": 1.0627766925435667,
+          "baseline_abs": 2427.069602529002,
+          "derivative_abs": 0.007915393931846777,
+          "state_cov_abs": 7.230091365432678e-05,
+          "baseline_cov_abs": 3.6908975982191725
+        },
+        {
+          "sample": 1586,
+          "mode": 1,
+          "old_mode": 0,
+          "age": 1,
+          "finite_likelihood": false,
+          "state_abs": 1.7512997256627187,
+          "baseline_abs": 2427.069602529002,
+          "derivative_abs": 0.007753170541336098,
+          "state_cov_abs": 0.5006568261707702,
+          "baseline_cov_abs": 3.6908975982191725
+        }
+      ],
+      "state_before": [
+        -0.9886689795066804,
+        0.7845621584497484,
+        0.0,
+        0.0,
+        1.0627766925435667,
+        0.0
+      ],
+      "state_after": [
+        -1.5352934961325349,
+        1.7512997256627187,
+        -0.27331274367308667,
+        0.4833704580257936,
+        1.0627766925435667,
+        0.0
+      ],
+      "state_cov_eigenvalues": [
+        0.0,
+        0.0,
+        5.039082091817738e-05,
+        0.0036507807709092064,
+        0.5000147922285578,
+        0.5009255644697204
+      ],
+      "baseline_cov_eigenvalues": [
+        0.18047726445513937,
+        0.9240092561906627,
+        2.1153567670495543,
+        6.452564868186572
+      ],
+      "derivative": [
+        [
+          0.0005567807949402051,
+          -0.0046345178987406595,
+          0.003075924826021497,
+          -4.68757811854134e-05
+        ],
+        [
+          -0.0012291610635106344,
+          0.007753170541336098,
+          -0.003489074896805628,
+          -0.0012212231192885652
+        ],
+        [
+          -1.0537404459007867e-05,
+          3.073470003811614e-05,
+          -8.91014210614225e-06,
+          2.47548684272261e-05
+        ],
+        [
+          1.8445842191589468e-05,
+          -8.149965421824674e-05,
+          3.874833345638918e-05,
+          -3.6558224807559956e-05
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "recent_updates": [
+        {
+          "sample": 1585,
+          "mode": 2,
+          "old_mode": 2,
+          "age": 2,
+          "finite_likelihood": true,
+          "state_abs": 0.9848916153902771,
+          "baseline_abs": 2425.5687309410314,
+          "derivative_abs": 0.007918509334673828,
+          "state_cov_abs": 0.0020278661584284497,
+          "baseline_cov_abs": 3.6857140742384535
+        },
+        {
+          "sample": 1585,
+          "mode": 1,
+          "old_mode": 1,
+          "age": 3,
+          "finite_likelihood": true,
+          "state_abs": 1.2788548808439268,
+          "baseline_abs": 2429.2290458018956,
+          "derivative_abs": 0.002063690109885041,
+          "state_cov_abs": 0.0006823599441986843,
+          "baseline_cov_abs": 2.5821062057296156
+        },
+        {
+          "sample": 1585,
+          "mode": 2,
+          "old_mode": 2,
+          "age": 3,
+          "finite_likelihood": true,
+          "state_abs": 0.9836353960807497,
+          "baseline_abs": 2425.2182536611253,
+          "derivative_abs": 0.007919988886351089,
+          "state_cov_abs": 0.0008491967917234012,
+          "baseline_cov_abs": 3.685262857641029
+        },
+        {
+          "sample": 1586,
+          "mode": 0,
+          "old_mode": 0,
+          "age": 232,
+          "finite_likelihood": true,
+          "state_abs": 1.0627766925435667,
+          "baseline_abs": 2427.069602529002,
+          "derivative_abs": 0.007915393931846777,
+          "state_cov_abs": 7.230091365432678e-05,
+          "baseline_cov_abs": 3.6908975982191725
+        },
+        {
+          "sample": 1586,
+          "mode": 1,
+          "old_mode": 0,
+          "age": 1,
+          "finite_likelihood": false,
+          "state_abs": 1.7512997256627187,
+          "baseline_abs": 2427.069602529002,
+          "derivative_abs": 0.007753170541336098,
+          "state_cov_abs": 0.5006568261707702,
+          "baseline_cov_abs": 3.6908975982191725
+        },
+        {
+          "sample": 1586,
+          "mode": 2,
+          "old_mode": 0,
+          "age": 1,
+          "finite_likelihood": true,
+          "state_abs": 0.9886689795066804,
+          "baseline_abs": 2427.069602529002,
+          "derivative_abs": 0.00791616929574271,
+          "state_cov_abs": 0.5002583712521064,
+          "baseline_cov_abs": 3.6908975982191725
+        },
+        {
+          "sample": 1586,
+          "mode": 2,
+          "old_mode": 2,
+          "age": 2,
+          "finite_likelihood": true,
+          "state_abs": 0.9865582668974372,
+          "baseline_abs": 2426.432087221561,
+          "derivative_abs": 0.00791722132368082,
+          "state_cov_abs": 0.0020280650927136995,
+          "baseline_cov_abs": 3.6887686821939445
+        },
+        {
+          "sample": 1586,
+          "mode": 2,
+          "old_mode": 2,
+          "age": 3,
+          "finite_likelihood": true,
+          "state_abs": 0.9848916153902771,
+          "baseline_abs": 2425.9747512706967,
+          "derivative_abs": 0.007918509334673828,
+          "state_cov_abs": 0.0008492557738067705,
+          "baseline_cov_abs": 3.687975653518085
+        },
+        {
+          "sample": 1586,
+          "mode": 1,
+          "old_mode": 1,
+          "age": 4,
+          "finite_likelihood": true,
+          "state_abs": 1.0627766925435667,
+          "baseline_abs": 2437.306229229688,
+          "derivative_abs": 0.004063902388966476,
+          "state_cov_abs": 0.0019441854843419341,
+          "baseline_cov_abs": 2.5126094990409054
+        },
+        {
+          "sample": 1586,
+          "mode": 2,
+          "old_mode": 2,
+          "age": 4,
+          "finite_likelihood": true,
+          "state_abs": 0.9836353960807497,
+          "baseline_abs": 2425.6232821444933,
+          "derivative_abs": 0.007919988886351089,
+          "state_cov_abs": 0.0007140927030586601,
+          "baseline_cov_abs": 3.687933016349284
+        },
+        {
+          "sample": 1587,
+          "mode": 0,
+          "old_mode": 0,
+          "age": 233,
+          "finite_likelihood": true,
+          "state_abs": 1.0627766925435667,
+          "baseline_abs": 2428.2293760493435,
+          "derivative_abs": 0.00791492540289603,
+          "state_cov_abs": 7.197479724678642e-05,
+          "baseline_cov_abs": 3.6945723777781043
+        },
+        {
+          "sample": 1587,
+          "mode": 1,
+          "old_mode": 0,
+          "age": 1,
+          "finite_likelihood": false,
+          "state_abs": 1.936483485667294,
+          "baseline_abs": 2428.2293760493435,
+          "derivative_abs": 0.007823878978220533,
+          "state_cov_abs": 0.5006693420221374,
+          "baseline_cov_abs": 3.6945723777781043
+        }
+      ],
+      "state_before": [
+        -0.9912246869675398,
+        0.7890623685590202,
+        0.0,
+        0.0,
+        1.0627766925435667,
+        0.0
+      ],
+      "state_after": [
+        -1.6415638692036096,
+        1.936483485667294,
+        -0.3251701680949043,
+        0.573712546190773,
+        1.0627766925435667,
+        0.0
+      ],
+      "state_cov_eigenvalues": [
+        0.0,
+        0.0,
+        5.0032650852033365e-05,
+        0.003728538640384265,
+        0.5000147064468291,
+        0.5009453639127976
+      ],
+      "baseline_cov_eigenvalues": [
+        0.18050820339259052,
+        0.9230231062430967,
+        2.1170651820915505,
+        6.4607914377740085
+      ],
+      "derivative": [
+        [
+          0.0005493489223522839,
+          -0.00469599102796258,
+          0.0031032338811762153,
+          -3.243000279172941e-05
+        ],
+        [
+          -0.0012117712391941252,
+          0.007823878978220533,
+          -0.0035249682925211924,
+          -0.0012377498023169108
+        ],
+        [
+          -1.420416463053174e-05,
+          -1.5752546316191783e-07,
+          4.796158055568546e-06,
+          3.1865199380980876e-05
+        ],
+        [
+          2.705497591910881e-05,
+          -4.575762632399721e-05,
+          2.0614168165973483e-05,
+          -4.465362356083883e-05
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "recent_updates": [
+        {
+          "sample": 1586,
+          "mode": 1,
+          "old_mode": 1,
+          "age": 4,
+          "finite_likelihood": true,
+          "state_abs": 1.0627766925435667,
+          "baseline_abs": 2437.306229229688,
+          "derivative_abs": 0.004063902388966476,
+          "state_cov_abs": 0.0019441854843419341,
+          "baseline_cov_abs": 2.5126094990409054
+        },
+        {
+          "sample": 1586,
+          "mode": 2,
+          "old_mode": 2,
+          "age": 4,
+          "finite_likelihood": true,
+          "state_abs": 0.9836353960807497,
+          "baseline_abs": 2425.6232821444933,
+          "derivative_abs": 0.007919988886351089,
+          "state_cov_abs": 0.0007140927030586601,
+          "baseline_cov_abs": 3.687933016349284
+        },
+        {
+          "sample": 1587,
+          "mode": 0,
+          "old_mode": 0,
+          "age": 233,
+          "finite_likelihood": true,
+          "state_abs": 1.0627766925435667,
+          "baseline_abs": 2428.2293760493435,
+          "derivative_abs": 0.00791492540289603,
+          "state_cov_abs": 7.197479724678642e-05,
+          "baseline_cov_abs": 3.6945723777781043
+        },
+        {
+          "sample": 1587,
+          "mode": 1,
+          "old_mode": 0,
+          "age": 1,
+          "finite_likelihood": false,
+          "state_abs": 1.936483485667294,
+          "baseline_abs": 2428.2293760493435,
+          "derivative_abs": 0.007823878978220533,
+          "state_cov_abs": 0.5006693420221374,
+          "baseline_cov_abs": 3.6945723777781043
+        },
+        {
+          "sample": 1587,
+          "mode": 2,
+          "old_mode": 0,
+          "age": 1,
+          "finite_likelihood": true,
+          "state_abs": 0.9912246869675398,
+          "baseline_abs": 2428.2293760493435,
+          "derivative_abs": 0.007915393931846777,
+          "state_cov_abs": 0.5002584109974665,
+          "baseline_cov_abs": 3.6945723777781043
+        },
+        {
+          "sample": 1587,
+          "mode": 2,
+          "old_mode": 2,
+          "age": 2,
+          "finite_likelihood": true,
+          "state_abs": 0.9886689795066804,
+          "baseline_abs": 2427.4145636679177,
+          "derivative_abs": 0.00791616929574271,
+          "state_cov_abs": 0.002028323625685803,
+          "baseline_cov_abs": 3.6917550643465766
+        },
+        {
+          "sample": 1587,
+          "mode": 2,
+          "old_mode": 2,
+          "age": 3,
+          "finite_likelihood": true,
+          "state_abs": 0.9865582668974372,
+          "baseline_abs": 2426.840696208386,
+          "derivative_abs": 0.00791722132368082,
+          "state_cov_abs": 0.0008493396224311163,
+          "baseline_cov_abs": 3.690417491509129
+        },
+        {
+          "sample": 1587,
+          "mode": 2,
+          "old_mode": 2,
+          "age": 4,
+          "finite_likelihood": true,
+          "state_abs": 0.9848916153902771,
+          "baseline_abs": 2426.3792667439516,
+          "derivative_abs": 0.007918509334673828,
+          "state_cov_abs": 0.0007141422830831621,
+          "baseline_cov_abs": 3.6904279968133546
+        },
+        {
+          "sample": 1587,
+          "mode": 1,
+          "old_mode": 1,
+          "age": 5,
+          "finite_likelihood": true,
+          "state_abs": 1.3067145370260844,
+          "baseline_abs": 2440.638612642893,
+          "derivative_abs": 0.005150887784676698,
+          "state_cov_abs": 0.0008488459475191161,
+          "baseline_cov_abs": 2.501075602774771
+        },
+        {
+          "sample": 1587,
+          "mode": 2,
+          "old_mode": 2,
+          "age": 5,
+          "finite_likelihood": true,
+          "state_abs": 0.9836353960807497,
+          "baseline_abs": 2426.025882631821,
+          "derivative_abs": 0.007919988886351089,
+          "state_cov_abs": 0.0006135168639298701,
+          "baseline_cov_abs": 3.690444418213718
+        },
+        {
+          "sample": 1588,
+          "mode": 0,
+          "old_mode": 0,
+          "age": 234,
+          "finite_likelihood": true,
+          "state_abs": 1.0627766925435667,
+          "baseline_abs": 2429.5267363048315,
+          "derivative_abs": 0.007914777929593633,
+          "state_cov_abs": 7.165819046635225e-05,
+          "baseline_cov_abs": 3.698211737013207
+        },
+        {
+          "sample": 1588,
+          "mode": 1,
+          "old_mode": 0,
+          "age": 1,
+          "finite_likelihood": false,
+          "state_abs": 2.110852306649143,
+          "baseline_abs": 2429.5267363048315,
+          "derivative_abs": 0.00790690661706605,
+          "state_cov_abs": 0.5006842594101523,
+          "baseline_cov_abs": 3.698211737013207
+        }
+      ],
+      "state_before": [
+        -0.9941949451344493,
+        0.794311495923646,
+        0.0,
+        0.0,
+        1.0627766925435667,
+        0.0
+      ],
+      "state_after": [
+        -1.742210811167081,
+        2.110852306649143,
+        -0.3740085960957035,
+        0.658272686274384,
+        1.0627766925435667,
+        0.0
+      ],
+      "state_cov_eigenvalues": [
+        0.0,
+        0.0,
+        4.961381106797681e-05,
+        0.0038214202589090577,
+        0.5000146061302089,
+        0.5009690245956739
+      ],
+      "baseline_cov_eigenvalues": [
+        0.18054116202206244,
+        0.9219134122381283,
+        2.1187692733812464,
+        6.469004744108442
+      ],
+      "derivative": [
+        [
+          0.0005398325240990613,
+          -0.004768511726608185,
+          0.0031353532579922135,
+          -1.4965035222464109e-05
+        ],
+        [
+          -0.0011902959472176924,
+          0.00790690661706605,
+          -0.0035669278996706744,
+          -0.001257775681166467
+        ],
+        [
+          -1.8896454558956932e-05,
+          -3.644132855122124e-05,
+          2.084919936445495e-05,
+          4.0458220552510314e-05
+        ],
+        [
+          3.76678096914251e-05,
+          -4.009393425800813e-06,
+          -4.757638671321079e-07,
+          -5.44685870868203e-05
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "recent_updates": [
+        {
+          "sample": 1587,
+          "mode": 2,
+          "old_mode": 2,
+          "age": 5,
+          "finite_likelihood": true,
+          "state_abs": 0.9836353960807497,
+          "baseline_abs": 2426.025882631821,
+          "derivative_abs": 0.007919988886351089,
+          "state_cov_abs": 0.0006135168639298701,
+          "baseline_cov_abs": 3.690444418213718
+        },
+        {
+          "sample": 1588,
+          "mode": 0,
+          "old_mode": 0,
+          "age": 234,
+          "finite_likelihood": true,
+          "state_abs": 1.0627766925435667,
+          "baseline_abs": 2429.5267363048315,
+          "derivative_abs": 0.007914777929593633,
+          "state_cov_abs": 7.165819046635225e-05,
+          "baseline_cov_abs": 3.698211737013207
+        },
+        {
+          "sample": 1588,
+          "mode": 1,
+          "old_mode": 0,
+          "age": 1,
+          "finite_likelihood": false,
+          "state_abs": 2.110852306649143,
+          "baseline_abs": 2429.5267363048315,
+          "derivative_abs": 0.00790690661706605,
+          "state_cov_abs": 0.5006842594101523,
+          "baseline_cov_abs": 3.698211737013207
+        },
+        {
+          "sample": 1588,
+          "mode": 2,
+          "old_mode": 0,
+          "age": 1,
+          "finite_likelihood": true,
+          "state_abs": 0.9941949451344493,
+          "baseline_abs": 2429.5267363048315,
+          "derivative_abs": 0.00791492540289603,
+          "state_cov_abs": 0.50025845682644,
+          "baseline_cov_abs": 3.698211737013207
+        },
+        {
+          "sample": 1588,
+          "mode": 2,
+          "old_mode": 2,
+          "age": 2,
+          "finite_likelihood": true,
+          "state_abs": 0.9912246869675398,
+          "baseline_abs": 2428.5185170525087,
+          "derivative_abs": 0.007915393931846777,
+          "state_cov_abs": 0.0020286377373274368,
+          "baseline_cov_abs": 3.6946879109535415
+        },
+        {
+          "sample": 1588,
+          "mode": 2,
+          "old_mode": 2,
+          "age": 3,
+          "finite_likelihood": true,
+          "state_abs": 0.9886689795066804,
+          "baseline_abs": 2427.821459830825,
+          "derivative_abs": 0.00791616929574271,
+          "state_cov_abs": 0.0008494485913942983,
+          "baseline_cov_abs": 3.6925653916258008
+        },
+        {
+          "sample": 1588,
+          "mode": 2,
+          "old_mode": 2,
+          "age": 4,
+          "finite_likelihood": true,
+          "state_abs": 0.9865582668974372,
+          "baseline_abs": 2427.239502898896,
+          "derivative_abs": 0.00791722132368082,
+          "state_cov_abs": 0.0007142127659822632,
+          "baseline_cov_abs": 3.6926319413156143
+        },
+        {
+          "sample": 1588,
+          "mode": 2,
+          "old_mode": 2,
+          "age": 5,
+          "finite_likelihood": true,
+          "state_abs": 0.9848916153902771,
+          "baseline_abs": 2426.7731442705904,
+          "derivative_abs": 0.007918509334673828,
+          "state_cov_abs": 0.0006135593751406575,
+          "baseline_cov_abs": 3.692758781918997
+        },
+        {
+          "sample": 1588,
+          "mode": 1,
+          "old_mode": 1,
+          "age": 6,
+          "finite_likelihood": true,
+          "state_abs": 1.0627766925435667,
+          "baseline_abs": 2435.2070165704126,
+          "derivative_abs": 0.001310197122897879,
+          "state_cov_abs": 0.00023425300753033982,
+          "baseline_cov_abs": 2.4670705138332645
+        },
+        {
+          "sample": 1588,
+          "mode": 2,
+          "old_mode": 2,
+          "age": 6,
+          "finite_likelihood": true,
+          "state_abs": 0.9836353960807497,
+          "baseline_abs": 2426.417020920862,
+          "derivative_abs": 0.007919988886351089,
+          "state_cov_abs": 0.0005382317566260605,
+          "baseline_cov_abs": 3.692768334283528
+        },
+        {
+          "sample": 1589,
+          "mode": 0,
+          "old_mode": 0,
+          "age": 235,
+          "finite_likelihood": true,
+          "state_abs": 1.0627766925435667,
+          "baseline_abs": 2430.9521999657954,
+          "derivative_abs": 0.007914946769093588,
+          "state_cov_abs": 7.135128618368632e-05,
+          "baseline_cov_abs": 3.701753281979352
+        },
+        {
+          "sample": 1589,
+          "mode": 1,
+          "old_mode": 0,
+          "age": 1,
+          "finite_likelihood": false,
+          "state_abs": 2.2658400677229933,
+          "baseline_abs": 2430.9521999657954,
+          "derivative_abs": 0.008001036179112696,
+          "state_cov_abs": 0.5007014667772296,
+          "baseline_cov_abs": 3.701753281979352
+        }
+      ],
+      "state_before": [
+        -0.9975240289265088,
+        0.8002218201345799,
+        0.0,
+        0.0,
+        1.0627766925435667,
+        0.0
+      ],
+      "state_after": [
+        -1.8329587156853038,
+        2.2658400677229933,
+        -0.4177180831253575,
+        0.7328116634526984,
+        1.0627766925435667,
+        0.0
+      ],
+      "state_cov_eigenvalues": [
+        0.0,
+        0.0,
+        4.9140969422814315e-05,
+        0.003928842615578345,
+        0.5000144928785024,
+        0.5009964033540338
+      ],
+      "baseline_cov_eigenvalues": [
+        0.1805761422077805,
+        0.9206536841616517,
+        2.120455107829161,
+        6.477071020386099
+      ],
+      "derivative": [
+        [
+          0.0005279649929089261,
+          -0.004851199933337272,
+          0.0031718461041039094,
+          5.533159850306849e-06
+        ],
+        [
+          -0.0011645031164600307,
+          0.008001036179112696,
+          -0.0036142527321110685,
+          -0.0012813371087472814
+        ],
+        [
+          -2.4743368949820992e-05,
+          -7.766601569960795e-05,
+          3.9025557774143835e-05,
+          5.053776229685197e-05
+        ],
+        [
+          5.0391561601075295e-05,
+          4.312929257404362e-05,
+          -2.416575177317119e-05,
+          -6.601850935200356e-05
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "recent_updates": [
+        {
+          "sample": 1589,
+          "mode": 0,
+          "old_mode": 0,
+          "age": 235,
+          "finite_likelihood": true,
+          "state_abs": 1.0627766925435667,
+          "baseline_abs": 2430.9521999657954,
+          "derivative_abs": 0.007914946769093588,
+          "state_cov_abs": 7.135128618368632e-05,
+          "baseline_cov_abs": 3.701753281979352
+        },
+        {
+          "sample": 1589,
+          "mode": 1,
+          "old_mode": 0,
+          "age": 1,
+          "finite_likelihood": false,
+          "state_abs": 2.2658400677229933,
+          "baseline_abs": 2430.9521999657954,
+          "derivative_abs": 0.008001036179112696,
+          "state_cov_abs": 0.5007014667772296,
+          "baseline_cov_abs": 3.701753281979352
+        },
+        {
+          "sample": 1589,
+          "mode": 2,
+          "old_mode": 0,
+          "age": 1,
+          "finite_likelihood": true,
+          "state_abs": 0.9975240289265088,
+          "baseline_abs": 2430.9521999657954,
+          "derivative_abs": 0.007914777929593633,
+          "state_cov_abs": 0.5002585075465427,
+          "baseline_cov_abs": 3.701753281979352
+        },
+        {
+          "sample": 1589,
+          "mode": 2,
+          "old_mode": 2,
+          "age": 2,
+          "finite_likelihood": true,
+          "state_abs": 0.9941949451344493,
+          "baseline_abs": 2429.7455727228103,
+          "derivative_abs": 0.00791492540289603,
+          "state_cov_abs": 0.0020289999261753735,
+          "baseline_cov_abs": 3.6975763402801016
+        },
+        {
+          "sample": 1589,
+          "mode": 2,
+          "old_mode": 2,
+          "age": 3,
+          "finite_likelihood": true,
+          "state_abs": 0.9912246869675398,
+          "baseline_abs": 2428.9218449252744,
+          "derivative_abs": 0.007915393931846777,
+          "state_cov_abs": 0.0008495809864353752,
+          "baseline_cov_abs": 3.6944351089104277
+        },
+        {
+          "sample": 1589,
+          "mode": 2,
+          "old_mode": 2,
+          "age": 4,
+          "finite_likelihood": true,
+          "state_abs": 0.9886689795066804,
+          "baseline_abs": 2428.212445002982,
+          "derivative_abs": 0.00791616929574271,
+          "state_cov_abs": 0.0007143043649463128,
+          "baseline_cov_abs": 3.694527116297187
+        },
+        {
+          "sample": 1589,
+          "mode": 2,
+          "old_mode": 2,
+          "age": 5,
+          "finite_likelihood": true,
+          "state_abs": 0.9865582668974372,
+          "baseline_abs": 2427.6223447093953,
+          "derivative_abs": 0.00791722132368082,
+          "state_cov_abs": 0.0006136198089022869,
+          "baseline_cov_abs": 3.6947989220687343
+        },
+        {
+          "sample": 1589,
+          "mode": 2,
+          "old_mode": 2,
+          "age": 6,
+          "finite_likelihood": true,
+          "state_abs": 0.9848916153902771,
+          "baseline_abs": 2427.150102986406,
+          "derivative_abs": 0.007918509334673828,
+          "state_cov_abs": 0.0005382688790601989,
+          "baseline_cov_abs": 3.694923695334911
+        },
+        {
+          "sample": 1589,
+          "mode": 1,
+          "old_mode": 1,
+          "age": 7,
+          "finite_likelihood": true,
+          "state_abs": 1.1008582655249635,
+          "baseline_abs": 2436.5538241987138,
+          "derivative_abs": 0.00154002096031804,
+          "state_cov_abs": 0.0002404668095978233,
+          "baseline_cov_abs": 2.4669319771389757
+        },
+        {
+          "sample": 1589,
+          "mode": 2,
+          "old_mode": 2,
+          "age": 7,
+          "finite_likelihood": true,
+          "state_abs": 0.9836353960807497,
+          "baseline_abs": 2426.790269059297,
+          "derivative_abs": 0.007919988886351089,
+          "state_cov_abs": 0.0004812849892859806,
+          "baseline_cov_abs": 3.6949002975756966
+        },
+        {
+          "sample": 1590,
+          "mode": 0,
+          "old_mode": 0,
+          "age": 236,
+          "finite_likelihood": true,
+          "state_abs": 1.0627766925435667,
+          "baseline_abs": 2432.493251388289,
+          "derivative_abs": 0.007915408037513434,
+          "state_cov_abs": 7.105399986458034e-05,
+          "baseline_cov_abs": 3.7051196476355703
+        },
+        {
+          "sample": 1590,
+          "mode": 1,
+          "old_mode": 0,
+          "age": 1,
+          "finite_likelihood": false,
+          "state_abs": 2.3956576919429033,
+          "baseline_abs": 2432.493251388289,
+          "derivative_abs": 0.008104484027803574,
+          "state_cov_abs": 0.5007207532078998,
+          "baseline_cov_abs": 3.7051196476355703
+        }
+      ],
+      "state_before": [
+        -1.0011397840048903,
+        0.8066717093688859,
+        0.0,
+        0.0,
+        1.0627766925435667,
+        0.0
+      ],
+      "state_after": [
+        -1.9109118476606375,
+        2.3956576919429033,
+        -0.45488683617935444,
+        0.7944957454138741,
+        1.0627766925435667,
+        0.0
+      ],
+      "state_cov_eigenvalues": [
+        0.0,
+        0.0,
+        4.862354597883584e-05,
+        0.004049600768793489,
+        0.500014368950105,
+        0.5010271988972536
+      ],
+      "baseline_cov_eigenvalues": [
+        0.18061301097805957,
+        0.9192175975174641,
+        2.122104320714482,
+        6.484819500342972
+      ],
+      "derivative": [
+        [
+          0.0005135456351260425,
+          -0.00494266569608166,
+          0.003212048898516319,
+          2.8948869061624417e-05
+        ],
+        [
+          -0.0011343158260993186,
+          0.008104484027803574,
+          -0.0036659596624795485,
+          -0.0013083163284442756
+        ],
+        [
+          -3.184075400443414e-05,
+          -0.00012313241192995168,
+          5.8991184658773656e-05,
+          6.204382570794206e-05
+        ],
+        [
+          6.525559225476929e-05,
+          9.476898167559449e-05,
+          -4.996309009372443e-05,
+          -7.924325533045428e-05
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "recent_updates": [
+        {
+          "sample": 3688,
+          "mode": 1,
+          "old_mode": 1,
+          "age": 7,
+          "finite_likelihood": true,
+          "state_abs": 1.0627766925435667,
+          "baseline_abs": 2526.3572291903843,
+          "derivative_abs": 0.007755059687679519,
+          "state_cov_abs": 0.0005881775830745464,
+          "baseline_cov_abs": 4.549944228388535
+        },
+        {
+          "sample": 3688,
+          "mode": 2,
+          "old_mode": 2,
+          "age": 7,
+          "finite_likelihood": true,
+          "state_abs": 0.5023054424282708,
+          "baseline_abs": 2516.5855253243594,
+          "derivative_abs": 0.002551760818719429,
+          "state_cov_abs": 0.00046942649376562675,
+          "baseline_cov_abs": 4.623693725967189
+        },
+        {
+          "sample": 3688,
+          "mode": 1,
+          "old_mode": 1,
+          "age": 8,
+          "finite_likelihood": true,
+          "state_abs": 1.0627766925435667,
+          "baseline_abs": 2526.0461921850156,
+          "derivative_abs": 0.0068525940552013635,
+          "state_cov_abs": 0.00045088360292500784,
+          "baseline_cov_abs": 4.562792617972089
+        },
+        {
+          "sample": 3688,
+          "mode": 2,
+          "old_mode": 2,
+          "age": 8,
+          "finite_likelihood": true,
+          "state_abs": 0.5022327716749921,
+          "baseline_abs": 2516.459222949279,
+          "derivative_abs": 0.0025513778388136896,
+          "state_cov_abs": 0.0004274743031002691,
+          "baseline_cov_abs": 4.6238461778598
+        },
+        {
+          "sample": 3688,
+          "mode": 1,
+          "old_mode": 1,
+          "age": 9,
+          "finite_likelihood": true,
+          "state_abs": 1.0627766925435667,
+          "baseline_abs": 2525.5991805961776,
+          "derivative_abs": 0.006067775972852933,
+          "state_cov_abs": 0.00036625228993419575,
+          "baseline_cov_abs": 4.571687759178399
+        },
+        {
+          "sample": 3688,
+          "mode": 2,
+          "old_mode": 2,
+          "age": 9,
+          "finite_likelihood": true,
+          "state_abs": 0.5021908745612434,
+          "baseline_abs": 2516.3922106516293,
+          "derivative_abs": 0.002550994270689762,
+          "state_cov_abs": 0.0003958690171995623,
+          "baseline_cov_abs": 4.624039047530824
+        },
+        {
+          "sample": 3689,
+          "mode": 0,
+          "old_mode": 0,
+          "age": 267,
+          "finite_likelihood": true,
+          "state_abs": 1.0097145370759748,
+          "baseline_abs": 2522.255321224791,
+          "derivative_abs": 0.002554961069169461,
+          "state_cov_abs": 7.81372790606494e-06,
+          "baseline_cov_abs": 4.6313596017616625
+        },
+        {
+          "sample": 3689,
+          "mode": 1,
+          "old_mode": 0,
+          "age": 1,
+          "finite_likelihood": true,
+          "state_abs": 1.0086607856382093,
+          "baseline_abs": 2521.1031636733624,
+          "derivative_abs": 0.0016131792638394335,
+          "state_cov_abs": 0.5000457488997528,
+          "baseline_cov_abs": 4.631098783206612
+        },
+        {
+          "sample": 3689,
+          "mode": 2,
+          "old_mode": 0,
+          "age": 1,
+          "finite_likelihood": true,
+          "state_abs": 0.5045417395786759,
+          "baseline_abs": 2521.1031636733624,
+          "derivative_abs": 0.0025545341163731943,
+          "state_cov_abs": 0.500251179004204,
+          "baseline_cov_abs": 4.631098783206612
+        },
+        {
+          "sample": 3689,
+          "mode": 1,
+          "old_mode": 1,
+          "age": 2,
+          "finite_likelihood": true,
+          "state_abs": 1.1297311016964817,
+          "baseline_abs": 2526.743980769453,
+          "derivative_abs": 0.006113380972211175,
+          "state_cov_abs": 0.001518858348694179,
+          "baseline_cov_abs": 4.558053407112053
+        },
+        {
+          "sample": 3689,
+          "mode": 2,
+          "old_mode": 2,
+          "age": 2,
+          "finite_likelihood": true,
+          "state_abs": 0.5040210154841828,
+          "baseline_abs": 2519.3507880572365,
+          "derivative_abs": 0.0025541174831553003,
+          "state_cov_abs": 0.0019726886451965,
+          "baseline_cov_abs": 4.626278459385338
+        },
+        {
+          "sample": 3689,
+          "mode": 1,
+          "old_mode": 1,
+          "age": 3,
+          "finite_likelihood": false,
+          "state_abs": 1.7480426640520883,
+          "baseline_abs": 2487.9830319281987,
+          "derivative_abs": 0.0019594711132595987,
+          "state_cov_abs": 0.0005653596750156586,
+          "baseline_cov_abs": 4.002456690323643
+        }
+      ],
+      "state_before": [
+        -1.0016925254853415,
+        1.1331041435927816,
+        -0.3934093337067186,
+        0.45411395906892493,
+        1.0627766925435667,
+        0.0
+      ],
+      "state_after": [
+        -1.3500873946898806,
+        1.7480426640520883,
+        -0.3629795572704964,
+        0.5503882862818527,
+        1.0627766925435667,
+        0.0
+      ],
+      "state_cov_eigenvalues": [
+        0.0,
+        0.0,
+        2.13750938530445e-06,
+        1.302210454910946e-05,
+        4.45830822905398e-05,
+        0.0007570470295035331
+      ],
+      "baseline_cov_eigenvalues": [
+        0.013061635136419409,
+        0.5884151186270798,
+        2.250646695490722,
+        7.028942574307436
+      ],
+      "derivative": [
+        [
+          0.00012062885448082086,
+          -0.0010343872434286248,
+          0.0019594711132595987,
+          -0.000966586547512235
+        ],
+        [
+          -1.3907988714567318e-05,
+          6.51127117982063e-06,
+          -1.0341347619691361e-05,
+          1.3331398475879136e-05
+        ],
+        [
+          3.8348628746536314e-05,
+          -0.00020849836768001978,
+          0.0003577285322956779,
+          -0.00019005158269928477
+        ],
+        [
+          0.0004206971007597064,
+          -0.0009591471124251764,
+          0.0002129735439680468,
+          0.0002540727122703444
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "recent_updates": [
+        {
+          "sample": 3688,
+          "mode": 1,
+          "old_mode": 1,
+          "age": 8,
+          "finite_likelihood": true,
+          "state_abs": 1.0627766925435667,
+          "baseline_abs": 2526.0461921850156,
+          "derivative_abs": 0.0068525940552013635,
+          "state_cov_abs": 0.00045088360292500784,
+          "baseline_cov_abs": 4.562792617972089
+        },
+        {
+          "sample": 3688,
+          "mode": 2,
+          "old_mode": 2,
+          "age": 8,
+          "finite_likelihood": true,
+          "state_abs": 0.5022327716749921,
+          "baseline_abs": 2516.459222949279,
+          "derivative_abs": 0.0025513778388136896,
+          "state_cov_abs": 0.0004274743031002691,
+          "baseline_cov_abs": 4.6238461778598
+        },
+        {
+          "sample": 3688,
+          "mode": 1,
+          "old_mode": 1,
+          "age": 9,
+          "finite_likelihood": true,
+          "state_abs": 1.0627766925435667,
+          "baseline_abs": 2525.5991805961776,
+          "derivative_abs": 0.006067775972852933,
+          "state_cov_abs": 0.00036625228993419575,
+          "baseline_cov_abs": 4.571687759178399
+        },
+        {
+          "sample": 3688,
+          "mode": 2,
+          "old_mode": 2,
+          "age": 9,
+          "finite_likelihood": true,
+          "state_abs": 0.5021908745612434,
+          "baseline_abs": 2516.3922106516293,
+          "derivative_abs": 0.002550994270689762,
+          "state_cov_abs": 0.0003958690171995623,
+          "baseline_cov_abs": 4.624039047530824
+        },
+        {
+          "sample": 3689,
+          "mode": 0,
+          "old_mode": 0,
+          "age": 267,
+          "finite_likelihood": true,
+          "state_abs": 1.0097145370759748,
+          "baseline_abs": 2522.255321224791,
+          "derivative_abs": 0.002554961069169461,
+          "state_cov_abs": 7.81372790606494e-06,
+          "baseline_cov_abs": 4.6313596017616625
+        },
+        {
+          "sample": 3689,
+          "mode": 1,
+          "old_mode": 0,
+          "age": 1,
+          "finite_likelihood": true,
+          "state_abs": 1.0086607856382093,
+          "baseline_abs": 2521.1031636733624,
+          "derivative_abs": 0.0016131792638394335,
+          "state_cov_abs": 0.5000457488997528,
+          "baseline_cov_abs": 4.631098783206612
+        },
+        {
+          "sample": 3689,
+          "mode": 2,
+          "old_mode": 0,
+          "age": 1,
+          "finite_likelihood": true,
+          "state_abs": 0.5045417395786759,
+          "baseline_abs": 2521.1031636733624,
+          "derivative_abs": 0.0025545341163731943,
+          "state_cov_abs": 0.500251179004204,
+          "baseline_cov_abs": 4.631098783206612
+        },
+        {
+          "sample": 3689,
+          "mode": 1,
+          "old_mode": 1,
+          "age": 2,
+          "finite_likelihood": true,
+          "state_abs": 1.1297311016964817,
+          "baseline_abs": 2526.743980769453,
+          "derivative_abs": 0.006113380972211175,
+          "state_cov_abs": 0.001518858348694179,
+          "baseline_cov_abs": 4.558053407112053
+        },
+        {
+          "sample": 3689,
+          "mode": 2,
+          "old_mode": 2,
+          "age": 2,
+          "finite_likelihood": true,
+          "state_abs": 0.5040210154841828,
+          "baseline_abs": 2519.3507880572365,
+          "derivative_abs": 0.0025541174831553003,
+          "state_cov_abs": 0.0019726886451965,
+          "baseline_cov_abs": 4.626278459385338
+        },
+        {
+          "sample": 3689,
+          "mode": 1,
+          "old_mode": 1,
+          "age": 3,
+          "finite_likelihood": false,
+          "state_abs": 1.7480426640520883,
+          "baseline_abs": 2487.9830319281987,
+          "derivative_abs": 0.0019594711132595987,
+          "state_cov_abs": 0.0005653596750156586,
+          "baseline_cov_abs": 4.002456690323643
+        },
+        {
+          "sample": 3689,
+          "mode": 2,
+          "old_mode": 2,
+          "age": 3,
+          "finite_likelihood": true,
+          "state_abs": 0.5035581845338053,
+          "baseline_abs": 2518.5941751407527,
+          "derivative_abs": 0.0025537101080181455,
+          "state_cov_abs": 0.0008264672489516046,
+          "baseline_cov_abs": 4.623868929299311
+        },
+        {
+          "sample": 3689,
+          "mode": 1,
+          "old_mode": 1,
+          "age": 4,
+          "finite_likelihood": false,
+          "state_abs": 1.7994348960238358,
+          "baseline_abs": 2472.3698533873953,
+          "derivative_abs": 0.0022432091778025556,
+          "state_cov_abs": 0.000255905655367447,
+          "baseline_cov_abs": 3.4974081266403134
+        }
+      ],
+      "state_before": [
+        -1.0740585461052268,
+        1.308135139234887,
+        -0.2390667169848184,
+        0.3439859592762195,
+        1.0627766925435667,
+        0.0
+      ],
+      "state_after": [
+        -1.423902818845842,
+        1.7994348960238358,
+        -0.2865266167462131,
+        0.4522922819358247,
+        1.0627766925435667,
+        0.0
+      ],
+      "state_cov_eigenvalues": [
+        0.0,
+        0.0,
+        3.0583489804797038e-06,
+        6.849029060237553e-06,
+        1.5935450667190106e-05,
+        0.00033398330030516576
+      ],
+      "baseline_cov_eigenvalues": [
+        0.08101737596458491,
+        0.5656529756038783,
+        2.235004713499987,
+        5.899232838212057
+      ],
+      "derivative": [
+        [
+          0.0007161509141461898,
+          -0.0022432091778025556,
+          0.0019936897848742583,
+          -0.000521804245910567
+        ],
+        [
+          0.00018571921884649083,
+          -0.0005455064137343956,
+          0.0003360799601542105,
+          -9.768554260878884e-06
+        ],
+        [
+          0.00025888424485800976,
+          -0.0005829633832961526,
+          0.00024402404806614318,
+          3.259767480209106e-05
+        ],
+        [
+          0.0002790740539559255,
+          -0.0007906970487966518,
+          0.00028679717043852667,
+          0.00015578594132923122
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ]
+    }
+  ],
+  "runtime_sec": 4.724383592605591,
+  "finite_output_samples": 8265
+}

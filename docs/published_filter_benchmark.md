@@ -6,6 +6,11 @@ published-method benchmark is not complete**: numerical failures prevent a full-
 long-segment score, and Dataset 3 needs unavailable same-session stationary calibration.
 Existing method results are unchanged. This is not author-supplied code or an exact replication.
 
+Follow-up: [fit-only numerical diagnosis](published_filter_diagnostics.md) reproduced
+the instability on calibration data, corrected a replay-sensitivity bug in an isolated
+v2, and rejected a nonnegative-lid extension. Stability still fails, so the full search
+has not been launched. The frozen v1 results below remain unchanged.
+
 ## Completed Dataset 2 reconstruction check
 
 Frozen source: local commit `b24156c`. All 10 subjects, six within-subject part orderings,

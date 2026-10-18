@@ -1,0 +1,154 @@
+{
+  "status": "completed_fit_only_diagnosis",
+  "scope": "numerical debugging on calibration parts; not held-out accuracy or independent validation",
+  "frozen_benchmark_dependencies_unchanged": {
+    "src/evaluation/published_battery.py": true,
+    "src/evaluation/published_calibration.py": true,
+    "src/evaluation/published_dkf.py": true,
+    "scripts/published_filter_benchmark.py": true,
+    "src/evaluation/known_start.py": true,
+    "src/evaluation/known_start_paper.py": true,
+    "scripts/known_start_paper.py": true,
+    "src/evaluation/state_space.py": true,
+    "configs/dataset2_range_causal_weighted.yaml": true,
+    "src/features/regression_matrix.py": true,
+    "src/features/context.py": true,
+    "src/features/engineered.py": true,
+    "src/preprocessing/filtering.py": true,
+    "src/preprocessing/normalize.py": true,
+    "src/models/classical_ml.py": true
+  },
+  "diagnostic_source_sha256": {
+    "scripts/diagnose_published_filter.py": "c39f8456f06ac989bee57171af9e5b2f5013ff8960049825fb83c5cc373d3eb1",
+    "scripts/review_published_filter_diagnostics.py": "441a473914d71d9ddbf1074c70bced3a1098d3161d20f281101516da2c7dece7",
+    "src/evaluation/published_calibration.py": "69e90b79f08cfdf41b9826d169024ea9aaca291fd49ce4a12c49508dd48d949a",
+    "src/evaluation/published_battery.py": "6ccae8d02aadbe40573bbfad8b8a9d9951ccb526198a39a4c6e5faf05aa0f762"
+  },
+  "diagnostic_source_hash_scope": "Reviewed tool versions at audit time. Tracing/parallelism and report guards were refined during diagnosis; per-subject hashes identify the unchanged numerical kernels and raw data actually used.",
+  "variants": {
+    "v1": {
+      "n_subjects": 10,
+      "n_fit_segment_evaluations": 240,
+      "failures": [
+        {
+          "subject": "S7",
+          "case": "fit2_segment4",
+          "failure_code": 2
+        },
+        {
+          "subject": "S9",
+          "case": "fit2_segment1",
+          "failure_code": 2
+        }
+      ],
+      "n_failures": 2,
+      "rejected_hypotheses": 28,
+      "blink_replays": 126,
+      "stability_gate_passed": false,
+      "diagnostic_sha256": {
+        "S1": "fb4eee332ddd9c25aa2a65c6fcb3466e6ff5b23e7ff591091a97e12627fd1b37",
+        "S2": "a5d4f4e24755d96bd6b50c31a4b94bd544278b2cbd5c7a1642d8e2b6739f53e9",
+        "S3": "b3585bd03f06e9ddd53250c6cc8a1e23ac46712be972448bb526016e84a2de17",
+        "S4": "4d4c6baac16ab2618f2c95b8bc921604d2e6529349881590b38b68cc7629b9e1",
+        "S5": "ef7f2a4523f5489b898eb3c36bed01e7cdcd040cc164201e9d8e98a3f7938395",
+        "S6": "728d9334157a71bf0143bd45de7bbb856ecde0c228a47850f7dac1a33a8d6d48",
+        "S7": "bb06c133cf2cfe96fbb34983012e6a67e325ebf2a69a6c7c8d2b91107689ec1d",
+        "S8": "c833d97dca60ddf8b91dc446916fe2dd6f03d37f37fb3923aa0aa2c2e2501693",
+        "S9": "c63e7b3c8898b3586c130d1c03dcebd9803670bd6b0b718176f28cbd582d5fd0",
+        "S10": "981a4c26cc52a3b7ed6902423a1c414013197961a85d76e85cda4f8def13ba2e"
+      },
+      "source_sha256": "64cb9e4d4dd4819e0ccb779a4533368216e43d95d0cf5edd8888aaa81951bb01"
+    },
+    "v2": {
+      "n_subjects": 10,
+      "n_fit_segment_evaluations": 240,
+      "failures": [
+        {
+          "subject": "S7",
+          "case": "fit2_segment4",
+          "failure_code": 2
+        },
+        {
+          "subject": "S9",
+          "case": "fit2_segment1",
+          "failure_code": 2
+        }
+      ],
+      "n_failures": 2,
+      "rejected_hypotheses": 28,
+      "blink_replays": 126,
+      "stability_gate_passed": false,
+      "diagnostic_sha256": {
+        "S1": "67b86bb7e2f381f3a27383808789a4955cc3676ede399c64f6bdec49cd97d4cc",
+        "S2": "5d2b9fdf2300e45a4b9e7d35851483621ddf85af469f05297d4a15d08cbccaa1",
+        "S3": "b881557f4dc86d9f4764e4235d58ac404e1328424d97ff08ec273eabe864f3b0",
+        "S4": "c045995cc723b287536dd14cf840db7dfd8300c012fd4effd3bd5bf4311ead34",
+        "S5": "accb8298f7a163aad14efe507dd6ef406b3121235d33fe6b3ba83aeba404caed",
+        "S6": "f56ea93818c751a024a3c7ac0db31e06414938e768fb9e2c110b22da985835b4",
+        "S7": "3ed0fa6c69f549051d76a47dd5f8859a5d4bd3465ef3272a79758ef582ef35a7",
+        "S8": "27b056c2079fbf19e2e172b73a407f7e809ee72ff45b09a2c6830e44fdce9013",
+        "S9": "b40a607fcb022da3b9ac6c31966a9ab4deb5d96c840bcef2f4272a159edd5092",
+        "S10": "12824017f0c54529131416932c421b6611b32c2f0ce487065afb74ffe0af4afc"
+      },
+      "source_sha256": "966e18e1a00981d6a0599590e3ec44cb42655c761033198c37421eb73bf84988"
+    },
+    "constrained": {
+      "n_subjects": 10,
+      "n_fit_segment_evaluations": 240,
+      "failures": [
+        {
+          "subject": "S6",
+          "case": "fit1_segment2",
+          "failure_code": 2
+        },
+        {
+          "subject": "S6",
+          "case": "fit1_segment3",
+          "failure_code": 2
+        },
+        {
+          "subject": "S6",
+          "case": "fit2_segment0",
+          "failure_code": 2
+        },
+        {
+          "subject": "S7",
+          "case": "fit2_segment4",
+          "failure_code": 2
+        },
+        {
+          "subject": "S9",
+          "case": "fit2_segment1",
+          "failure_code": 2
+        },
+        {
+          "subject": "S10",
+          "case": "fit2_segment0",
+          "failure_code": 2
+        }
+      ],
+      "n_failures": 6,
+      "rejected_hypotheses": 624,
+      "blink_replays": 126,
+      "stability_gate_passed": false,
+      "diagnostic_sha256": {
+        "S1": "4c39176213cd322bb35a3c077d17dcfc167a7cee271495dd821b413e77587023",
+        "S2": "258d8a121a8809bb29148dc82b99a0c9ef0f245b625992a09e26aff635ad1148",
+        "S3": "f710ca14b88cac04d52f420e8192daef11d89da9dd059e17cea075a3867d4554",
+        "S4": "6f47a2e4a32cd015257ba323547c2e5ec5d3d517bd486faae23b57aafd1fa9a1",
+        "S5": "ab0498ba3280b02a94ccae09be7a744a3f25868b8b7f4918deb36f83bc2784f6",
+        "S6": "aed64488c3907feae1042352cccbda62b1aaa21a43ff8eb56dc446ce7faf3059",
+        "S7": "d3a801f392adad4a7814046e6921d70f24b1a7ad09d785c1fe3c159ba0aaa405",
+        "S8": "b31a820793e2d0d90728fb95cd18513b801f7bf9b40bc4d41a42da3ad3c58a70",
+        "S9": "ae37f315366eb38ce6a4a9a857cfd897075bd8acf23a1d8ee0fdf28063c8bf15",
+        "S10": "16427115d26a299cc0b716277df7b3d2d07bbac7af60f38414539c630b4611e6"
+      },
+      "source_sha256": "e24d332948ebb390398541c2a8ce24aa29ad820ffc84fc1f415fc1605227dc4b"
+    }
+  },
+  "large_search_launched": false,
+  "decision": "Do not adopt the constrained extension or launch a full search while calibration stability fails.",
+  "known_start_candidate_and_all_existing_headline_results_changed": false,
+  "dataset3": "still needs authors same-session stationary calibration recordings or fitted electrode parameters",
+  "inference": "No new superiority claim; repeated segments are not independent subjects."
+}
