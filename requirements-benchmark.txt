@@ -1,0 +1,6 @@
+# Optional physical-filter benchmark only. Install alongside the main requirements,
+# or into data/processed_published_filter/runtime with --no-deps to leave the established
+# environment untouched. The main pipeline does not depend on Numba.
+numba==0.64.0
+llvmlite==0.46.0
+PyWavelets>=1.8,<2

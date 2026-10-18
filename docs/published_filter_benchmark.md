@@ -1,8 +1,9 @@
 # Matched published-filter benchmark: source audit and remaining work
 
-Status on 2026-10-18: **not implemented or evaluated; missing source details**.
-Existing models and numerical results are unchanged. This is a work checkpoint, not a
-simulation result or a claim that the published filters have been reproduced.
+Status on 2026-10-19: the user supplied both missing papers. A paper-derived physical
+model, fit-only calibration and multiple-model dual EKF are being implemented and tested
+in separate modules. **No completed real-data benchmark result yet.** Existing models
+and numerical results are unchanged; this is not author-supplied code or an exact replication.
 
 ## What is already available
 
@@ -30,7 +31,7 @@ The full TEMoD conference paper was also accessible from the
 This recovers the target-enabled de-drifting procedure, but still delegates the eye/electrode
 model calibration to the 2019 battery-model paper.
 
-## Sources needed to resume
+## Source-access audit (2026-10-18; resolved by user-supplied PDFs on 2026-10-19)
 
 | Source | Why needed | Access checked |
 | :--- | :--- | :--- |
@@ -43,9 +44,72 @@ offers only a No Access file, not the thesis. The related 2020 extended-Kalman-f
 implementation was located in the repository, dataset page or searches; that does not prove
 none exists. No access restriction was bypassed and no author was contacted.
 
-Please supply the two full-text PDFs above, or the authors' implementation and its calibration
-instructions. A full thesis may also resolve the dependencies, but must be inspected first.
-These sources are prerequisites, not a guarantee that every numerical choice will be disclosed.
+The supplied PDFs were read, including their equations and calibration sections. The 2019
+paper specifies the 25 microvolt-metre factor and the electrode-fitting objective; the
+2021 paper specifies shunting calibration and blink process covariance. Its eyelid cubic
+coefficients are not printed: the seven blue vector markers in Figure 2 were digitized
+through the plot axes, giving approximately 38.55, 42.67, 46.57, 53.35, 56.14, 60.22 and
+60.86 degrees at vertical gaze -30 through +30 degrees in 10-degree increments.
+
+The eye radius is fixed to 12 mm, following
+[Ishida et al. (2015)](https://doi.org/10.14326/abe.4.21), cited by the 2019 paper.
+PD and screen distance come from each subject's PD.mat and Dist_screen.mat, not guesses.
+Angles inside the physical filter use radians; raw EOG uses microvolts.
+
+### Remaining Dataset 3 provenance limitation
+
+The 2024 paper's Section 3.7.2 states that electrode positions were calibrated using
+separate stationary-head recordings acquired in the same session. The public Dataset 3
+folder and its data description provide only the moving-head recording, geometry metadata,
+targets and head pose/position. The extra stationary calibration recordings are absent.
+Do not substitute Dataset 2 subjects with the same local IDs: their identity/session and
+electrode placement are not established. Exact Dataset 3 replication still needs those
+recordings or the authors' calibrated electrode parameters.
+
+## Frozen initial Dataset 2 experiment, before inspecting held-out accuracy
+
+This is an exploratory reconstruction, not a preregistration or an independent validation
+set. All datasets have already informed development. The existing candidate stays frozen.
+
+- Validate synthetic geometry/Jacobians, recovery of electrode locations and shunting,
+  covariance symmetry/PSD, switching probabilities, known-start fixation preservation,
+  and absence of test-target inputs in the tracking kernel.
+- First perform a bounded fixed-settings reconstruction check on all Dataset 2 subjects,
+  all six fit/tune/test part orderings, short and long segments. Use published Table 1's
+  modal settings: short L=12 and lambdas (fixation, saccade, blink)=(6,1,3);
+  long L=10 and lambdas=(6,1,6). The short blink mode is tied, resolved to the
+  smaller blink multiplier. These are frozen published settings,
+  not a new tune-part optimization; do not claim a matched hyperparameter-search budget.
+- Use the current within-subject protocol's common segment IDs, known starts and scored
+  samples. Report every segment; do not omit numerical failures or independently trim
+  each method before comparison. The primary result is untrimmed. No superiority claim
+  follows merely from a lower aggregate mean.
+- Fit geometry/noise/shunting on the subject's fit part only. Automatic fit-part EOG labels
+  replace unavailable manual calibration epochs. TEMoD uses a training-only bootstrap:
+  first fit electrode positions from local potential changes, then align predicted potential
+  steps at the mean channel-velocity peak, interpolate blink residuals and reconstruct db6
+  approximation coefficients. Preserve and report the distinction from author calibration.
+- Use the same retrospective 30 Hz low-pass convention as the current comparison. This
+  benchmark does not establish streaming causality. The candidate also retains its documented
+  first-10% normalization and whole-recording preprocessing decisions.
+- Use the total-derivative recursion in the baseline filter, the shared pre-update innovation,
+  restricted mode-state covariances, one-switch sequence paths, adaptive pruning and blink
+  replay. Joseph covariance updates, small covariance eigenvalue floors, finite-distance guards
+  and rejection of nonfinite/out-of-range hypotheses are explicit numerical implementation
+  choices. Report failure counts and do not clip output to target support.
+- Freeze initial state covariance at the paper's identity blocks and baseline covariance
+  1e-5 I in the stated implementation units. The paper does not supply unit-tagged numerical
+  initialization matrices; this is an explicit assumption, not verified author initialization.
+- Compare against an identical rerun of our frozen candidate and reference on the shared
+  manifest; independently verify reproduction of their saved all-segment subject summaries.
+  Save calibration diagnostics, source hashes, settings, segment errors and run status.
+- Inspect reconstruction quality before a larger tuning study. Poor agreement with published
+  numbers is a failed reproduction check, not evidence that the original filter is weak.
+  Do not tune reconstruction choices on held-out test errors to repair agreement.
+
+No Dataset 3 DKF+VOR score will be labelled a faithful reproduction without the missing
+same-session stationary calibration. The geometric VOR transformation is unit-tested, but
+this alone does not implement/validate the complete 2024 baseline.
 
 ## Implementation and evaluation checklist after access is resolved
 
