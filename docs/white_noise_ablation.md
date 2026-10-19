@@ -54,7 +54,7 @@ adopted filter MAE (mean of H and V, degrees); positive = the persistent bias he
 | :--- | :---: | :---: | :---: | :---: |
 | Dataset 1 | −0.05 [−0.11, −0.01] | 2 / 6 | −0.02 [−0.07, 0.02] | 3 / 6 |
 | Dataset 2 | +0.26 [0.13, 0.40] | 9 / 10 | +0.33 [0.20, 0.47] | 10 / 10 |
-| Dataset 3 | +0.59 [0.19, 1.07] | 6 / 8 | +0.47 [0.21, 0.78] | 8 / 8 |
+| Dataset 3 | +0.59 [0.19, 1.07] | 6 / 8 | +0.46 [0.21, 0.78] | 8 / 8 |
 | Dataset 4 | +0.00 [−0.02, 0.02] | 7 / 14 | +0.03 [0.01, 0.04] | 11 / 14 |
 
 - **Primary statistic** (cross-subject fusion, dataset-balanced over Datasets 1, 3 and 4, as in the
