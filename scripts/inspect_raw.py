@@ -37,7 +37,9 @@ def plot_trial(trial, save_path: str) -> None:
     n_ch = len(ch_names)
     t = np.arange(trial.n_samples()) / trial.fs
 
-    fig, axes = plt.subplots(n_ch, 1, figsize=(14, 2.5 * n_ch), sharex=True)
+    # constrained layout reserves room for the two-line title at any height (tight_layout put it
+    # inside the first panel on Dataset 4's 17 channels)
+    fig, axes = plt.subplots(n_ch, 1, figsize=(14, 2.5 * n_ch), sharex=True, layout="constrained")
     if n_ch == 1:
         axes = [axes]
 
@@ -71,7 +73,6 @@ def plot_trial(trial, save_path: str) -> None:
                         fontsize=7, color=color, ha="center")
 
     axes[-1].set_xlabel("Time (s)")
-    plt.tight_layout()
     plt.savefig(save_path, dpi=130, bbox_inches="tight")
     plt.close()
     print(f"  Plot saved: {save_path}")
