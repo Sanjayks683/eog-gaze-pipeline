@@ -1305,20 +1305,20 @@ are secondary and reported raw.
 
 | Fixation MAE improvement over the reference | Subjects | Mean H / V (deg) | 95% CI H | 95% CI V | Subjects improved H / V | Wilcoxon p H / V | Holm p H / V |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| Dataset 1, real-time | 6 | 1.60 / 1.18 | 1.16 – 2.03 | 0.90 – 1.40 | 6 / 6 | 0.031 / 0.031 | 0.094 / 0.094 |
+| Dataset 1, real-time | 6 | 1.60 / 1.17 | 1.16 – 2.03 | 0.90 – 1.40 | 6 / 6 | 0.031 / 0.031 | 0.094 / 0.094 |
 | Dataset 1, offline | 6 | 1.22 / 0.85 | 0.75 – 1.66 | 0.71 – 0.96 | 6 / 6 | 0.031 / 0.031 | secondary |
 | Dataset 2, real-time | 10 | 0.85 / 0.48 | 0.56 – 1.18 | 0.27 – 0.77 | 10 / 10 | 0.002 / 0.002 | **0.012 / 0.012** |
 | Dataset 2, offline | 10 | 0.64 / 0.11 | 0.37 – 0.89 | −0.13 – 0.31 | 9 / 7 | 0.004 / 0.19 | secondary |
 | Dataset 3, real-time | 8 | 0.41 / 0.80 | 0.01 – 0.94 | 0.36 – 1.25 | 5 / 7 | 0.15 / 0.023 | 0.148 / 0.094 |
 | Dataset 3, offline | 8 | 0.04 / 0.85 | −0.19 – 0.28 | 0.39 – 1.28 | 4 / 7 | 0.95 / 0.016 | secondary |
-| Dataset 4, real-time | 14 | 0.93 / 0.88 | 0.76 – 1.13 | 0.75 – 1.01 | 14 / 14 | < 0.001 / < 0.001 | **0.001 / 0.001** |
+| Dataset 4, real-time | 14 | 0.93 / 0.88 | 0.76 – 1.12 | 0.75 – 1.01 | 14 / 14 | < 0.001 / < 0.001 | **0.001 / 0.001** |
 | Dataset 4, offline | 14 | 0.90 / 0.81 | 0.78 – 1.04 | 0.71 – 0.92 | 14 / 14 | < 0.001 / < 0.001 | secondary |
 
 - **Significant after correction:** Datasets 2 and 4 on both axes, with every subject improving on
   both axes. Before the re-centring change Dataset 3 was significant horizontally too (0.039
   adjusted, 8 of 8); without re-centring its baseline-only reference improves by 0.29 / 0.18° while
   the headline barely moves, and 5 of 8 subjects improve horizontally.
-- **Dataset 1 does not survive the correction,** despite the largest effect of all (1.60 / 1.18°)
+- **Dataset 1 does not survive the correction,** despite the largest effect of all (1.60 / 1.17°)
   and all 6 subjects improving on both axes. With 6 subjects the smallest p-value a Wilcoxon test
   can give is 0.031, and Holm raises it to 0.094. Too few subjects, not a weak effect.
 - **Dataset 3 misses on both axes** (0.148 / 0.094 adjusted, 0.15 / 0.023 raw), with 5 and 7 of 8
