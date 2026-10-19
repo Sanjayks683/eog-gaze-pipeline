@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import numpy as np
 import matplotlib.pyplot as plt
 
-from src.config import CFG
+from src.config import CFG, stride_samples
 
 
 def plot_predictions():
@@ -46,7 +46,10 @@ def plot_predictions():
 
     slice_true = y_true[start_idx:end_idx]
     slice_pred = y_pred[start_idx:end_idx]
-    stride_s = CFG.segmentation.stride_ms / 1000.0
+    # Windows step by a whole number of samples (38 at 256 Hz, i.e. 148.4 ms), not exactly
+    # stride_ms; every EyeCon dataset is sampled at the fallback rate.
+    fs = CFG.data.fs_fallback_hz
+    stride_s = stride_samples(fs) / fs
     time_axis = np.arange(len(slice_true)) * stride_s
 
     fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(12, 8), sharex=True)
