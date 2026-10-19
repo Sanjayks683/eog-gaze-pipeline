@@ -88,7 +88,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--dataset", required=True, choices=["dataset1", "dataset2", "dataset3", "dataset4"])
     parser.add_argument("--xgb-device", default="cuda")
+    parser.add_argument("--white-noise-absolute", action="store_true", help="exploratory ablation (docs/white_noise_ablation.md): treat the absolute estimate's error as white noise only; results go to reports/experiments/state_space/white_noise/")
     args = parser.parse_args()
+    if args.white_noise_absolute:
+        import src.evaluation.state_space as state_space
+        state_space.WHITE_FRACTION = 1.0
 
     root = CFG.paths.project_root
     config = f"configs/{args.dataset}_range_causal_weighted.yaml"
@@ -110,7 +114,9 @@ def main() -> None:
     }
     results["runtime_sec"] = round(time.time() - t0)
 
-    out_dir = os.path.join(root, "reports", "experiments", "known_start_paper", args.dataset)
+    out_dir = (os.path.join(root, "reports", "experiments", "state_space", "white_noise", "within_subject", args.dataset)
+               if args.white_noise_absolute else
+               os.path.join(root, "reports", "experiments", "known_start_paper", args.dataset))
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "known_start_paper.json")
     with open(path, "w", encoding="utf-8") as f:

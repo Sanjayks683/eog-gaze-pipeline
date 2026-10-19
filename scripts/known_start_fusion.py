@@ -107,7 +107,11 @@ def main() -> None:
     parser.add_argument("--xgb-device", default="cuda")
     parser.add_argument("--no-unseen-refit", dest="unseen_refit", action="store_false",
                         help="reuse the shared estimates for the unseen-subject fit (leaky; recorded in the results)")
+    parser.add_argument("--white-noise-absolute", action="store_true", help="exploratory ablation (docs/white_noise_ablation.md): treat the absolute estimate's error as white noise only; results go to reports/experiments/state_space/white_noise/")
     args = parser.parse_args()
+    if args.white_noise_absolute:
+        import src.evaluation.state_space as state_space
+        state_space.WHITE_FRACTION = 1.0
 
     root = CFG.paths.project_root
     load_config_from_yaml(os.path.join(root, "configs", f"{args.dataset}_range_causal_weighted.yaml"))
@@ -127,7 +131,9 @@ def main() -> None:
     print(f"absolute model: fixation MAE {absolute['fixation_mae_h_deg']:.2f} / {absolute['fixation_mae_v_deg']:.2f}, "
           f"RMSE {absolute['rmse_h_deg']:.2f} / {absolute['rmse_v_deg']:.2f} ({time.time() - t0:.0f}s)")
 
-    out_dir = os.path.join(root, "reports", "experiments", "known_start_fusion", args.dataset)
+    out_dir = (os.path.join(root, "reports", "experiments", "state_space", "white_noise", "fusion", args.dataset)
+               if args.white_noise_absolute else
+               os.path.join(root, "reports", "experiments", "known_start_fusion", args.dataset))
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, "absolute_model.json"), "w") as f:
         json.dump({"description": "5-fold cross-subject real-time XGBoost (context + range features, weighted "
